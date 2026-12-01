@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 74 | 2026-12-02 | lightweight anchored dropdown main menu; persistent hamburger -->
+<!-- cinema_build: 75 | 2026-12-02 | repair orphaned archive CSS rendered as page text -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -12467,7 +12467,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 74;
+const APP_VERSION = 75;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13928,10 +13928,12 @@ if (!window.__archiveNameLinkListenerV44) {
 </script>
 
 
+<style id="archive-sticky-tools-fix-v75">
 /* آرشیوها: ابزارها با اسکرول در دسترس و دکمه بستن در همان قاب */
 #modal.archive-view .arch-hub-sticky-tools{position:sticky;top:0;z-index:45;margin:8px 0 0;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(13,16,22,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 28px rgba(0,0,0,.32)}
 #modal.archive-view .arch-hub-sticky-tools .arch-actions-row{align-items:stretch}
 #modal.archive-view .arch-hub-sticky-tools .arch-hub-close{flex:0 0 42px;min-width:42px;font-size:1.25rem;font-weight:900;padding:0;border-radius:12px}
+</style>
 
 <style>
 /* نسخه ۱۸: حذف جستجو، یکپارچه‌سازی نوار ابزار و ترمیم چیدمان آرشیو */
