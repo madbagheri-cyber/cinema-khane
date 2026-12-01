@@ -3284,6 +3284,63 @@ body.light #archiveFloatingTools .aft-actions button{background:rgba(255,255,255
 .cm2-picker-item-titles i{font-size:.55rem!important;margin-top:2px!important}
 .cm2-picker-check{width:20px!important;height:20px!important;border-radius:6px!important;font-size:.75rem!important}
 @media(max-width:600px){.cm2-picker-results{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cm2-picker-item img{width:32px!important;height:46px!important}.cm2-picker-item{min-height:56px!important}}
+
+/* v69 — menu-consistent header icons and a clean refresh picker */
+#settingsBtn svg,.v66-tool-icon svg,.v66-refresh-pop button svg{
+  fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#settingsBtn svg,.v66-tool-icon svg{width:22px!important;height:22px!important}
+.v66-refresh-pop{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:7px 4px!important;gap:20px!important;
+}
+.v66-refresh-pop button{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;outline:0!important;padding:4px 3px!important;
+  min-width:58px!important;min-height:54px!important;gap:6px!important;
+}
+.v66-refresh-pop button:hover,.v66-refresh-pop button:focus-visible,
+.v66-refresh-pop button:active{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  color:#83d6cb!important;transform:translateY(-2px);
+}
+.v66-refresh-pop button svg{
+  width:24px!important;height:24px!important;stroke-width:1.75!important;
+}
+#header-update-btn.v66-update-icon{
+  width:15px!important;height:15px!important;min-width:15px!important;
+  flex:0 0 15px!important;padding:0!important;margin-inline:1px!important;
+  display:grid!important;place-items:center!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#78838e!important;opacity:.65!important;
+}
+#header-update-btn .upd-dot{
+  display:block!important;width:6px!important;height:6px!important;
+  margin:0!important;border:0!important;border-radius:50%!important;
+  background:currentColor!important;box-shadow:none!important;
+}
+#header-update-btn.is-current{color:#71847d!important;opacity:.42!important}
+#header-update-btn.is-checking{color:#87929c!important;opacity:.55!important}
+#header-update-btn.is-error{color:#d8a34c!important;opacity:.85!important}
+#header-update-btn.is-new{
+  color:#ff304f!important;opacity:1!important;
+  animation:v69TinySiteUpdateBlink .9s ease-in-out infinite!important;
+}
+#header-update-btn.is-new .upd-dot{
+  background:#ff304f!important;box-shadow:0 0 8px rgba(255,48,79,.9)!important;
+}
+@keyframes v69TinySiteUpdateBlink{
+  0%,100%{opacity:1;filter:drop-shadow(0 0 3px rgba(255,48,79,.7))}
+  50%{opacity:.22;filter:none}
+}
+@media(max-width:480px){
+  #header-update-btn.v66-update-icon{width:13px!important;height:13px!important;min-width:13px!important;flex-basis:13px!important}
+  #header-update-btn .upd-dot{width:6px!important;height:6px!important}
+  .v66-refresh-pop{gap:14px!important;padding:5px 2px!important}
+}
+
 </style>
 
 <style id="archive-v19-fix">
@@ -3432,7 +3489,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
       <span class="v67-brand-stack"><span class="v67-brand-word">CINÉVA</span><small>سینوا · دنیای کشف سینما</small></span>
     </div>
     <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4m9.2 9.2L18 18M18 6l-1.4 1.4m-9.2 9.2L6 18"/><circle cx="12" cy="12" r="4.2"/></svg>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h6M14 7h6M4 17h10M18 17h2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.75"/><circle cx="16" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
       <span class="set-badge" id="bk-dot">…</span>
     </button>
     <div class="v66-quick-tools">
@@ -3441,11 +3498,11 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
         <input id="q" placeholder="جست‌وجو..." aria-label="جست‌وجو">
       </label>
       <button class="v66-tool-icon" id="addBtn" type="button" aria-label="افزودن" title="افزودن">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
       </button>
       <div class="v66-refresh-wrap">
         <button class="v66-tool-icon" id="quickRefreshToggle" type="button" aria-label="گزینه‌های بروزرسانی" title="بروزرسانی">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="v66-refresh-pop" id="quickRefreshPop" aria-hidden="true">
           <button type="button" id="quick-refresh-movies" title="بروزرسانی فیلم‌ها" aria-label="بروزرسانی فیلم‌ها">
@@ -3459,7 +3516,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
         </div>
       </div>
       <button class="v66-update-icon is-checking" id="header-update-btn" type="button" aria-label="بررسی آپدیت" title="بررسی وضعیت آپدیت">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg>
+        
         <span class="upd-dot"></span><span id="header-update-label" class="sr">آپدیت</span>
       </button>
     </div>
