@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 69 | 2026-12-02 | true trigger-origin morph panels, signature CINÉVA emblem, unified line icons -->
+<!-- cinema_build: 70 | 2026-12-02 | complete UI glyph cleanup: SVG line icon family and CSS-drawn chevrons -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3337,7 +3337,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.bkfb-item{align-items:flex-start;flex-wrap:wrap}.bkfb-restore{margin-right:auto}.bkfb-head{padding:12px}.bkfb-list{padding:9px}}
 </style>
 
-<link rel="stylesheet" href="./css/cinema-menu.css?v=69">
+<link rel="stylesheet" href="./css/cinema-menu.css?v=70">
 </head>
 <body>
 
@@ -4528,6 +4528,30 @@ const CINEMA_ICON_SHAPES = {
  "🤍":'<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2z"/>',
  "❤️":'<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2z"/>',
  "❤":'<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2z"/>',
+ "☰":'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ "⌕":'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
+ "⌫":'<path d="M9 5H20V19H9L3 12z"/><path d="m12 9 5 6m0-6-5 6"/>',
+ "⌂":'<path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-6h6v6"/>',
+ "▤":'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M8 4v16M3 9h18M3 14h18"/>',
+ "▣":'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/>',
+ "▦":'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+ "▧":'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/>',
+ "◎":'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+ "◐":'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/>',
+ "⟳":'<path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 1-2.35-5.65"/>',
+ "↺":'<path d="M4 9a8 8 0 1 1 2.3 7.7"/><path d="M4 4v5h5"/>',
+ "↶":'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/>',
+ "›":'<path d="m9 5 7 7-7 7"/>',
+ "‹":'<path d="m15 5-7 7 7 7"/>',
+ "▾":'<path d="m6 9 6 6 6-6"/>',
+ "⌄":'<path d="m6 9 6 6 6-6"/>',
+ "▴":'<path d="m6 15 6-6 6 6"/>',
+ "✦":'<path d="m12 2 2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1z"/>',
+ "○":'<circle cx="12" cy="12" r="7"/>',
+ "✗":'<path d="m6 6 12 12M18 6 6 18"/>',
+ "×":'<path d="m6 6 12 12M18 6 6 18"/>',
+ "→":'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+ "←":'<path d="M20 12H4m7-7-7 7 7 7"/>',
  "📁":'<path d="M3 6h7l2 2h9v11H3z"/>',
  "🗂":'<path d="M3 7h7l2 2h9v11H3z"/><path d="M6 4h7l2 2"/>',
  "🎭":'<path d="M4 5c4-2 12-2 16 0v7c0 5-4 8-8 9-4-1-8-4-8-9z"/><path d="M8 11h.01M16 11h.01M8 15c1.2 1 2.2 1 4 0M14 15c1.2 1 2.2 1 3 0"/>',
@@ -4580,7 +4604,7 @@ const CINEMA_ICON_NAMES = Object.keys(CINEMA_ICON_SHAPES).sort((a,b)=>b.length-a
 const CINEMA_ICON_ESCAPE = s=>s.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
 const CINEMA_ICON_TOKEN = new RegExp(CINEMA_ICON_NAMES.map(CINEMA_ICON_ESCAPE).join("|"),"gu");
 function applyCinemaLineIcons(root=document.body){
- const selector='button,summary,h1,h2,h3,h4,label,.kind,.qkind,.bd,.suggest-type,.ph,.big,.arch-tool-icon,.set-ico,.chip,.note,.empty,.tracker-head,.sc-head,.gcount,.nav-item,.drawer-section-label,.sc-note,.sc-empty,.dcard>h5';
+ const selector='button,summary,h1,h2,h3,h4,label,.kind,.qkind,.bd,.suggest-type,.ph,.big,.arch-tool-icon,.set-ico,.chip,.note,.empty,.tracker-head,.sc-head,.gcount,.nav-item,.drawer-section-label,.sc-note,.sc-empty,.dcard>h5,.cm2-search-wrap,.cm2-launch-symbol,.cm2-launch-arrow,.cm2-orb,.cd-arrow,.st-panel,.qh,.episode-chip,.af6-icon-btn,.aft-toggle,.sv-p,.sv-n';
  const excluded='input,textarea,select,option,script,style,.poster,.fallback,[contenteditable="true"]';
  const nodes=[];
  if(root.nodeType===1&&root.matches?.(selector))nodes.push(root);
@@ -12389,7 +12413,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 69;
+const APP_VERSION = 70;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
