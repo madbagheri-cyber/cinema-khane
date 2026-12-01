@@ -1,4 +1,4 @@
-<!-- سینماخانه نسخه ۵۴: حالت کوچک شبکه‌ای ۴–۶ ستونه + کارت ناقص فشرده با دکمه تکمیل -->
+<!-- سینماخانه نسخه ۵۵: بخش هشدارها — یادآوری پخش + هشدار بکاپ قدیمی -->
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -3323,12 +3323,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.bkfb-item{align-items:flex-start;flex-wrap:wrap}.bkfb-restore{margin-right:auto}.bkfb-head{padding:12px}.bkfb-list{padding:9px}}
 </style>
 
-
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#10131b">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-\n</head>
+</head>
 <body>
 
 <header>
@@ -3517,6 +3512,39 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 
         <div hidden>
           <input id="cl-token"><button id="cl-connect"></button><button id="cl-restore"></button><button id="cl-off"></button><small id="cl-status"></small>
+        </div>
+      </div>
+    </details>
+
+    <details class="set-sec">
+      <summary><span class="set-ico">🔔</span>هشدارها و یادآوری</summary>
+      <div class="set-body">
+        <p class="set-lead">یادآوری پخش قسمت/فیلم و هشدار قدیمی شدن نسخهٔ پشتیبان را از اینجا مدیریت کنید.</p>
+
+        <div class="set-group">
+          <h4>یادآوری قسمت و فیلم جدید</h4>
+          <p class="g-hint">اگر تاریخ پخش امروز یا فردا باشد، یا فصل/قسمت جدیدی پیدا شود، اعلان نشان داده می‌شود.</p>
+          <label class="set-row"><input type="checkbox" id="alert-notify"><span>فعال‌سازی یادآوری پخش و قسمت جدید</span></label>
+          <div class="actions" style="margin-top:8px">
+            <button type="button" class="btn btn-ghost btn-mini" id="alert-notify-perm">اجازهٔ اعلان سیستم</button>
+          </div>
+          <small id="alert-notify-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
+        </div>
+
+        <div class="set-group">
+          <h4>هشدار بکاپ قدیمی</h4>
+          <p class="g-hint">اگر تا چند روز نسخهٔ پشتیبان نگیرید، هنگام باز کردن برنامه هشدار می‌گیرید.</p>
+          <label class="set-row"><input type="checkbox" id="alert-backup"><span>هشدار اگر مدتی بکاپ نگرفته‌ام</span></label>
+          <div class="field" style="margin:8px 0 0">
+            <label>حداکثر فاصله بدون بکاپ (روز)</label>
+            <select id="alert-backup-days">
+              <option value="3">۳ روز</option>
+              <option value="7">۷ روز</option>
+              <option value="14">۱۴ روز</option>
+              <option value="30">۳۰ روز</option>
+            </select>
+          </div>
+          <small id="alert-backup-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
         </div>
       </div>
     </details>
@@ -10937,6 +10965,7 @@ document.querySelectorAll("#setPanel details.set-sec").forEach(sec => {
   }catch{}
   if (window.fillGd) window.fillGd();
   if (window.fillOpts) window.fillOpts();
+  try{ paintAlertSettings(); }catch{}
   $("cl-status").textContent = !cloud.token ? "متصل نیست." : meta.cloudErr ? "⚠ " + meta.cloudErr : meta.cloud ? "✓ آخرین بکاپ ابری: " + new Date(meta.cloud).toLocaleString("fa-IR") : "در انتظار اولین بکاپ...";
   try{ paintSetAppearance(); }catch{}
   $("snap-list").innerHTML = snaps.length ? snaps.slice(0,BK_SLOTS).map(x => `<div class="srow"><span>${new Date(x.t).toLocaleString("fa-IR")}</span><span>${x.n} مورد • ${esc(x.label)}${x.slot!=null?` • اسلات ${x.slot}`:""}</span>
@@ -12019,21 +12048,136 @@ document.addEventListener("click", e => {
   if (card && !e.target.closest("button")) openDetail(Number(card.dataset.id));
 });
 
-/* ---------- اعلان یادآوری ---------- */
+/* ---------- اعلان یادآوری و هشدار بکاپ ---------- */
 async function showNote(title, body){
-  try{ new Notification(title, { body, dir:"rtl", lang:"fa" }); return; }catch{}
-  try{ const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) reg.showNotification(title, { body, dir:"rtl", lang:"fa" }); }catch{}
+  try{
+    if (typeof Notification !== "undefined" && Notification.permission === "granted"){
+      new Notification(title, { body, dir:"rtl", lang:"fa" });
+      return;
+    }
+  }catch{}
+  try{
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg && reg.showNotification && typeof Notification !== "undefined" && Notification.permission === "granted"){
+      reg.showNotification(title, { body, dir:"rtl", lang:"fa" });
+      return;
+    }
+  }catch{}
+  try{ toast(`${title}: ${body}`); }catch{}
 }
 function notifyUpcoming(){
-  if (!meta.notify || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  if (!meta.notify) return;
   const t0 = new Date(); t0.setHours(0,0,0,0); meta.notified = meta.notified || {};
-  schedItems(t0).forEach(x => { const n = Math.round((x.d - t0)/864e5); if (n > 1) return;
-    const key = x.title + "|" + x.d.toISOString().slice(0,10) + "|" + n; if (meta.notified[key]) return; meta.notified[key] = 1;
-    showNote(n === 0 ? "📅 امروز" : "⏰ فردا", `${x.title}${x.film ? " (فیلم)" : " — قسمت جدید"}`); });
-  Object.keys(meta.notified).slice(0,-60).forEach(k => delete meta.notified[k]); saveMeta();
+  let sent = 0;
+  try{
+    schedItems(t0).forEach(x => {
+      const n = Math.round((x.d - t0)/864e5); if (n > 1) return;
+      const key = x.title + "|" + x.d.toISOString().slice(0,10) + "|" + n;
+      if (meta.notified[key]) return;
+      meta.notified[key] = 1; sent++;
+      showNote(n === 0 ? "📅 امروز" : "⏰ فردا", `${x.title}${x.film ? " (فیلم)" : " — قسمت جدید"}`);
+    });
+  }catch{}
+  Object.keys(meta.notified).slice(0,-60).forEach(k => delete meta.notified[k]);
+  if (sent) saveMeta();
 }
-/* اعلان سیستم حذف شد؛ یادآوری‌ها داخل خود برنامه نمایش داده می‌شوند */
-setTimeout(notifyUpcoming, 3000); setInterval(notifyUpcoming, 30*60*1000);
+function backupAlertDays(){
+  const n = Number(meta.backupAlertDays || 7);
+  return [3,7,14,30].includes(n) ? n : 7;
+}
+function backupIsStale(){
+  if (meta.backupAlert === false) return false;
+  const days = backupAlertDays();
+  if (!meta.file) return true;
+  return (Date.now() - Number(meta.file||0)) > days * 864e5;
+}
+function checkBackupAlert(force){
+  if (meta.backupAlert === false) return;
+  if (!backupIsStale()) return;
+  const dayKey = new Date().toISOString().slice(0,10);
+  if (!force && meta.backupAlertDay === dayKey) return;
+  meta.backupAlertDay = dayKey; saveMeta();
+  const days = backupAlertDays();
+  const age = meta.file ? Math.floor((Date.now()-meta.file)/864e5) : null;
+  const msg = meta.file
+    ? `آخرین بکاپ حدود ${age.toLocaleString("fa-IR")} روز پیش بوده. بهتر است نسخهٔ پشتیبان بگیری.`
+    : "هنوز بکاپ نگرفته‌ای. اگر دادهٔ مرورگر پاک شود، آرشیو از بین می‌رود.";
+  try{ toast("⚠ هشدار بکاپ: " + msg); }catch{}
+  try{ showNote("هشدار بکاپ سینماخانه", msg); }catch{}
+}
+function notifyPermStatusText(){
+  if (typeof Notification === "undefined") return "این مرورگر اعلان سیستم ندارد؛ یادآوری داخل برنامه نشان داده می‌شود.";
+  const p = Notification.permission;
+  if (p === "granted") return "✓ اجازهٔ اعلان سیستم فعال است.";
+  if (p === "denied") return "اجازهٔ اعلان رد شده؛ فقط یادآوری داخل برنامه فعال است.";
+  return "اجازهٔ اعلان هنوز گرفته نشده. می‌توانید دکمهٔ بالا را بزنید.";
+}
+function backupAlertStatusText(){
+  if (meta.backupAlert === false) return "هشدار بکاپ خاموش است.";
+  const days = backupAlertDays();
+  if (!meta.file) return `⚠ هنوز بکاپ ثبت نشده · آستانه: ${days} روز`;
+  const age = Math.floor((Date.now()-meta.file)/864e5);
+  if (backupIsStale()) return `⚠ آخرین بکاپ ${age} روز پیش · آستانه: ${days} روز`;
+  return `✓ بکاپ در بازهٔ مجاز است · آخرین: ${age} روز پیش · آستانه: ${days} روز`;
+}
+function bindAlertSettings(){
+  const n = $("alert-notify"), b = $("alert-backup"), d = $("alert-backup-days"), perm = $("alert-notify-perm");
+  if (n && !n.dataset.bound){
+    n.dataset.bound = "1";
+    n.onchange = () => {
+      meta.notify = !!n.checked; saveMeta();
+      if (n.checked) notifyUpcoming();
+      if ($("alert-notify-status")) $("alert-notify-status").textContent = notifyPermStatusText();
+    };
+  }
+  if (b && !b.dataset.bound){
+    b.dataset.bound = "1";
+    b.onchange = () => {
+      meta.backupAlert = !!b.checked; saveMeta();
+      if ($("alert-backup-status")) $("alert-backup-status").textContent = backupAlertStatusText();
+      if (b.checked) checkBackupAlert(true);
+    };
+  }
+  if (d && !d.dataset.bound){
+    d.dataset.bound = "1";
+    d.onchange = () => {
+      meta.backupAlertDays = Number(d.value)||7; saveMeta();
+      if ($("alert-backup-status")) $("alert-backup-status").textContent = backupAlertStatusText();
+    };
+  }
+  if (perm && !perm.dataset.bound){
+    perm.dataset.bound = "1";
+    perm.onclick = async () => {
+      if (typeof Notification === "undefined"){
+        toast("این محیط از اعلان سیستم پشتیبانی نمی‌کند");
+        if ($("alert-notify-status")) $("alert-notify-status").textContent = notifyPermStatusText();
+        return;
+      }
+      try{
+        const p = await Notification.requestPermission();
+        if (p === "granted"){
+          meta.notify = true; saveMeta();
+          if ($("alert-notify")) $("alert-notify").checked = true;
+          toast("اعلان سیستم فعال شد");
+          notifyUpcoming();
+        } else toast("اجازهٔ اعلان داده نشد");
+      }catch{ toast("درخواست اجازهٔ اعلان ممکن نشد"); }
+      if ($("alert-notify-status")) $("alert-notify-status").textContent = notifyPermStatusText();
+    };
+  }
+}
+function paintAlertSettings(){
+  if ($("alert-notify")) $("alert-notify").checked = !!meta.notify;
+  if ($("alert-backup")) $("alert-backup").checked = meta.backupAlert !== false;
+  if ($("alert-backup-days")) $("alert-backup-days").value = String(backupAlertDays());
+  if ($("alert-notify-status")) $("alert-notify-status").textContent = notifyPermStatusText();
+  if ($("alert-backup-status")) $("alert-backup-status").textContent = backupAlertStatusText();
+  bindAlertSettings();
+}
+setTimeout(notifyUpcoming, 3000);
+setInterval(notifyUpcoming, 30*60*1000);
+setTimeout(() => checkBackupAlert(false), 4000);
+setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- جست‌وجوی خودکار سریال (TVmaze، رایگان) با بازیگران، عکس و تاریخ پخش ---------- */
 const TV_GENRE = { Drama:"درام", Comedy:"کمدی", Crime:"جنایی", Action:"اکشن", Thriller:"هیجان‌انگیز", Horror:"ترسناک", Romance:"عاشقانه", "Science-Fiction":"علمی-تخیلی", SciFi:"علمی-تخیلی", Fantasy:"فانتزی", Adventure:"ماجراجویی", Mystery:"معمایی", Anime:"انیمیشن", Family:"خانوادگی", History:"تاریخی", War:"جنگی", Western:"وسترن", Documentary:"مستند", Biography:"بیوگرافی", Sport:"ورزشی", Musical:"موزیکال", Animation:"انیمیشن", Superhero:"ابرقهرمانی" };
@@ -13485,23 +13629,3 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 </style>
 
 <!-- Version 50 fix: issue badge now counts hard issues only; close actions avoid duplicate handlers and recursive close. -->
-\n<!-- سینماخانه PWA updater v53: based on recovered original build 54 -->
-<style id="cinema-update-ui-style">
-#cinema-update-pill{position:fixed;z-index:999999;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;border:1px solid #f3c64b55;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#242a37,#131720);color:#fff;font:700 14px system-ui;box-shadow:0 10px 32px #0007;cursor:pointer;white-space:nowrap}
-#cinema-update-pill.show{display:flex}
-#cinema-update-pill .dot{width:8px;height:8px;border-radius:50%;background:#f5c64b;box-shadow:0 0 12px #f5c64b}
-#cinema-update-pill:disabled{opacity:.7;cursor:wait}
-</style>
-<button id="cinema-update-pill" type="button" aria-label="به‌روزرسانی سینماخانه"><span class="dot"></span><span id="cinema-update-label">نسخه جدید آماده است · به‌روزرسانی</span></button>
-<script id="cinema-pwa-update-v53">
-(()=>{
- const APP_VERSION=53, UPDATE_URL='./update.json', pill=document.getElementById('cinema-update-pill'), label=document.getElementById('cinema-update-label');
- let reg=null, busy=false, reloadOnController=false;
- const show=()=>pill&&pill.classList.add('show');
- const hide=()=>pill&&pill.classList.remove('show');
- async function check(){try{const r=await fetch(UPDATE_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(Number(j.version)>APP_VERSION){label.textContent='نسخه '+j.version+' آماده است · به‌روزرسانی';show();}}catch(e){}}
- async function update(){if(busy)return;busy=true;pill?.setAttribute('disabled','disabled');label.textContent='در حال دریافت به‌روزرسانی…';try{reg=reg||await navigator.serviceWorker.getRegistration();if(reg){await reg.update();if(reg.waiting){reloadOnController=true;reg.waiting.postMessage({type:'SKIP_WAITING'});return;}if(reg.installing){reg.installing.addEventListener('statechange',()=>{if(reg.installing&&reg.installing.state==='installed'&&navigator.serviceWorker.controller){reloadOnController=true;reg.waiting?.postMessage({type:'SKIP_WAITING'});}});return;}}location.reload();}catch(e){label.textContent='به‌روزرسانی ناموفق · دوباره تلاش کن';busy=false;pill?.removeAttribute('disabled');}}
- if(pill)pill.addEventListener('click',update);
- if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadOnController){reloadOnController=false;location.reload();}});navigator.serviceWorker.register('./sw.js').then(r=>{reg=r;r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){show();label.textContent='به‌روزرسانی دریافت شد · نصب';}});});check();setInterval(check,30*60*1000);}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='UPDATE_READY')show();});}
-})();
-</script>
