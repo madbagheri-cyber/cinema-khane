@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سینمای من 🎬</title>
+<title>CINÉVA — سینوا</title>
 <!-- cinema_build: 62 | 2026-12-01 | menu-only Obsidian Teal signature redesign -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -3337,14 +3337,14 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.bkfb-item{align-items:flex-start;flex-wrap:wrap}.bkfb-restore{margin-right:auto}.bkfb-head{padding:12px}.bkfb-list{padding:9px}}
 </style>
 
-<link rel="stylesheet" href="./css/cinema-menu.css?v=63">
+<link rel="stylesheet" href="./css/cinema-menu.css?v=64">
 </head>
 <body>
 
 <header>
   <div class="topbar">
     <button class="icon-btn" id="burger" aria-label="منو"><span class="burger"><span></span><span></span><span></span></span></button>
-    <div class="brand">سینما<span>ی من</span></div>
+    <div class="brand" lang="fr">CINÉVA</div>
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" placeholder="جست‌وجو...">
@@ -4061,7 +4061,7 @@ try{
     x.fillStyle = "#0c1017"; x.fillRect(0,0,n,n); x.fillStyle = "#ffc12b"; x.beginPath(); (x.roundRect || x.rect).call(x, n/6, n/6, n*2/3, n*2/3, n/8); x.fill();
     x.fillStyle = "#0c1017"; x.beginPath(); x.moveTo(n*.42,n*.34); x.lineTo(n*.42,n*.66); x.lineTo(n*.68,n*.5); x.fill(); return c.toDataURL("image/png"); };
   const i192 = mkIcon(192), i512 = mkIcon(512);
-  const man = { name:"سینمای من", short_name:"سینمای من", lang:"fa", dir:"rtl", start_url:location.href.split("#")[0], display:"standalone",
+  const man = { name:"CINÉVA — سینوا", short_name:"CINÉVA", lang:"fa", dir:"rtl", start_url:location.href.split("#")[0], display:"standalone",
     background_color:"#0c1017", theme_color:"#0c1017",
     icons:[{ src:i192, sizes:"192x192", type:"image/png", purpose:"any" },{ src:i512, sizes:"512x512", type:"image/png", purpose:"any" }] };
   const useBlob = () => { const l1 = document.createElement("link"); l1.rel = "manifest"; l1.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type:"application/manifest+json" })); document.head.appendChild(l1); };
@@ -10922,7 +10922,7 @@ async function refreshAir(manual){
    const day=show.schedule?.days?.[0];if(day in EN_DAY)m.airDay=EN_DAY[day];m.updatedAt=Date.now();updated++;
   }catch{}
  }
- if(addedNews.length){meta.seriesNews=[...addedNews,...(meta.seriesNews||[])].slice(0,12);if(meta.notify&&typeof Notification!=="undefined"&&Notification.permission==="granted")addedNews.forEach(x=>{try{new Notification("سینماخانه: فصل جدید",{body:x.title+" — "+x.message});}catch{}});}
+ if(addedNews.length){meta.seriesNews=[...addedNews,...(meta.seriesNews||[])].slice(0,12);if(meta.notify&&typeof Notification!=="undefined"&&Notification.permission==="granted")addedNews.forEach(x=>{try{new Notification("CINÉVA: فصل جدید",{body:x.title+" — "+x.message});}catch{}});}
  updated+=await refreshTmdb();if(updated){persist();render();}
  meta.air=Date.now();saveMeta();if(manual)toast(updated?`اطلاعات ${updated} سریال بررسی و به‌روزرسانی شد ✓`:`اطلاعات جدیدی دریافت نشد؛ اتصال اینترنت یا عنوان‌ها را بررسی کن`);
 }
