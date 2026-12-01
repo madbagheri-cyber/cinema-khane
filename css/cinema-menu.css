@@ -895,3 +895,84 @@ button.dock-icon .cinema-svg-icon,
 button.sv-d .cinema-svg-icon,
 button.sv-p .cinema-svg-icon,
 button.sv-n .cinema-svg-icon{margin:0!important}
+
+
+/* v69 — exact source-point transitions, cinematic teal glass and signature mark */
+#burger,#settingsBtn,#quickRefreshToggle,.v69-refresh-close{-webkit-tap-highlight-color:transparent}
+#drawer.drawer{
+  transform-origin:var(--morph-x,calc(100% - 27px)) var(--morph-y,25px)!important;
+  clip-path:circle(0 at var(--morph-x,calc(100% - 27px)) var(--morph-y,25px))!important;
+}
+#drawer.drawer.open{clip-path:circle(165vmax at var(--morph-x,calc(100% - 27px)) var(--morph-y,25px))!important}
+#setPanel .set-box{
+  transform-origin:var(--morph-x,19px) var(--morph-y,-30px)!important;
+  clip-path:circle(0 at var(--morph-x,19px) var(--morph-y,-30px))!important;
+  background:radial-gradient(ellipse at 10% 0%,rgba(55,174,164,.16),transparent 42%),linear-gradient(155deg,rgba(17,31,34,.97),rgba(7,13,17,.985))!important;
+  border-color:rgba(111,208,196,.2)!important;
+}
+#setPanel.editor.open .set-box{clip-path:circle(180% at var(--morph-x,19px) var(--morph-y,-30px))!important}
+.v66-refresh-pop{
+  position:absolute!important;transform-origin:var(--morph-x,17px) var(--morph-y,0px)!important;
+  clip-path:circle(0 at var(--morph-x,17px) var(--morph-y,0px))!important;
+  background:radial-gradient(ellipse at 0 0,rgba(61,177,166,.18),transparent 58%),linear-gradient(145deg,rgba(15,31,34,.97),rgba(7,13,17,.985))!important;
+  border:1px solid rgba(116,211,198,.22)!important;box-shadow:0 20px 55px rgba(0,0,0,.52),0 0 30px rgba(61,177,166,.08)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(155%)!important;backdrop-filter:blur(28px) saturate(155%)!important;
+}
+.v66-refresh-pop.open{clip-path:circle(180% at var(--morph-x,17px) var(--morph-y,0px))!important}
+.v69-refresh-close{
+  position:absolute!important;top:-10px!important;right:-9px!important;width:25px!important;height:25px!important;min-width:25px!important;
+  display:grid!important;place-items:center!important;padding:0!important;border:1px solid rgba(126,211,201,.32)!important;border-radius:50%!important;
+  color:#bce8e2!important;background:rgba(8,19,21,.98)!important;box-shadow:0 5px 16px rgba(0,0,0,.38)!important;
+  cursor:pointer!important;z-index:3!important;transition:transform .35s cubic-bezier(.16,1,.3,1),color .2s,background .2s!important;
+}
+.v69-refresh-close:hover{transform:rotate(90deg) scale(1.08)!important;color:#f0d18a!important}
+.v69-refresh-close svg{width:15px!important;height:15px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important}
+.v69-brand{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;direction:ltr!important;
+  white-space:nowrap!important;padding:0 2px 5px!important;background:none!important;-webkit-text-fill-color:initial!important;
+  filter:drop-shadow(0 3px 12px rgba(75,197,187,.16))!important;
+}
+.v69-brand-mark{display:block!important;width:clamp(29px,7vw,37px)!important;height:clamp(29px,7vw,37px)!important;flex:0 0 auto!important;overflow:visible!important;filter:drop-shadow(0 0 8px rgba(85,212,199,.2))!important}
+.v69-brand-name{
+  display:inline-block!important;font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(1.28rem,4.6vw,1.68rem)!important;
+  font-weight:900!important;letter-spacing:.12em!important;line-height:1!important;
+  background:linear-gradient(105deg,#55d4c7 0%,#e6eeee 38%,#f0d18a 72%,#73d8cb 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
+}
+.v69-brand:after{
+  content:"";position:absolute;left:19%;right:19%;bottom:0;height:1.4px;border-radius:10px;
+  background:linear-gradient(90deg,transparent,#55d4c7 18%,#e5eceb 50%,#e9c77e 82%,transparent);opacity:.86;
+}
+#settingsBtn svg,.v66-tool-icon svg,.v66-refresh-pop svg,#setPanel .set-ico svg,#setPanel .set-head svg,.cinema-svg-icon svg{
+  fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#settingsBtn svg{width:23px!important;height:23px!important}
+.cinema-svg-icon{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;width:1.08em!important;height:1.08em!important;
+  flex:0 0 1.08em!important;margin-inline-end:.28em!important;vertical-align:-.17em!important;color:currentColor!important;line-height:1!important;
+}
+.cinema-svg-icon svg{display:block!important;width:100%!important;height:100%!important}
+.v66-refresh-pop.open button{animation:v69RefreshRise .48s both}
+.v66-refresh-pop.open button:nth-child(2){animation-delay:.07s}
+@keyframes v69RefreshRise{from{opacity:0;transform:translateY(12px) scale(.78);filter:blur(6px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+#drawer.drawer.open .drawer-head{animation:v69PanelContent .48s .08s both}
+#drawer.drawer.open .drawer-section-label{animation:v69PanelContent .42s .13s both}
+#drawer.drawer.open .drawer-nav .nav-item{animation:v69PanelContent .42s both}
+#drawer.drawer.open .drawer-nav .nav-item:nth-child(2){animation-delay:.045s}
+#drawer.drawer.open .drawer-nav .nav-item:nth-child(3){animation-delay:.075s}
+#drawer.drawer.open .drawer-nav .nav-item:nth-child(4){animation-delay:.105s}
+#drawer.drawer.open .drawer-nav .nav-item:nth-child(5){animation-delay:.135s}
+@keyframes v69PanelContent{from{opacity:0;transform:translateY(9px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+#setPanel.editor.open .set-sec{animation:v69PanelContent .4s both}
+#setPanel.editor.open .set-sec:nth-of-type(2){animation-delay:.04s}
+#setPanel.editor.open .set-sec:nth-of-type(3){animation-delay:.08s}
+#setPanel.editor.open .set-sec:nth-of-type(4){animation-delay:.12s}
+.v69-refresh-close svg{fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+@media(max-width:480px){
+  .v69-brand{gap:5px!important}.v69-brand-mark{width:29px!important;height:29px!important}
+  .v69-brand-name{font-size:1.22rem!important;letter-spacing:.095em!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #drawer.drawer,#drawer.drawer.open,#setPanel .set-box,#setPanel.editor.open .set-box,.v66-refresh-pop,.v66-refresh-pop.open,.v66-refresh-pop.open button,
+  #drawer.drawer.open .drawer-head,#drawer.drawer.open .drawer-nav .nav-item,#setPanel.editor.open .set-sec{animation:none!important;transition-duration:.01ms!important}
+}
