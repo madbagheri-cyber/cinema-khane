@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سینمای من 🎬</title>
-<!-- cinema_build: 60 | 2026-12-01 | modular cinematic black-gold visual identity
+<!-- cinema_build: 47 | 2026-12-01 | incomplete badge live sync; stricter movie releaseDate; rateSource safeguard -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3337,8 +3337,6 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.bkfb-item{align-items:flex-start;flex-wrap:wrap}.bkfb-restore{margin-right:auto}.bkfb-head{padding:12px}.bkfb-list{padding:9px}}
 </style>
 
-<link rel="stylesheet" href="./css/cinema-theme.css?v=60">
-<link rel="stylesheet" href="./css/cinema-motion.css?v=60">
 </head>
 <body>
 
@@ -12210,7 +12208,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 60;
+const APP_VERSION = 59;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
