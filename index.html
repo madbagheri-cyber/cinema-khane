@@ -1,4 +1,4 @@
-<!-- سینماخانه نسخه ۵۶: تست آپدیت خودکار (بدون تغییر عملکرد) -->
+<!-- سینماخانه نسخه ۵۷: سیستم بررسی و نصب آپدیت داخل برنامه -->
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -3545,6 +3545,16 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
             </select>
           </div>
           <small id="alert-backup-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
+        </div>
+
+        <div class="set-group">
+          <h4>آپدیت برنامه</h4>
+          <p class="g-hint">نسخه جدید از GitHub بررسی می‌شود. با نصب آپدیت، داده‌های آرشیو شما پاک نمی‌شود.</p>
+          <small id="app-version-label" class="hint" style="display:block;margin-bottom:6px">نسخه فعلی: —</small>
+          <div class="actions">
+            <button type="button" class="btn btn-primary btn-mini" id="app-update-check">بررسی آپدیت</button>
+          </div>
+          <small id="app-update-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
         </div>
       </div>
     </details>
@@ -12178,6 +12188,103 @@ setTimeout(notifyUpcoming, 3000);
 setInterval(notifyUpcoming, 30*60*1000);
 setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
+
+/* ---------- سیستم آپدیت برنامه (PWA) ---------- */
+const APP_VERSION = 57;
+function updateStatusEl(){ return $("app-update-status"); }
+function showUpdateBanner(info){
+  let bar = $("app-update-banner");
+  if (!bar){
+    bar = document.createElement("div");
+    bar.id = "app-update-banner";
+    bar.setAttribute("style", "position:fixed;left:12px;right:12px;bottom:84px;z-index:1200;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#243044,#141b27);border:1px solid rgba(255,193,43,.35);box-shadow:0 12px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px;");
+    document.body.appendChild(bar);
+  }
+  const name = (info && info.name) || ("نسخه " + ((info&&info.version)||""));
+  const notes = (info && info.notes) || "";
+  bar.innerHTML = `<div style="font-weight:800;color:var(--accent,#ffc12b)">آپدیت جدید آماده است</div>
+    <div style="font-size:.86rem;line-height:1.7;color:var(--text,#eee)">${name}${notes?(" — "+notes):""}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-primary btn-mini" id="app-update-apply">نصب آپدیت</button>
+      <button type="button" class="btn btn-ghost btn-mini" id="app-update-later">بعداً</button>
+    </div>`;
+  const apply = $("app-update-apply");
+  const later = $("app-update-later");
+  if (apply) apply.onclick = () => applyAppUpdate();
+  if (later) later.onclick = () => { bar.remove(); };
+}
+async function applyAppUpdate(){
+  try{
+    if (navigator.serviceWorker){
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg){
+        try{ await reg.update(); }catch{}
+        if (reg.waiting){ reg.waiting.postMessage({ type: "SKIP_WAITING" }); }
+      }
+      // clear shell caches so next load gets fresh index
+      if (window.caches){
+        const keys = await caches.keys();
+        await Promise.all(keys.filter(k => k.startsWith("cinema-shell-")).map(k => caches.delete(k)));
+      }
+    }
+  }catch(e){ console.warn("apply update", e); }
+  try{ toast("در حال بارگذاری نسخه جدید…"); }catch{}
+  setTimeout(() => location.reload(), 400);
+}
+async function checkAppUpdate(manual){
+  const st = updateStatusEl();
+  try{
+    if (st) st.textContent = "در حال بررسی آپدیت…";
+    const res = await fetch("./update.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const info = await res.json();
+    const remote = Number(info.version || 0);
+    if (remote > APP_VERSION){
+      if (st) st.textContent = `نسخه جدید: ${info.name || remote} (فعلی: ${APP_VERSION})`;
+      showUpdateBanner(info);
+      if (manual) toast("آپدیت جدید پیدا شد");
+      return info;
+    }
+    if (st) st.textContent = `برنامه به‌روز است · نسخه ${APP_VERSION}`;
+    if (manual) toast("برنامه به‌روز است");
+    return null;
+  }catch(e){
+    if (st) st.textContent = "بررسی آپدیت ممکن نشد";
+    if (manual) toast("بررسی آپدیت ممکن نشد");
+    console.warn("checkAppUpdate", e);
+    return null;
+  }
+}
+async function registerAppSW(){
+  if (!("serviceWorker" in navigator)) return;
+  try{
+    const reg = await navigator.serviceWorker.register("./sw.js");
+    try{ await reg.update(); }catch{}
+    if (reg.waiting){ /* optional auto-prompt later */ }
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      /* reload handled by applyAppUpdate */
+    });
+  }catch(e){ console.warn("sw register", e); }
+}
+function bindAppUpdateUI(){
+  const btn = $("app-update-check");
+  if (btn && !btn.dataset.bound){
+    btn.dataset.bound = "1";
+    btn.onclick = () => checkAppUpdate(true);
+  }
+  const ver = $("app-version-label");
+  if (ver) ver.textContent = "نسخه فعلی: " + APP_VERSION;
+}
+// hook into settings open
+const _fillSettingsOld = typeof fillSettings === "function" ? fillSettings : null;
+if (_fillSettingsOld){
+  window.fillSettings = async function(){
+    await _fillSettingsOld.apply(this, arguments);
+    try{ bindAppUpdateUI(); }catch{}
+  };
+}
+setTimeout(() => { registerAppSW(); checkAppUpdate(false); }, 2500);
+setInterval(() => checkAppUpdate(false), 6*60*60*1000);
 
 /* ---------- جست‌وجوی خودکار سریال (TVmaze، رایگان) با بازیگران، عکس و تاریخ پخش ---------- */
 const TV_GENRE = { Drama:"درام", Comedy:"کمدی", Crime:"جنایی", Action:"اکشن", Thriller:"هیجان‌انگیز", Horror:"ترسناک", Romance:"عاشقانه", "Science-Fiction":"علمی-تخیلی", SciFi:"علمی-تخیلی", Fantasy:"فانتزی", Adventure:"ماجراجویی", Mystery:"معمایی", Anime:"انیمیشن", Family:"خانوادگی", History:"تاریخی", War:"جنگی", Western:"وسترن", Documentary:"مستند", Biography:"بیوگرافی", Sport:"ورزشی", Musical:"موزیکال", Animation:"انیمیشن", Superhero:"ابرقهرمانی" };
