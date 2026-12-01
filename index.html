@@ -11029,7 +11029,7 @@ function scheduleHTML(){
     ${schedDay ? `<div class="sc-note">فقط یک روز نمایش داده می‌شود — دوباره روی همان روز بزن تا همه ببینی.</div>` : ""}
     ${agenda || `<div class="sc-empty"><div style="font-size:2rem">🗓</div><b>${schedDay ? "این روز چیزی نیست" : "هنوز چیزی در برنامه نیست"}</b><small>با «+ افزودن» سریال یا فیلم و تاریخ پخش دقیق را ثبت کن؛ تاریخ‌های تکراری خودکار ساخته نمی‌شوند.</small></div>`}
     ${schedForm ? `<div class="sc-form"><b>افزودن به برنامه</b>
-      <div class="field"><select id="sc-type"><option value="series">📺 سریال — تاریخ ثبت‌شده فقط یک‌بار</option><option value="film">🎬 فیلم — فقط یک‌بار، با شمارش معکوس</option></select></div>
+      <div class="field"><select id="sc-type"><option value="series">سریال — تاریخ ثبت‌شده فقط یک‌بار</option><option value="film">فیلم — فقط یک‌بار، با شمارش معکوس</option></select></div>
       <div class="field"><input id="sc-title" list="sc-list" placeholder="نام سریال یا فیلم"><datalist id="sc-list">${titles.map(t => `<option value="${esc(t)}">`).join("")}</datalist></div>
       <div class="field"><div id="sc-date-box"></div></div>
       <button class="chip click on" id="sc-add">✓ ثبت در برنامه</button></div>` : ""}
