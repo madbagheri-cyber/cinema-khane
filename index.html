@@ -4546,7 +4546,6 @@ const CINEMA_ICON_SHAPES = {
 };
 const CINEMA_ICON_NAMES = Object.keys(CINEMA_ICON_SHAPES).sort((a,b)=>b.length-a.length);
 const CINEMA_ICON_PREFIX = new RegExp("^\\s*("+CINEMA_ICON_NAMES.join("|")+")\\s*","u");
-")).join("|")+")\\s*","u");
 function applyCinemaLineIcons(root=document.body){
  const selector='button,summary,h1,h2,h3,h4,label,.kind,.qkind,.bd,.suggest-type,.ph,.big,.arch-tool-icon,.set-ico,.chip,.note,.empty,.tracker-head,.sc-head,.gcount';
  const nodes=[];
