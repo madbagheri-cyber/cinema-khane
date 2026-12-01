@@ -574,3 +574,183 @@ body.light #burger.menu-float{
 
 /* v66.1 — keep the compact quick-action row aligned below the left settings icon */
 .v66-quick-tools{justify-self:end!important}
+
+
+/* v67 — Origin-morph interactions: panels emerge from their own controls */
+#burger,#settingsBtn,#quickRefreshToggle,#header-update-btn{
+  -webkit-tap-highlight-color:transparent;
+}
+#burger{
+  transform-origin:24px 24px!important;
+  transition:color .25s,filter .35s,transform .55s cubic-bezier(.16,1,.3,1)!important;
+}
+#burger.is-open{
+  color:#8ce0d5!important;
+  transform:rotate(-90deg) scale(.92)!important;
+  filter:drop-shadow(0 0 12px rgba(114,189,178,.32));
+}
+#drawer.drawer{
+  transform-origin:calc(100% - 22px) 32px!important;
+  transform:scale(.035) rotate(8deg)!important;
+  clip-path:circle(0 at calc(100% - 22px) 32px)!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  filter:blur(9px) saturate(.7)!important;
+  border-radius:50%!important;
+  pointer-events:none!important;
+  transition:
+    clip-path .62s cubic-bezier(.16,1,.3,1),
+    transform .62s cubic-bezier(.16,1,.3,1),
+    opacity .25s ease,filter .5s ease,border-radius .62s ease,
+    visibility 0s linear .62s!important;
+  will-change:clip-path,transform,opacity,filter;
+}
+#drawer.drawer.open{
+  transform:scale(1) rotate(0)!important;
+  clip-path:circle(160vmax at calc(100% - 22px) 32px)!important;
+  opacity:1!important;visibility:visible!important;
+  filter:blur(0) saturate(1)!important;
+  border-radius:0 0 0 22px!important;
+  pointer-events:auto!important;
+  transition:
+    clip-path .68s cubic-bezier(.16,1,.3,1),
+    transform .68s cubic-bezier(.16,1,.3,1),
+    opacity .24s ease,filter .5s ease,border-radius .62s ease,
+    visibility 0s!important;
+}
+#overlay{
+  opacity:0!important;visibility:hidden!important;
+  transition:opacity .42s ease,visibility 0s linear .48s!important;
+}
+#overlay.open{
+  opacity:1!important;visibility:visible!important;
+  transition:opacity .42s ease,visibility 0s!important;
+}
+/* Refresh choices bloom outward from the refresh glyph */
+#quickRefreshToggle svg{
+  transform-origin:50% 50%;
+  transition:transform .62s cubic-bezier(.16,1,.3,1),filter .3s ease;
+}
+#quickRefreshToggle[aria-expanded="true"] svg{
+  transform:rotate(180deg) scale(1.12);
+  filter:drop-shadow(0 0 8px rgba(117,207,196,.48));
+}
+.v66-refresh-pop{
+  left:0!important;right:auto!important;top:calc(100% + 9px)!important;
+  transform-origin:8px 0!important;
+  clip-path:circle(0 at 8px 0)!important;
+  opacity:0!important;visibility:hidden!important;
+  transform:translateY(-5px) scale(.72) rotate(-5deg)!important;
+  filter:blur(7px)!important;
+  transition:
+    clip-path .48s cubic-bezier(.16,1,.3,1),
+    transform .48s cubic-bezier(.16,1,.3,1),
+    opacity .2s ease,filter .4s ease,visibility 0s linear .48s!important;
+  will-change:clip-path,transform,opacity,filter;
+}
+.v66-refresh-pop.open{
+  clip-path:circle(170% at 8px 0)!important;
+  opacity:1!important;visibility:visible!important;
+  transform:translateY(0) scale(1) rotate(0)!important;
+  filter:blur(0)!important;
+  transition:
+    clip-path .52s cubic-bezier(.16,1,.3,1),
+    transform .52s cubic-bezier(.16,1,.3,1),
+    opacity .22s ease,filter .42s ease,visibility 0s!important;
+}
+.v66-refresh-pop button{
+  transition:background .22s,color .22s,transform .28s cubic-bezier(.16,1,.3,1),filter .28s!important;
+}
+.v66-refresh-pop.open button{animation:v67RefreshItem .42s both}
+.v66-refresh-pop.open button:nth-child(2){animation-delay:.055s}
+@keyframes v67RefreshItem{
+  from{opacity:0;transform:translateY(-9px) scale(.82);filter:blur(4px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+/* Settings sheet blooms from the gear at the top-right */
+#settingsBtn svg{
+  transform-origin:50% 50%;
+  transition:transform .72s cubic-bezier(.16,1,.3,1),filter .3s ease;
+}
+#settingsBtn[aria-expanded="true"] svg{
+  transform:rotate(100deg) scale(1.08);
+  filter:drop-shadow(0 0 9px rgba(117,207,196,.42));
+}
+#setPanel.editor{
+  pointer-events:auto!important;
+  background:rgba(2,4,7,.10)!important;
+  -webkit-backdrop-filter:blur(0)!important;backdrop-filter:blur(0)!important;
+  transition:opacity .38s ease,visibility 0s linear .62s,backdrop-filter .38s ease!important;
+}
+#setPanel.editor.open{
+  -webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important;
+  transition:opacity .38s ease,visibility 0s,backdrop-filter .38s ease!important;
+}
+#setPanel .set-box{
+  transform-origin:calc(100% - 22px) 0!important;
+  clip-path:circle(0 at calc(100% - 22px) 0)!important;
+  transform:translateY(-5px) scale(.055) rotate(7deg)!important;
+  opacity:0!important;filter:blur(8px)!important;
+  transition:
+    clip-path .58s cubic-bezier(.16,1,.3,1),
+    transform .58s cubic-bezier(.16,1,.3,1),
+    opacity .22s ease,filter .46s ease!important;
+  will-change:clip-path,transform,opacity,filter;
+}
+#setPanel.editor.open .set-box{
+  clip-path:circle(170% at calc(100% - 22px) 0)!important;
+  transform:translateY(0) scale(1) rotate(0)!important;
+  opacity:1!important;filter:blur(0)!important;
+  transition:
+    clip-path .62s cubic-bezier(.16,1,.3,1),
+    transform .62s cubic-bezier(.16,1,.3,1),
+    opacity .24s ease,filter .5s ease!important;
+}
+#header-update-btn.v66-update-icon{
+  width:22px!important;height:22px!important;flex:0 0 22px!important;
+  padding:0!important;margin-inline:2px!important;
+  display:grid!important;place-items:center!important;
+  color:#77818c!important;background:transparent!important;
+  border:0!important;border-radius:50%!important;
+  animation:none!important;filter:none!important;
+}
+#header-update-btn .upd-dot{
+  position:relative!important;inset:auto!important;
+  display:block!important;width:8px!important;height:8px!important;
+  border-radius:50%!important;background:#78838e!important;
+  box-shadow:0 0 0 3px rgba(120,131,142,.10)!important;
+  transition:width .25s,height .25s,background .25s,box-shadow .3s!important;
+}
+#header-update-btn.is-current .upd-dot{
+  background:#4d9d7b!important;box-shadow:0 0 0 3px rgba(77,157,123,.12)!important;
+}
+#header-update-btn.is-new .upd-dot{
+  width:10px!important;height:10px!important;background:#ff304f!important;
+  box-shadow:0 0 0 4px rgba(255,48,79,.16),0 0 18px rgba(255,48,79,.85)!important;
+  animation:v67UpdateBeacon 1.15s ease-in-out infinite!important;
+}
+#header-update-btn.is-error .upd-dot{
+  background:#e4aa45!important;box-shadow:0 0 0 3px rgba(228,170,69,.15)!important;
+}
+#header-update-btn.is-checking .upd-dot{
+  background:#89939d!important;box-shadow:0 0 0 3px rgba(137,147,157,.12)!important;
+  animation:v67Checking 1.5s ease-in-out infinite!important;
+}
+#header-update-btn:hover{transform:scale(1.12)!important;filter:none!important}
+@keyframes v67UpdateBeacon{
+  0%,100%{box-shadow:0 0 0 3px rgba(255,48,79,.13),0 0 7px rgba(255,48,79,.45)}
+  50%{box-shadow:0 0 0 7px rgba(255,48,79,.03),0 0 20px rgba(255,48,79,.95)}
+}
+@keyframes v67Checking{50%{opacity:.42}}
+@media(max-width:480px){
+  #drawer.drawer{transform-origin:calc(100% - 20px) 29px!important;clip-path:circle(0 at calc(100% - 20px) 29px)!important}
+  #drawer.drawer.open{clip-path:circle(160vmax at calc(100% - 20px) 29px)!important}
+  #setPanel .set-box{transform-origin:calc(100% - 18px) 0!important;clip-path:circle(0 at calc(100% - 18px) 0)!important}
+  #setPanel.editor.open .set-box{clip-path:circle(170% at calc(100% - 18px) 0)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #drawer.drawer,#drawer.drawer.open,#setPanel .set-box,#setPanel.editor.open .set-box,
+  .v66-refresh-pop,.v66-refresh-pop.open,#burger,#settingsBtn svg,#quickRefreshToggle svg{
+    transition-duration:.01ms!important;animation:none!important;
+  }
+}
