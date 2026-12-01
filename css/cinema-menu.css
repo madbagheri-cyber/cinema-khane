@@ -754,3 +754,73 @@ body.light #burger.menu-float{
     transition-duration:.01ms!important;animation:none!important;
   }
 }
+
+
+/* v68 — precise icon-origin motion, unified line icons and CINÉVA wordmark */
+.v66-topbar>.brand{
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(1.34rem,4.7vw,1.72rem)!important;
+  font-weight:900!important;
+  letter-spacing:.13em!important;
+  line-height:1!important;
+  background:linear-gradient(105deg,#55d4c7 0%,#dce6e8 34%,#f0d18a 68%,#73d8cb 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  color:transparent!important;
+  filter:drop-shadow(0 2px 9px rgba(86,207,195,.17));
+  text-shadow:none!important;
+}
+#drawer .brand{
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:1.34rem!important;letter-spacing:.11em!important;
+  background:linear-gradient(105deg,#55d4c7 0%,#dce6e8 36%,#f0d18a 72%,#73d8cb 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+}
+#settingsBtn svg,.v66-tool-icon svg,.v66-refresh-pop svg,
+#setPanel .set-ico svg,#setPanel .set-head svg{
+  fill:none!important;stroke:currentColor!important;
+  stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.v66-tool-icon svg,.v66-refresh-pop svg{width:21px!important;height:21px!important}
+.v66-refresh-pop svg{width:22px!important;height:22px!important}
+#setPanel .set-ico{
+  display:inline-grid!important;place-items:center!important;
+  width:25px!important;height:25px!important;flex:0 0 25px!important;
+  padding:0!important;margin-inline-end:2px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#83d6cb!important;font-size:0!important;
+}
+#setPanel .set-ico svg{width:22px!important;height:22px!important}
+#setPanel .actions .btn svg{
+  width:17px!important;height:17px!important;flex:0 0 17px!important;
+  margin-inline-end:6px!important;vertical-align:middle!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#setPanel .v66-settings-close{
+  width:30px!important;height:30px!important;border:0!important;
+  border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#a8c9c4!important;
+}
+#setPanel .v66-settings-close:hover{color:#f0d18a!important;transform:translateX(-2px)!important}
+/* The settings sheet is placed on the same (left) side as its trigger in the RTL header. */
+#setPanel .set-box{
+  transform-origin:12px -30px!important;
+  clip-path:circle(0 at 12px -30px)!important;
+}
+#setPanel.editor.open .set-box{
+  clip-path:circle(175% at 12px -30px)!important;
+}
+.v66-refresh-pop{
+  transform-origin:17px 0!important;
+  clip-path:circle(0 at 17px 0)!important;
+}
+.v66-refresh-pop.open{
+  clip-path:circle(175% at 17px 0)!important;
+}
+@media(max-width:480px){
+  .v66-topbar>.brand{font-size:1.28rem!important;letter-spacing:.105em!important}
+  #setPanel .set-box{transform-origin:12px -28px!important;clip-path:circle(0 at 12px -28px)!important}
+  #setPanel.editor.open .set-box{clip-path:circle(175% at 12px -28px)!important}
+}
