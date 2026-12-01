@@ -1,11 +1,11 @@
-<!-- سینماخانه نسخه ۵۸: بخش آپدیت در بالای تنظیمات + بنر واضح -->
+<!-- سینماخانه نسخه ۶۷: آیکن‌محور شدن پنل‌ها با انیمیشن باز و بسته شدن از مبدأ -->
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 66 | 2026-12-01 | compact centered header + settings mini-drawer + quick refresh menu -->
+<!-- cinema_build: 67 | 2026-12-02 | origin-morph menu, refresh and settings panels + separate update indicator -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3343,11 +3343,11 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 
 <header>
   <div class="topbar v66-topbar">
-    <button class="icon-btn" id="burger" type="button" aria-label="باز کردن منو" title="منو">
+    <button class="icon-btn" id="burger" type="button" aria-label="باز کردن منو" title="منو" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <div class="brand" lang="fr">CINÉVA</div>
-    <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات">
+    <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       <span class="set-badge" id="bk-dot">…</span>
     </button>
@@ -3360,7 +3360,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <div class="v66-refresh-wrap">
-        <button class="v66-tool-icon" id="quickRefreshToggle" type="button" aria-label="گزینه‌های بروزرسانی" title="بروزرسانی">
+        <button class="v66-tool-icon" id="quickRefreshToggle" type="button" aria-label="گزینه‌های بروزرسانی فیلم و سریال" title="بروزرسانی فیلم و سریال" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 1-2.35-5.65L20 7"/></svg>
         </button>
         <div class="v66-refresh-pop" id="quickRefreshPop" aria-hidden="true">
@@ -3374,9 +3374,8 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
           </button>
         </div>
       </div>
-      <button class="v66-update-icon is-checking" id="header-update-btn" type="button" aria-label="بررسی آپدیت" title="بررسی وضعیت آپدیت">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
-        <span class="upd-dot"></span><span id="header-update-label" class="sr">آپدیت</span>
+      <button class="v66-update-icon is-checking" id="header-update-btn" type="button" aria-label="بررسی آپدیت سایت" title="وضعیت بروزرسانی سایت">
+        <span class="upd-dot" aria-hidden="true"></span><span id="header-update-label" class="sr">آپدیت سایت</span>
       </button>
     </div>
   </div>
@@ -4886,8 +4885,15 @@ document.addEventListener("click", e => { const q = e.target.closest("[data-qope
 
 /* ================= منو ================= */
 const drawer = $("drawer"), overlay = $("overlay");
-const openDrawer = () => { drawer.classList.add("open"); overlay.classList.add("open"); };
-const closeDrawer = () => { drawer.classList.remove("open"); overlay.classList.remove("open"); };
+const burger = $("burger");
+const openDrawer = () => {
+  drawer.classList.add("open"); overlay.classList.add("open");
+  burger?.classList.add("is-open"); burger?.setAttribute("aria-expanded","true");
+};
+const closeDrawer = () => {
+  drawer.classList.remove("open"); overlay.classList.remove("open");
+  burger?.classList.remove("is-open"); burger?.setAttribute("aria-expanded","false");
+};
 $("burger").onclick = () => drawer.classList.contains("open") ? closeDrawer() : openDrawer();
 $("closeX").onclick = closeDrawer;
 overlay.onclick = closeDrawer;
@@ -11029,15 +11035,23 @@ document.querySelectorAll("#setPanel details.set-sec").forEach(sec => {
   $("snap-list").innerHTML = snaps.length ? snaps.slice(0,BK_SLOTS).map(x => `<div class="srow"><span>${new Date(x.t).toLocaleString("fa-IR")}</span><span>${x.n} مورد • ${esc(x.label)}${x.slot!=null?` • اسلات ${x.slot}`:""}</span>
     <button type="button" class="btn btn-ghost btn-mini" data-snap="${x.t}">بازگردانی</button></div>`).join("") : `<small class="hint">هنوز نسخه‌ای ساخته نشده.</small>`;
 }
-const openSettings = () => { $("setPanel").classList.add("open"); fillSettings(); };
-$("settingsClose").onclick = () => $("setPanel").classList.remove("open");
-$("settingsBtn").onclick = () => {
-  const panel=$("setPanel"), opening=!panel.classList.contains("open");
-  panel.classList.toggle("open",opening);
-  if(opening) fillSettings();
-}; 
-$("setPanel").addEventListener("click",e=>{if(e.target===$("setPanel"))$("setPanel").classList.remove("open");});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("setPanel")?.classList.remove("open");});
+const settingsTrigger = $("settingsBtn");
+const closeSettings = () => {
+  $("setPanel").classList.remove("open");
+  settingsTrigger?.setAttribute("aria-expanded","false");
+};
+const openSettings = () => {
+  $("setPanel").classList.add("open");
+  settingsTrigger?.setAttribute("aria-expanded","true");
+  fillSettings();
+};
+$("settingsClose").onclick = closeSettings;
+settingsTrigger.onclick = () => {
+  const opening = !$("setPanel").classList.contains("open");
+  if(opening) openSettings(); else closeSettings();
+};
+$("setPanel").addEventListener("click",e=>{if(e.target===$("setPanel"))closeSettings();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSettings();});
 
 document.addEventListener("click", async e => {
   if (e.target.closest("[data-open-settings]")){ openSettings(); return; }
@@ -12247,7 +12261,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 66;
+const APP_VERSION = 67;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13212,17 +13226,21 @@ async function refreshAllSeries(button=$('series-refresh-top')){
  toast(sum);
  jobDone("series", sum, 2800);
 }
-$("series-refresh-top").onclick=()=>{ $("quickRefreshPop")?.classList.remove("open"); refreshAllSeries($("series-refresh-top")); };
-$("quick-refresh-movies").onclick=()=>{ $("quickRefreshPop")?.classList.remove("open"); refreshAllMovies(); };
-$("quickRefreshToggle").onclick=()=>{
- const pop=$("quickRefreshPop"),open=!pop.classList.contains("open");
- pop.classList.toggle("open",open);pop.setAttribute("aria-hidden",String(!open));
+const refreshToggle = $("quickRefreshToggle");
+const closeRefreshPopover = () => {
+ const pop=$("quickRefreshPop");
+ pop?.classList.remove("open"); pop?.setAttribute("aria-hidden","true");
+ refreshToggle?.setAttribute("aria-expanded","false");
+};
+$("series-refresh-top").onclick=()=>{ closeRefreshPopover(); refreshAllSeries($("series-refresh-top")); };
+$("quick-refresh-movies").onclick=()=>{ closeRefreshPopover(); refreshAllMovies(); };
+refreshToggle.onclick=()=>{
+ const pop=$("quickRefreshPop"),opening=!pop.classList.contains("open");
+ pop.classList.toggle("open",opening);pop.setAttribute("aria-hidden",String(!opening));
+ refreshToggle.setAttribute("aria-expanded",String(opening));
 };
 document.addEventListener("click",e=>{
- if(!e.target.closest(".v66-refresh-wrap")){
-  $("quickRefreshPop")?.classList.remove("open");
-  $("quickRefreshPop")?.setAttribute("aria-hidden","true");
- }
+ if(!e.target.closest(".v66-refresh-wrap")) closeRefreshPopover();
 });
 
 
