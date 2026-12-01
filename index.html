@@ -4503,6 +4503,81 @@ async function applyPack(j, merge){
 }
 const saveSettings = () => localStorage.setItem(KEY + ":settings", JSON.stringify(settings));
 const $ = id => document.getElementById(id);
+
+/* Convert leading UI emoji/keyboard glyphs to the same clean SVG line-icon language as the main menu. */
+const CINEMA_ICON_SHAPES = {
+ "🎬":'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+ "🎞":'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+ "📺":'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 2 4 3 4-3M10 10l5 2-5 3z"/>',
+ "🎥":'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',
+ "📷":'<path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/>',
+ "🔎":'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',
+ "📋":'<path d="M8 5H5v16h14V5h-3M9 3h6v4H9z"/><path d="M8 12h8M8 16h8"/>',
+ "🤍":'<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2z"/>',
+ "❤️":'<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2z"/>',
+ "📁":'<path d="M3 6h7l2 2h9v11H3z"/>',
+ "🗂":'<path d="M3 7h7l2 2h9v11H3z"/><path d="M6 4h7l2 2"/>',
+ "🎭":'<path d="M4 5c4-2 12-2 16 0v7c0 5-4 8-8 9-4-1-8-4-8-9z"/><path d="M8 11h.01M16 11h.01M8 15c1.2 1 2.2 1 4 0M14 15c1.2 1 2.2 1 3 0"/>',
+ "🔗":'<path d="M9 15 7 17a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M15 9l2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0M8 16l8-8"/>',
+ "📅":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2"/>',
+ "🗓":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2"/>',
+ "🏆":'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 13v5M8 21h8M9 18h6"/>',
+ "📚":'<path d="M4 4h5v16H4zM10 4h5v16h-5zM16 4h4v16h-4z"/>',
+ "📌":'<path d="m9 3 6 0 1 7 3 3H5l3-3zM12 13v8"/>',
+ "🛠️":'<path d="M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/>',
+ "🛠":'<path d="M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/>',
+ "🧩":'<path d="M4 4h6a2 2 0 1 1 4 0h6v6a2 2 0 1 0 0 4v6h-6a2 2 0 1 0-4 0H4v-6a2 2 0 1 0 0-4z"/>',
+ "🗑":'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/>',
+ "📦":'<path d="m3 7 9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+ "🎯":'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ "🎼":'<path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/>',
+ "⭐":'<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.7l6.2-.9z"/>',
+ "🔁":'<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
+ "🔄":'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a7 7 0 0 1 12-2l3 5M4 12l3 5a7 7 0 0 0 12-2"/>',
+ "📡":'<path d="M12 20v-6M8 20h8M5 11a10 10 0 0 1 14 0M8 14a6 6 0 0 1 8 0M11 5h2"/>',
+ "🛡":'<path d="M12 3 20 6v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/>',
+ "⏰":'<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M8 2 5 5M16 2l3 3"/>',
+ "✓":'<path d="m5 12 4 4L19 6"/>',
+ "▶":'<path d="m8 5 11 7-11 7z"/>',
+ "⚑":'<path d="M5 21V4M5 5c5-4 9 4 14 0v9c-5 4-9-4-14 0"/>',
+ "★":'<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.7l6.2-.9z"/>',
+ "↻":'<path d="M20 7v5h-5M20 12a8 8 0 1 1-2.3-5.7"/>',
+ "✕":'<path d="m6 6 12 12M18 6 6 18"/>'
+};
+const CINEMA_ICON_NAMES = Object.keys(CINEMA_ICON_SHAPES).sort((a,b)=>b.length-a.length);
+const CINEMA_ICON_PREFIX = new RegExp("^\\s*("+CINEMA_ICON_NAMES.map(x=>x.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\const $ = id => document.getElementById(id);
+")).join("|")+")\\s*","u");
+function applyCinemaLineIcons(root=document.body){
+ const selector='button,summary,h1,h2,h3,h4,label,.kind,.qkind,.bd,.suggest-type,.ph,.big,.arch-tool-icon,.set-ico,.chip,.note,.empty,.tracker-head,.sc-head,.gcount';
+ const nodes=[];
+ if(root.nodeType===1&&root.matches?.(selector))nodes.push(root);
+ if(root.querySelectorAll)nodes.push(...root.querySelectorAll(selector));
+ for(const el of nodes){
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+   const raw=node.nodeValue||"",match=raw.match(CINEMA_ICON_PREFIX);
+   if(!match)continue;
+   const shape=CINEMA_ICON_SHAPES[match[1]];
+   if(!shape)continue;
+   const holder=document.createElement("span");
+   holder.className="cinema-svg-icon";
+   holder.setAttribute("aria-hidden","true");
+   holder.innerHTML='<svg viewBox="0 0 24 24" focusable="false">'+shape+'</svg>';
+   node.parentNode.insertBefore(holder,node);
+   node.nodeValue=raw.slice(match[0].length);
+   break;
+  }
+ }
+}
+applyCinemaLineIcons();
+let cinemaIconScanQueued=false;
+const cinemaIconObserver=new MutationObserver(()=>{
+ if(cinemaIconScanQueued)return;
+ cinemaIconScanQueued=true;
+ requestAnimationFrame(()=>{cinemaIconScanQueued=false;applyCinemaLineIcons();});
+});
+cinemaIconObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let tab = "all", kindFilter = "all", sort = "added", query = "", genreFilter = "", countryFilter = "", tagFilter = "";
