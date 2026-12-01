@@ -3514,7 +3514,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 <header>
   <div class="topbar v66-topbar v67-topbar">
     <button class="icon-btn" id="burger" type="button" aria-label="باز کردن منو" title="منو">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="burger-menu-lines" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="line-top" d="M4 7h16"/><path class="line-middle" d="M4 12h16"/><path class="line-bottom" d="M4 17h16"/></svg>
     </button>
     <div class="brand v67-brand" lang="fr" aria-label="CINÉVA — سینوا">
       <svg class="v67-brand-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 5.5 4h13L21 8.5v11H3z"/><path d="M3 8.5h18M8 4l-2 4.5M14 4l-2 4.5M20 4l-2 4.5"/><path d="M8.5 12v4l4-2-4-2Z"/></svg>
@@ -5068,7 +5068,7 @@ const openDrawer = () => {
  document.body.style.top = "-" + drawerLockedScrollY + "px";
  document.body.classList.add("drawer-scroll-locked");
  const r=burger.getBoundingClientRect();
- const menuWidth=Math.min(286,window.innerWidth*.82);
+ const menuWidth=Math.min(380,window.innerWidth*.92);
  const right=Math.max(8,Math.min(window.innerWidth-r.right,window.innerWidth-menuWidth-8));
  drawer.style.top=Math.max(8,r.bottom+7)+"px";
  drawer.style.right=right+"px";
@@ -5087,11 +5087,11 @@ const openDrawer = () => {
  burger.style.transform="none";
  burger.style.pointerEvents="auto";
  burger.setAttribute("aria-expanded","true");
- drawer.classList.add("open"); overlay.classList.add("open");
+ drawer.classList.add("open"); overlay.classList.add("open"); burger.classList.add("menu-motion-active");
 };
 const closeDrawer = () => {
  if(!drawer||!overlay||!burger)return;
- drawer.classList.remove("open"); overlay.classList.remove("open");
+ drawer.classList.remove("open"); overlay.classList.remove("open"); burger.classList.remove("menu-motion-active");
  burger.setAttribute("aria-expanded","false");
  document.documentElement.classList.remove("drawer-scroll-locked");
  document.body.classList.remove("drawer-scroll-locked");
@@ -12476,7 +12476,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 83;
+const APP_VERSION = 84;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -14094,3 +14094,113 @@ body.light .drawer{
 </style>
 
 <!-- CINÉVA v83: stronger full-page drawer blur + turquoise main menu and refresh picker -->
+
+
+<style id="v84-refined-menu-size-accent-and-burger-motion">
+/* منو: بازگشت به ظاهر اصلی تیره و طلایی؛ فقط دو خط فیروزه‌ای تزئینی */
+.drawer{
+  width:380px!important;max-width:92vw!important;
+  padding:24px!important;
+  background:linear-gradient(160deg,#141a25,#0b0e14)!important;
+  border:1px solid var(--line)!important;
+  border-left:1px solid var(--line)!important;
+  box-shadow:var(--shadow)!important;
+  position:fixed!important;
+}
+body.light .drawer{background:linear-gradient(160deg,#fff,#eef2f9)!important}
+.drawer::before,.drawer::after{
+  content:"";position:absolute;z-index:2;top:69px;height:2px;
+  border-radius:3px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(62,213,202,.05),rgba(62,213,202,.85),rgba(62,213,202,.18));
+  box-shadow:0 0 8px rgba(62,213,202,.16);
+}
+.drawer::before{right:25px;width:42px}
+.drawer::after{right:72px;width:17px;opacity:.72}
+.drawer-head{border-bottom-color:rgba(255,255,255,.07)!important}
+.drawer-logo{
+  background:linear-gradient(135deg,rgba(255,193,43,.2),rgba(255,107,53,.15))!important;
+  color:var(--accent)!important;border:1px solid rgba(255,193,43,.25)!important;box-shadow:none!important;
+}
+.drawer .brand{
+  background:linear-gradient(90deg,var(--accent),var(--accent-2))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.drawer-section-label,.drawer h4{color:var(--muted)!important}
+.drawer .nav-item{
+  padding:14px 15px!important;font-size:1rem!important;
+  border-color:transparent!important;color:var(--muted)!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.drawer .nav-item .ico{
+  width:38px!important;height:38px!important;
+  background:rgba(255,255,255,.04)!important;
+  border:1px solid rgba(255,255,255,.06)!important;color:var(--muted)!important;
+}
+.drawer .nav-item .cnt{
+  background:rgba(255,255,255,.05)!important;color:var(--muted)!important;
+  border:1px solid rgba(255,255,255,.06)!important;
+}
+.drawer .nav-item:hover{
+  background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.08)!important;
+  color:var(--text)!important;box-shadow:none!important;transform:translateX(-3px);
+}
+.drawer .nav-item:hover .ico{
+  border-color:rgba(255,193,43,.25)!important;color:var(--accent)!important;
+  background:rgba(255,193,43,.08)!important;
+}
+.drawer .nav-item.active{
+  color:#101319!important;background:linear-gradient(105deg,var(--accent),var(--accent-2))!important;
+  border-color:transparent!important;box-shadow:0 10px 24px rgba(255,193,43,.22)!important;
+}
+.drawer .nav-item.active .ico,.drawer .nav-item.active .cnt{
+  background:rgba(16,19,25,.18)!important;color:#101319!important;border-color:transparent!important;
+}
+.drawer .sep{background:var(--line)!important}
+.drawer .icon-btn,.drawer .drawer-close{
+  border-color:var(--line)!important;background:var(--surface)!important;color:var(--text)!important;
+}
+/* پنجره بروزرسانی: همان ظاهر قبلی، فقط دو خط فیروزه‌ای ظریف */
+#quickRefreshPop.v66-refresh-pop{
+  position:relative!important;overflow:hidden!important;
+  background:#050608!important;border:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.62),0 0 0 1px rgba(0,0,0,.85)!important;
+}
+#quickRefreshPop.v66-refresh-pop::before,#quickRefreshPop.v66-refresh-pop::after{
+  content:"";position:absolute;height:2px;border-radius:4px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(66,220,210,.9),transparent);
+  box-shadow:0 0 7px rgba(66,220,210,.22);
+}
+#quickRefreshPop.v66-refresh-pop::before{top:3px;right:14px;width:42px}
+#quickRefreshPop.v66-refresh-pop::after{bottom:3px;left:14px;width:26px;opacity:.7}
+#quickRefreshPop.v66-refresh-pop button{color:#e8eaf0!important;background:transparent!important;border-color:transparent!important}
+#quickRefreshPop.v66-refresh-pop button svg{color:inherit!important;stroke:currentColor!important}
+#quickRefreshPop.v66-refresh-pop button:hover,
+#quickRefreshPop.v66-refresh-pop button:focus-visible{
+  color:#83d6cb!important;background:rgba(66,220,210,.07)!important;
+}
+/* حرکت مداوم سه خط آیکن تا بسته‌شدن منو */
+#burger .burger-menu-lines path{transform-box:fill-box;transform-origin:center;will-change:transform}
+#burger.menu-motion-active .burger-menu-lines .line-top,
+#burger.menu-motion-active .burger-menu-lines .line-bottom{
+  animation:cinemaBurgerOuterSlide .62s ease-in-out infinite alternate;
+}
+#burger.menu-motion-active .burger-menu-lines .line-middle{
+  animation:cinemaBurgerMiddleSlide .62s ease-in-out infinite alternate;
+}
+#burger.menu-motion-active .burger-menu-lines .line-bottom{animation-delay:.12s}
+@keyframes cinemaBurgerOuterSlide{
+  from{transform:translateX(-4px)}to{transform:translateX(4px)}
+}
+@keyframes cinemaBurgerMiddleSlide{
+  from{transform:translateX(4px)}to{transform:translateX(-4px)}
+}
+@media(max-width:480px){
+  .drawer{width:92vw!important;max-width:92vw!important;padding:21px!important}
+  .drawer .nav-item{padding:14px 13px!important;font-size:.98rem!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #burger.menu-motion-active .burger-menu-lines path{animation-duration:1.8s!important}
+}
+</style>
+
+<!-- CINÉVA v84: original menu palette, subtle turquoise accents, larger drawer, animated hamburger -->
