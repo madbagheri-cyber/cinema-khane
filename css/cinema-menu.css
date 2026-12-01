@@ -1,0 +1,135 @@
+/* Cinema Khane v61 — Menu only: luxury black/gold + liquid glass */
+#overlay{
+  background:rgba(3,4,8,.66)!important;
+  -webkit-backdrop-filter:blur(11px) saturate(135%)!important;
+  backdrop-filter:blur(11px) saturate(135%)!important;
+}
+#drawer.drawer{
+  width:min(356px,89vw)!important;
+  padding:22px 18px 26px!important;
+  gap:0!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(255,199,92,.16),transparent 38%),
+    radial-gradient(ellipse at 0% 82%,rgba(172,122,50,.09),transparent 38%),
+    linear-gradient(155deg,rgba(26,25,24,.94),rgba(9,10,13,.97) 55%,rgba(14,13,12,.96))!important;
+  border-left:1px solid rgba(230,190,112,.25)!important;
+  border-top:1px solid rgba(255,255,255,.13)!important;
+  border-bottom:1px solid rgba(255,255,255,.08)!important;
+  border-radius:0 0 0 24px!important;
+  box-shadow:-24px 0 80px rgba(0,0,0,.58),inset 1px 0 0 rgba(255,255,255,.045)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
+  backdrop-filter:blur(28px) saturate(155%)!important;
+  overscroll-behavior:contain;
+}
+body.light #drawer.drawer{
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(211,159,62,.15),transparent 38%),
+    linear-gradient(155deg,rgba(255,255,255,.96),rgba(239,235,224,.96))!important;
+  border-color:rgba(160,119,42,.22)!important;
+}
+#drawer .drawer-head{
+  padding:7px 5px 19px!important;
+  margin-bottom:13px!important;
+  border-bottom:1px solid rgba(224,183,99,.2)!important;
+}
+#drawer .drawer-brand-wrap{gap:12px!important}
+#drawer .drawer-logo{
+  width:43px!important;height:43px!important;border-radius:14px!important;
+  background:linear-gradient(145deg,rgba(232,190,105,.23),rgba(232,190,105,.07))!important;
+  border:1px solid rgba(234,195,112,.4)!important;
+  color:#f0cb82!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 7px 24px rgba(0,0,0,.2)!important;
+}
+#drawer .brand{
+  font-size:1.28rem!important;
+  background:linear-gradient(100deg,#f8e5b7,#d6a94f 62%,#fff0c9)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+}
+#drawer .brand span{-webkit-text-fill-color:#f6f0e5!important}
+#drawer .drawer-close{
+  width:40px!important;height:40px!important;border-radius:13px!important;
+  color:#e7d5ad!important;
+  background:rgba(255,255,255,.055)!important;
+  border:1px solid rgba(232,196,125,.2)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+#drawer .drawer-section-label{
+  position:relative!important;
+  padding:12px 10px 9px!important;
+  color:#c8a96c!important;
+  font-size:.73rem!important;font-weight:900!important;
+  letter-spacing:.06em!important;opacity:1!important;
+}
+#drawer .drawer-section-label:after{
+  content:"";display:inline-block;width:25px;height:1px;
+  margin:0 9px 3px 0;background:linear-gradient(90deg,rgba(216,177,103,.65),transparent);
+}
+#drawer .drawer-nav{gap:7px!important}
+#drawer .nav-item{
+  position:relative!important;min-height:54px!important;
+  padding:9px 11px!important;gap:12px!important;
+  border-radius:16px!important;
+  color:rgba(239,235,225,.72)!important;
+  background:linear-gradient(110deg,rgba(255,255,255,.035),rgba(255,255,255,.012))!important;
+  border:1px solid rgba(255,255,255,.055)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+  transform:none!important;
+}
+#drawer .nav-item:before{
+  content:"";position:absolute;inset:5px auto 5px 0;width:2px;
+  border-radius:3px;background:transparent;transition:.25s;
+}
+#drawer .nav-item .ico{
+  width:37px!important;height:37px!important;border-radius:12px!important;
+  color:#d5b879!important;
+  background:linear-gradient(145deg,rgba(218,180,105,.13),rgba(255,255,255,.025))!important;
+  border:1px solid rgba(223,186,111,.15)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+#drawer .nav-item .nav-label{font-size:.9rem!important;font-weight:750!important}
+#drawer .nav-item .cnt{
+  color:#d7c49c!important;
+  background:rgba(215,182,117,.09)!important;
+  border:1px solid rgba(215,182,117,.15)!important;
+  min-width:27px;text-align:center;
+}
+#drawer .nav-item:hover{
+  color:#fff4d8!important;
+  background:linear-gradient(105deg,rgba(224,184,105,.13),rgba(255,255,255,.035))!important;
+  border-color:rgba(226,190,119,.24)!important;
+  transform:translateX(-2px)!important;
+}
+#drawer .nav-item:hover .ico{
+  color:#f2d394!important;border-color:rgba(226,190,119,.32)!important;
+  background:rgba(224,184,105,.16)!important;
+}
+#drawer .nav-item.active{
+  color:#f9e9c5!important;
+  background:linear-gradient(105deg,rgba(207,163,79,.2),rgba(207,163,79,.075))!important;
+  border-color:rgba(230,192,117,.48)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 9px 26px rgba(0,0,0,.2)!important;
+}
+#drawer .nav-item.active:before{
+  background:linear-gradient(180deg,#f5d99e,#b98737)!important;
+  box-shadow:0 0 12px rgba(236,195,113,.65)!important;
+}
+#drawer .nav-item.active .ico,
+#drawer .nav-item.active .cnt{
+  color:#f2d69b!important;
+  background:rgba(218,179,103,.14)!important;
+  border-color:rgba(232,197,126,.25)!important;
+}
+#drawer .sep{
+  height:1px!important;margin:17px 5px 10px!important;
+  background:linear-gradient(90deg,transparent,rgba(223,185,111,.32),rgba(255,255,255,.07),transparent)!important;
+}
+#drawer::-webkit-scrollbar{width:5px}
+#drawer::-webkit-scrollbar-thumb{background:rgba(218,181,108,.3);border-radius:8px}
+@media(max-width:480px){
+  #drawer.drawer{width:min(340px,90vw)!important;padding:18px 15px 22px!important}
+  #drawer .nav-item{min-height:52px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #drawer .nav-item,#drawer .nav-item:before{transition:none!important}
+}
