@@ -872,3 +872,19 @@ body.light #burger.menu-float{
   opacity:.82;
 }
 @media(max-width:480px){.v66-topbar>.brand{padding-bottom:4px!important}}
+
+
+/* v68.3 — SVG line replacements for legacy UI glyphs */
+.cinema-svg-icon{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:1.12em!important;height:1.12em!important;flex:0 0 1.12em!important;
+  margin-inline-end:.28em!important;vertical-align:-.18em!important;
+  color:currentColor!important;line-height:1!important;
+}
+.cinema-svg-icon svg{
+  display:block!important;width:100%!important;height:100%!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+button .cinema-svg-icon{margin-inline-end:7px!important}
+.nav-item .cinema-svg-icon{display:none!important}
