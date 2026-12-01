@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 65 | 2026-12-01 | persistent menu trigger + CINÉVA toolbar layout -->
+<!-- cinema_build: 66 | 2026-12-01 | compact centered header + settings mini-drawer + quick refresh menu -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3337,24 +3337,47 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.bkfb-item{align-items:flex-start;flex-wrap:wrap}.bkfb-restore{margin-right:auto}.bkfb-head{padding:12px}.bkfb-list{padding:9px}}
 </style>
 
-<link rel="stylesheet" href="./css/cinema-menu.css?v=65">
+<link rel="stylesheet" href="./css/cinema-menu.css?v=66">
 </head>
 <body>
 
-<button class="icon-btn menu-float" id="burger" type="button" aria-label="باز کردن منو" title="منو"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-
 <header>
-  <div class="topbar">
+  <div class="topbar v66-topbar">
+    <button class="icon-btn" id="burger" type="button" aria-label="باز کردن منو" title="منو">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <div class="brand" lang="fr">CINÉVA</div>
-    <label class="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" placeholder="جست‌وجو...">
-    </label>
-    <div class="topbar-tools">
-      <button class="icon-btn" id="series-refresh-top" type="button" aria-label="بروزرسانی همه سریال‌ها" title="بروزرسانی همه سریال‌ها"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 1-2.35-5.65L20 7"/></svg></button>
-      <button class="icon-btn" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="set-badge" id="bk-dot">…</span></button>
-      <button class="update-glass-btn is-checking" id="header-update-btn" type="button" aria-label="بررسی و نصب آپدیت" title="بررسی وضعیت نسخه"><span class="upd-dot"></span><span id="header-update-label">آپدیت</span></button>
-      <button class="btn btn-primary" id="addBtn">+ افزودن</button>
+    <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span class="set-badge" id="bk-dot">…</span>
+    </button>
+    <div class="v66-quick-tools">
+      <label class="v66-search" title="جست‌وجو">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" placeholder="جست‌وجو..." aria-label="جست‌وجو">
+      </label>
+      <button class="v66-tool-icon" id="addBtn" type="button" aria-label="افزودن" title="افزودن">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div class="v66-refresh-wrap">
+        <button class="v66-tool-icon" id="quickRefreshToggle" type="button" aria-label="گزینه‌های بروزرسانی" title="بروزرسانی">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 1-2.35-5.65L20 7"/></svg>
+        </button>
+        <div class="v66-refresh-pop" id="quickRefreshPop" aria-hidden="true">
+          <button type="button" id="quick-refresh-movies" title="بروزرسانی فیلم‌ها" aria-label="بروزرسانی فیلم‌ها">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+            <span>فیلم‌ها</span>
+          </button>
+          <button type="button" id="series-refresh-top" title="بروزرسانی سریال‌ها" aria-label="بروزرسانی سریال‌ها">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4M10 12l5 3-5 3z" /></svg>
+            <span>سریال‌ها</span>
+          </button>
+        </div>
+      </div>
+      <button class="v66-update-icon is-checking" id="header-update-btn" type="button" aria-label="بررسی آپدیت" title="بررسی وضعیت آپدیت">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span class="upd-dot"></span><span id="header-update-label" class="sr">آپدیت</span>
+      </button>
     </div>
   </div>
 </header>
@@ -3458,6 +3481,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 <div class="editor" id="setPanel">
   <div class="box form set-box">
     <div class="set-head">
+      <button type="button" class="v66-settings-close" id="settingsClose" aria-label="بستن تنظیمات" title="بستن"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       <h2>تنظیمات</h2>
       <p>مدیریت تکمیل اطلاعات، پشتیبان‌گیری و ظاهر برنامه در بخش‌های جداگانه.</p>
     </div>
@@ -11005,8 +11029,16 @@ document.querySelectorAll("#setPanel details.set-sec").forEach(sec => {
   $("snap-list").innerHTML = snaps.length ? snaps.slice(0,BK_SLOTS).map(x => `<div class="srow"><span>${new Date(x.t).toLocaleString("fa-IR")}</span><span>${x.n} مورد • ${esc(x.label)}${x.slot!=null?` • اسلات ${x.slot}`:""}</span>
     <button type="button" class="btn btn-ghost btn-mini" data-snap="${x.t}">بازگردانی</button></div>`).join("") : `<small class="hint">هنوز نسخه‌ای ساخته نشده.</small>`;
 }
-const openSettings = fillSettings;
-$("settingsBtn").onclick = () => { $("setPanel").classList.toggle("open"); fillSettings(); };
+const openSettings = () => { $("setPanel").classList.add("open"); fillSettings(); };
+$("settingsClose").onclick = () => $("setPanel").classList.remove("open");
+$("settingsBtn").onclick = () => {
+  const panel=$("setPanel"), opening=!panel.classList.contains("open");
+  panel.classList.toggle("open",opening);
+  if(opening) fillSettings();
+}; 
+$("setPanel").addEventListener("click",e=>{if(e.target===$("setPanel"))$("setPanel").classList.remove("open");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("setPanel")?.classList.remove("open");});
+
 document.addEventListener("click", async e => {
   if (e.target.closest("[data-open-settings]")){ openSettings(); return; }
   const sn = e.target.closest("[data-snap]"); if (!sn) return;
@@ -12215,7 +12247,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 62;
+const APP_VERSION = 66;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13180,7 +13212,19 @@ async function refreshAllSeries(button=$('series-refresh-top')){
  toast(sum);
  jobDone("series", sum, 2800);
 }
-$("series-refresh-top").onclick=()=>refreshAllSeries();
+$("series-refresh-top").onclick=()=>{ $("quickRefreshPop")?.classList.remove("open"); refreshAllSeries($("series-refresh-top")); };
+$("quick-refresh-movies").onclick=()=>{ $("quickRefreshPop")?.classList.remove("open"); refreshAllMovies(); };
+$("quickRefreshToggle").onclick=()=>{
+ const pop=$("quickRefreshPop"),open=!pop.classList.contains("open");
+ pop.classList.toggle("open",open);pop.setAttribute("aria-hidden",String(!open));
+};
+document.addEventListener("click",e=>{
+ if(!e.target.closest(".v66-refresh-wrap")){
+  $("quickRefreshPop")?.classList.remove("open");
+  $("quickRefreshPop")?.setAttribute("aria-hidden","true");
+ }
+});
+
 
 // سرچ قدیمی TVmaze روی کلیک حذف شد؛ سرچ جدید پایین‌تر نتایج را یکپارچه می‌کند.
 
