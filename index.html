@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 75 | 2026-12-02 | repair orphaned archive CSS rendered as page text -->
+<!-- cinema_build: 76 | 2026-12-02 | remove stray literal backslash-n text from document head -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3384,7 +3384,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 </style>
 
 <!-- cinema_build: 42 | 2026-12-01 | v31 exact shared floating-toolbar CSS cloned from archive hub; fixed archive identity CSS typo -->
-<!-- سینماخانه نسخه 43: validation + durable archive saving + compact picker -->\n
+<!-- سینماخانه نسخه 43: validation + durable archive saving + compact picker -->
 <style id="bk-folder-browser-style">
 .bkfb-overlay{position:fixed;inset:0;z-index:100300;background:rgba(2,5,11,.82);backdrop-filter:blur(13px);display:flex;align-items:center;justify-content:center;padding:12px}
 .bkfb-panel{width:min(720px,100%);max-height:88dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(145deg,#172231,#0c121c);border:1px solid #ffffff18;border-radius:20px;box-shadow:0 28px 80px #0009;color:#edf3ff}
@@ -12467,7 +12467,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 75;
+const APP_VERSION = 76;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
