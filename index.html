@@ -12476,7 +12476,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 82;
+const APP_VERSION = 83;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -14029,3 +14029,68 @@ body.drawer-scroll-locked{position:fixed!important;left:0!important;right:0!impo
 .cm2-picker-footer{border-top-color:rgba(80,220,210,.16)!important;background:linear-gradient(90deg,rgba(21,46,53,.98),#121923)!important}
 .cm2-picker-confirm{background:linear-gradient(120deg,#35c9bd,#258e9e)!important;box-shadow:0 6px 18px rgba(53,201,189,.22)!important;color:#04191b!important}
 </style>
+
+
+<style id="v83-full-blur-and-teal-main-menu">
+/* v83: لایهٔ تارکننده باید روی تمام صفحه، حتی سربرگ، قرار بگیرد */
+.overlay{
+  z-index:2147482990!important;
+  background:rgba(3,9,13,.76)!important;
+  -webkit-backdrop-filter:blur(19px) saturate(.62)!important;
+  backdrop-filter:blur(19px) saturate(.62)!important;
+  opacity:0;visibility:hidden;
+  transition:opacity .32s ease,visibility .32s ease,backdrop-filter .32s ease;
+  pointer-events:none;
+}
+.overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+.drawer{
+  z-index:2147482995!important;
+  background:linear-gradient(145deg,rgba(17,62,68,.97),rgba(9,29,39,.985) 52%,rgba(8,17,27,.99))!important;
+  border:1px solid rgba(83,231,218,.36)!important;
+  border-left:1px solid rgba(83,231,218,.48)!important;
+  box-shadow:-18px 22px 65px rgba(0,0,0,.62),0 0 34px rgba(47,207,197,.16),inset 0 1px rgba(190,255,249,.10)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
+  backdrop-filter:blur(28px) saturate(155%)!important;
+}
+body.light .drawer{
+  background:linear-gradient(145deg,rgba(221,250,247,.97),rgba(202,235,235,.985) 55%,rgba(224,238,245,.99))!important;
+  border-color:rgba(22,151,151,.38)!important;
+}
+.drawer-head{border-bottom-color:rgba(91,226,216,.25)!important}
+.drawer-logo{background:linear-gradient(135deg,#39d5c7,#167f91)!important;color:#f2ffff!important;box-shadow:0 5px 20px rgba(48,205,195,.25)!important}
+.drawer .brand{background:linear-gradient(100deg,#a4fff2,#42d8ce 55%,#8bdcff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.drawer-section-label,.drawer h4{color:#7fe5dc!important}
+.drawer .nav-item{border-color:transparent!important;color:#c5d9df!important}
+.drawer .nav-item .ico,.drawer .nav-item .cnt{background:rgba(47,169,170,.15)!important;border:1px solid rgba(90,221,211,.13)!important;color:#83e8df!important}
+.drawer .nav-item:hover{background:rgba(55,195,188,.13)!important;border-color:rgba(81,222,211,.3)!important;color:#edfffd!important;box-shadow:inset 0 0 18px rgba(48,205,195,.07)!important}
+.drawer .nav-item.active{background:linear-gradient(105deg,rgba(53,205,192,.94),rgba(36,145,164,.94))!important;border-color:rgba(154,255,244,.45)!important;color:#052226!important;box-shadow:0 7px 22px rgba(35,181,176,.2)!important}
+.drawer .nav-item.active .ico,.drawer .nav-item.active .cnt{background:rgba(2,47,54,.13)!important;border-color:rgba(3,60,67,.12)!important;color:#07343a!important}
+.drawer .sep{background:rgba(91,226,216,.2)!important}
+.drawer .icon-btn,.drawer .drawer-close{border-color:rgba(93,220,210,.26)!important;background:rgba(39,111,116,.22)!important;color:#b9fff7!important}
+/* پنجرهٔ انتخاب بروزرسانی فیلم و سریال، هم‌خانواده با منوی اصلی */
+#quickRefreshPop.v66-refresh-pop{
+  background:linear-gradient(145deg,rgba(20,77,82,.98),rgba(9,30,40,.99))!important;
+  border:1px solid rgba(91,232,219,.42)!important;
+  border-radius:17px!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.55),0 0 28px rgba(49,207,195,.16),inset 0 1px rgba(190,255,249,.10)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(160%)!important;
+  backdrop-filter:blur(24px) saturate(160%)!important;
+}
+#quickRefreshPop.v66-refresh-pop button{
+  color:#d9fffa!important;
+  border:1px solid rgba(91,232,219,.12)!important;
+  border-radius:12px!important;
+  background:rgba(43,159,157,.10)!important;
+}
+#quickRefreshPop.v66-refresh-pop button:hover,
+#quickRefreshPop.v66-refresh-pop button:focus-visible,
+#quickRefreshPop.v66-refresh-pop button:active{
+  color:#fff!important;
+  background:linear-gradient(135deg,rgba(49,199,188,.30),rgba(31,130,148,.34))!important;
+  border-color:rgba(112,245,230,.48)!important;
+  box-shadow:0 0 18px rgba(48,205,195,.14)!important;
+}
+#quickRefreshPop.v66-refresh-pop button svg{color:#78e8df!important;stroke:currentColor!important}
+</style>
+
+<!-- CINÉVA v83: stronger full-page drawer blur + turquoise main menu and refresh picker -->
