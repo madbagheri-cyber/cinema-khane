@@ -888,3 +888,10 @@ body.light #burger.menu-float{
 }
 button .cinema-svg-icon{margin-inline-end:7px!important}
 .nav-item .cinema-svg-icon{display:none!important}
+
+
+/* Icon-only controls stay optically centered after SVG replacement. */
+button.dock-icon .cinema-svg-icon,
+button.sv-d .cinema-svg-icon,
+button.sv-p .cinema-svg-icon,
+button.sv-n .cinema-svg-icon{margin:0!important}
