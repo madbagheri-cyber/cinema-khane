@@ -1,4 +1,4 @@
-<!-- سینماخانه نسخه ۵۷: سیستم بررسی و نصب آپدیت داخل برنامه -->
+<!-- سینماخانه نسخه ۵۸: بخش آپدیت در بالای تنظیمات + بنر واضح -->
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -3442,6 +3442,18 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
     </div>
 
     <details class="set-sec" open>
+      <summary><span class="set-ico">⬆️</span>آپدیت برنامه</summary>
+      <div class="set-body">
+        <p class="set-lead">نسخه جدید از سرور بررسی و نصب می‌شود. آرشیو و داده‌های شما پاک نمی‌شود.</p>
+        <small id="app-version-label" class="hint" style="display:block;margin-bottom:8px;font-weight:800">نسخه فعلی: —</small>
+        <div class="actions">
+          <button type="button" class="btn btn-primary btn-mini" id="app-update-check">بررسی و نصب آپدیت</button>
+        </div>
+        <small id="app-update-status" class="hint" style="display:block;margin-top:8px;line-height:1.8"></small>
+      </div>
+    </details>
+
+    <details class="set-sec">
       <summary><span class="set-ico">🎬</span>اطلاعات و تکمیل آرشیو</summary>
       <div class="set-body">
         <p class="set-lead">فیلدهای ناقص عنوان‌ها از منابع آنلاین تکمیل می‌شوند. مقادیری که خودتان ویرایش کرده‌اید جایگزین نمی‌شوند. نام عوامل فقط به انگلیسی نگهداری می‌شود.</p>
@@ -3547,15 +3559,6 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
           <small id="alert-backup-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
         </div>
 
-        <div class="set-group">
-          <h4>آپدیت برنامه</h4>
-          <p class="g-hint">نسخه جدید از GitHub بررسی می‌شود. با نصب آپدیت، داده‌های آرشیو شما پاک نمی‌شود.</p>
-          <small id="app-version-label" class="hint" style="display:block;margin-bottom:6px">نسخه فعلی: —</small>
-          <div class="actions">
-            <button type="button" class="btn btn-primary btn-mini" id="app-update-check">بررسی آپدیت</button>
-          </div>
-          <small id="app-update-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
-        </div>
       </div>
     </details>
 
@@ -12183,6 +12186,7 @@ function paintAlertSettings(){
   if ($("alert-notify-status")) $("alert-notify-status").textContent = notifyPermStatusText();
   if ($("alert-backup-status")) $("alert-backup-status").textContent = backupAlertStatusText();
   bindAlertSettings();
+  try{ bindAppUpdateUI(); }catch{}
 }
 setTimeout(notifyUpcoming, 3000);
 setInterval(notifyUpcoming, 30*60*1000);
@@ -12190,7 +12194,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 57;
+const APP_VERSION = 58;
 function updateStatusEl(){ return $("app-update-status"); }
 function showUpdateBanner(info){
   let bar = $("app-update-banner");
@@ -12212,6 +12216,12 @@ function showUpdateBanner(info){
   const later = $("app-update-later");
   if (apply) apply.onclick = () => applyAppUpdate();
   if (later) later.onclick = () => { bar.remove(); };
+  try{
+    const panel = $("setPanel");
+    if (panel && !panel.classList.contains("open")){
+      /* keep banner only; do not force settings */
+    }
+  }catch{}
 }
 async function applyAppUpdate(){
   try{
@@ -12229,7 +12239,10 @@ async function applyAppUpdate(){
     }
   }catch(e){ console.warn("apply update", e); }
   try{ toast("در حال بارگذاری نسخه جدید…"); }catch{}
-  setTimeout(() => location.reload(), 400);
+  setTimeout(() => {
+    try{ location.reload(true); }catch{}
+    location.href = "./?v=" + Date.now();
+  }, 350);
 }
 async function checkAppUpdate(manual){
   const st = updateStatusEl();
