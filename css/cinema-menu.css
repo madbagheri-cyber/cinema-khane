@@ -857,3 +857,18 @@ body.light #burger.menu-float{
     clip-path:circle(175% at 19px -30px)!important;
   }
 }
+
+
+/* v68.2 — finishing details for the CINÉVA signature wordmark */
+.v66-topbar>.brand{
+  position:relative!important;
+  padding:0 2px 5px!important;
+  filter:drop-shadow(0 2px 10px rgba(86,207,195,.2))!important;
+}
+.v66-topbar>.brand:after{
+  content:"";position:absolute;left:19%;right:19%;bottom:0;height:1.5px;
+  border-radius:9px;
+  background:linear-gradient(90deg,transparent,#55d4c7 18%,#dce6e8 50%,#f0d18a 82%,transparent);
+  opacity:.82;
+}
+@media(max-width:480px){.v66-topbar>.brand{padding-bottom:4px!important}}
