@@ -4589,11 +4589,16 @@ function applyCinemaLineIcons(root=document.body){
  }
 }
 applyCinemaLineIcons();
-let cinemaIconScanQueued=false;
-const cinemaIconObserver=new MutationObserver(()=>{
- if(cinemaIconScanQueued)return;
- cinemaIconScanQueued=true;
- requestAnimationFrame(()=>{cinemaIconScanQueued=false;applyCinemaLineIcons();});
+const cinemaIconObserver=new MutationObserver(records=>{
+ const roots=new Set();
+ for(const record of records){
+  if(record.type==="characterData"&&record.target.parentElement)roots.add(record.target.parentElement);
+  record.addedNodes?.forEach(node=>{
+   if(node.nodeType===1)roots.add(node);
+   else if(node.parentElement)roots.add(node.parentElement);
+  });
+ }
+ roots.forEach(root=>applyCinemaLineIcons(root));
 });
 cinemaIconObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
