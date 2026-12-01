@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 70 | 2026-12-02 | menu-style header icon redesign -->
+<!-- cinema_build: 71 | 2026-12-02 | replace header and brand icons with unified menu-style SVGs -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3476,6 +3476,19 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.v66-topbar .v66-quick-tools{gap:9px!important}.v66-topbar .v66-settings-trigger,.v66-topbar .v66-tool-icon{width:36px!important;height:36px!important;min-width:36px!important}.v66-topbar .v66-update-icon{width:22px!important;height:22px!important;min-width:22px!important}.v66-refresh-pop{gap:11px!important}}
 @media(prefers-reduced-motion:reduce){.v66-topbar .v66-update-icon.is-new{animation:none!important}}
 </style>
+
+<style id="v71-header-icon-system">
+/* نسخه ۷۱: آیکن‌های سربرگ و نشان برند با زبان بصری خطی منوی اصلی */
+.v67-brand-mark{width:34px!important;height:34px!important;flex:0 0 34px!important;color:var(--accent)!important;filter:none!important}
+#settingsBtn svg,.v66-tool-icon svg,.v66-refresh-pop button svg{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#settingsBtn svg,.v66-tool-icon svg{width:22px!important;height:22px!important}
+.v66-refresh-pop button svg{width:23px!important;height:23px!important}
+#settingsBtn,.v66-tool-icon{color:var(--text)!important}
+#settingsBtn:hover,.v66-tool-icon:hover{color:var(--accent)!important}
+.v66-refresh-pop{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.v66-refresh-pop button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#header-update-btn.v66-update-icon{background:transparent!important;border:0!important;box-shadow:none!important}
+</style>
 </head>
 <body>
 
@@ -3485,11 +3498,11 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <div class="brand v67-brand" lang="fr" aria-label="CINÉVA — سینوا">
-      <svg class="v67-brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M27.8 8.2A15.4 15.4 0 1 0 31 28.7" fill="none" stroke="url(#v67mark)" stroke-width="2.1" stroke-linecap="round"/><path d="M26.2 4.8 34 8.1l-5.7 6.1" fill="none" stroke="url(#v67mark)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="m20 11.5 2.1 5.1 5.4.4-4.1 3.6 1.3 5.3-4.7-2.8-4.7 2.8 1.3-5.3-4.1-3.6 5.4-.4z" fill="#c6eee7" opacity=".92"/><defs><linearGradient id="v67mark" x1="4" y1="4" x2="36" y2="36"><stop stop-color="#f0d8a7"/><stop offset=".48" stop-color="#8de0d5"/><stop offset="1" stop-color="#4faaa7"/></linearGradient></defs></svg>
+      <svg class="v67-brand-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 5.5 4h13L21 8.5v11H3z"/><path d="M3 8.5h18M8 4l-2 4.5M14 4l-2 4.5M20 4l-2 4.5"/><path d="M8.5 12v4l4-2-4-2Z"/></svg>
       <span class="v67-brand-stack"><span class="v67-brand-word">CINÉVA</span><small>سینوا · دنیای کشف سینما</small></span>
     </div>
     <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="7" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="12" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="17" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/></svg>
       <span class="set-badge" id="bk-dot">…</span>
     </button>
     <div class="v66-quick-tools">
@@ -3498,19 +3511,19 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
         <input id="q" placeholder="جست‌وجو..." aria-label="جست‌وجو">
       </label>
       <button class="v66-tool-icon" id="addBtn" type="button" aria-label="افزودن" title="افزودن">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <div class="v66-refresh-wrap">
         <button class="v66-tool-icon" id="quickRefreshToggle" type="button" aria-label="گزینه‌های بروزرسانی" title="بروزرسانی">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12"/><path d="M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3L3 11"/><path d="M3 5v6h6"/><path d="M4 13a8 8 0 0 0 14.9 3L21 13"/><path d="M21 19v-6h-6"/></svg>
         </button>
         <div class="v66-refresh-pop" id="quickRefreshPop" aria-hidden="true">
           <button type="button" id="quick-refresh-movies" title="بروزرسانی فیلم‌ها" aria-label="بروزرسانی فیلم‌ها">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
             <span>فیلم‌ها</span>
           </button>
           <button type="button" id="series-refresh-top" title="بروزرسانی سریال‌ها" aria-label="بروزرسانی سریال‌ها">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg>
             <span>سریال‌ها</span>
           </button>
         </div>
@@ -12402,7 +12415,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 70;
+const APP_VERSION = 71;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
