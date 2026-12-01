@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 67 | 2026-12-01 | CINÉVA signature wordmark + left tools + locked glass settings -->
+<!-- cinema_build: 68 | 2026-12-02 | aligned CINÉVA logo and bilingual header wordmark -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3337,7 +3337,70 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.bkfb-item{align-items:flex-start;flex-wrap:wrap}.bkfb-restore{margin-right:auto}.bkfb-head{padding:12px}.bkfb-list{padding:9px}}
 </style>
 
-<link rel="stylesheet" href="./css/cinema-menu.css?v=67">
+<link rel="stylesheet" href="./css/cinema-menu.css?v=68">
+<style id="v68-header-brand-alignment">
+/* v68: align the CINÉVA mark and bilingual wordmark as one compact header unit */
+.v66-topbar.v67-topbar{
+  grid-template-columns:minmax(38px,1fr) auto minmax(38px,1fr)!important;
+  grid-template-rows:42px 38px!important;
+  align-items:center!important;
+}
+.v66-topbar.v67-topbar>.v67-brand{
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;align-items:center!important;justify-self:center!important;
+  justify-content:center!important;gap:8px!important;
+  width:max-content!important;max-width:calc(100vw - 150px)!important;
+  min-width:0!important;margin:0!important;padding:0!important;
+  white-space:nowrap!important;line-height:1!important;
+  background:none!important;filter:none!important;
+  -webkit-text-fill-color:initial!important;color:var(--text)!important;
+}
+.v67-brand .v67-brand-mark{
+  display:block!important;width:36px!important;height:36px!important;
+  flex:0 0 36px!important;overflow:visible!important;
+}
+.v67-brand .v67-brand-stack{
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  gap:3px!important;min-width:0!important;line-height:1!important;
+}
+.v67-brand .v67-brand-word{
+  display:block!important;font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(1.12rem,4.2vw,1.48rem)!important;
+  font-weight:900!important;letter-spacing:.105em!important;
+  line-height:1!important;white-space:nowrap!important;
+  background:linear-gradient(105deg,#55d4c7 0%,#dce6e8 38%,#f0d18a 72%,#73d8cb 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;color:transparent!important;
+}
+.v67-brand .v67-brand-stack small{
+  display:block!important;font-family:inherit!important;
+  font-size:clamp(.52rem,1.8vw,.62rem)!important;
+  font-weight:600!important;letter-spacing:0!important;
+  line-height:1.35!important;color:#aab8bf!important;
+  -webkit-text-fill-color:#aab8bf!important;white-space:nowrap!important;
+}
+.v66-topbar.v67-topbar>.v66-settings-trigger{grid-column:3!important;grid-row:1!important}
+.v66-topbar.v67-topbar>#burger{grid-column:1!important;grid-row:1!important}
+.v66-topbar.v67-topbar>.v66-quick-tools{
+  grid-column:1/-1!important;grid-row:2!important;
+  justify-self:end!important;align-self:center!important;
+}
+.v66-topbar.v67-topbar .v67-brand:after{display:none!important}
+@media(max-width:480px){
+  .v66-topbar.v67-topbar{grid-template-rows:38px 35px!important;padding:8px 10px 9px!important;gap:6px!important}
+  .v67-brand .v67-brand-mark{width:31px!important;height:31px!important;flex-basis:31px!important}
+  .v67-brand .v67-brand-stack{gap:2px!important}
+  .v67-brand .v67-brand-word{font-size:clamp(1.02rem,5vw,1.28rem)!important;letter-spacing:.08em!important}
+  .v67-brand .v67-brand-stack small{font-size:.5rem!important}
+}
+@media(max-width:350px){
+  .v66-topbar.v67-topbar>.v67-brand{gap:5px!important;max-width:calc(100vw - 128px)!important}
+  .v67-brand .v67-brand-mark{width:27px!important;height:27px!important;flex-basis:27px!important}
+  .v67-brand .v67-brand-word{font-size:1rem!important}
+  .v67-brand .v67-brand-stack small{font-size:.46rem!important}
+}
+</style>
 </head>
 <body>
 
@@ -12264,7 +12327,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 67;
+const APP_VERSION = 68;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
