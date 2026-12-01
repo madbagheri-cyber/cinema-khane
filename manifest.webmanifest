@@ -1,13 +1,14 @@
 {
-  "name": "سینماخانه | آرشیو سینمای من",
+  "name": "سینماخانه",
   "short_name": "سینماخانه",
-  "lang": "fa",
-  "dir": "rtl",
+  "description": "آرشیو شخصی فیلم و سریال",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#08090d",
-  "theme_color": "#0c1017",
-  "description": "آرشیو شخصی فیلم‌ها و سریال‌ها",
-  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "orientation": "portrait",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
