@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 68 | 2026-12-02 | corrected icon-origin transitions, CINÉVA wordmark and unified SVG controls -->
+<!-- cinema_build: 69 | 2026-12-02 | true trigger-origin morph panels, signature CINÉVA emblem, unified line icons -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3337,7 +3337,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.bkfb-item{align-items:flex-start;flex-wrap:wrap}.bkfb-restore{margin-right:auto}.bkfb-head{padding:12px}.bkfb-list{padding:9px}}
 </style>
 
-<link rel="stylesheet" href="./css/cinema-menu.css?v=68">
+<link rel="stylesheet" href="./css/cinema-menu.css?v=69">
 </head>
 <body>
 
@@ -3346,9 +3346,18 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
     <button class="icon-btn" id="burger" type="button" aria-label="باز کردن منو" title="منو" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <div class="brand" lang="fr">CINÉVA</div>
+    <div class="brand v69-brand" lang="fr" aria-label="CINÉVA">
+      <svg class="v69-brand-mark" viewBox="0 0 44 44" role="img" aria-label="نشان سینوا">
+        <defs><linearGradient id="cinevaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55d4c7"/><stop offset=".48" stop-color="#e5eceb"/><stop offset="1" stop-color="#e9c77e"/></linearGradient></defs>
+        <path d="M22 3.5 38 12.6v18.8L22 40.5 6 31.4V12.6Z" fill="rgba(88,190,181,.07)" stroke="url(#cinevaMarkGradient)" stroke-width="1.55"/>
+        <circle cx="22" cy="22" r="10.4" fill="none" stroke="url(#cinevaMarkGradient)" stroke-width="1.35" opacity=".9"/>
+        <path d="m19 15.8 10 6.2-10 6.2z" fill="url(#cinevaMarkGradient)" stroke="none"/>
+        <path d="M10 10.2 13.2 12M30.8 32 34 33.8" stroke="#55d4c7" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
+      </svg>
+      <span class="v69-brand-name">CINÉVA</span>
+    </div>
     <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات" aria-expanded="false">
-      <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.03a1.7 1.7 0 0 0-1.83.37l-.07.06h-3.4l-.02-.09a1.7 1.7 0 0 0-1.3-1.3l-.09-.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 10 14l-.03-.08v-3.4L10 10.5a1.7 1.7 0 0 0 1.3-1.3l.02-.09h3.4l.07.06a1.7 1.7 0 0 0 1.83.37l.08-.03 1.7 2.94-.06.06A1.7 1.7 0 0 0 19.4 15Z" transform="translate(-1.2 -1.2) scale(1.1)"/></svg>
       <span class="set-badge" id="bk-dot">…</span>
     </button>
     <div class="v66-quick-tools">
@@ -3371,6 +3380,9 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
           <button type="button" id="series-refresh-top" title="بروزرسانی سریال‌ها" aria-label="بروزرسانی سریال‌ها">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4M10 12l5 3-5 3z"/></svg>
             <span>سریال‌ها</span>
+          </button>
+          <button type="button" class="v69-refresh-close" id="refreshPopoverClose" aria-label="بستن پنجره بروزرسانی" title="بستن">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
         </div>
       </div>
@@ -4515,6 +4527,7 @@ const CINEMA_ICON_SHAPES = {
  "📋":'<path d="M8 5H5v16h14V5h-3M9 3h6v4H9z"/><path d="M8 12h8M8 16h8"/>',
  "🤍":'<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2z"/>',
  "❤️":'<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2z"/>',
+ "❤":'<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2z"/>',
  "📁":'<path d="M3 6h7l2 2h9v11H3z"/>',
  "🗂":'<path d="M3 7h7l2 2h9v11H3z"/><path d="M6 4h7l2 2"/>',
  "🎭":'<path d="M4 5c4-2 12-2 16 0v7c0 5-4 8-8 9-4-1-8-4-8-9z"/><path d="M8 11h.01M16 11h.01M8 15c1.2 1 2.2 1 4 0M14 15c1.2 1 2.2 1 3 0"/>',
@@ -4564,43 +4577,40 @@ const CINEMA_ICON_SHAPES = {
  "🌙":'<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/>'
 };
 const CINEMA_ICON_NAMES = Object.keys(CINEMA_ICON_SHAPES).sort((a,b)=>b.length-a.length);
-const CINEMA_ICON_PREFIX = new RegExp("^\\s*("+CINEMA_ICON_NAMES.join("|")+")\\s*","u");
+const CINEMA_ICON_ESCAPE = s=>s.replace(/[|\\{}()[\]^$+*?.-]/g,"\\$&");
+const CINEMA_ICON_TOKEN = new RegExp(CINEMA_ICON_NAMES.map(CINEMA_ICON_ESCAPE).join("|"),"gu");
 function applyCinemaLineIcons(root=document.body){
- const selector='button,summary,h1,h2,h3,h4,label,span,small,strong,p,li,div,.kind,.qkind,.bd,.st,.rate,.myrate,.meta,.card-rate-inline,.suggest-type,.ph,.big,.arch-tool-icon,.set-ico,.chip,.note,.empty,.tracker-head,.sc-head,.gcount';
+ const selector='button,summary,h1,h2,h3,h4,label,.kind,.qkind,.bd,.suggest-type,.ph,.big,.arch-tool-icon,.set-ico,.chip,.note,.empty,.tracker-head,.sc-head,.gcount,.nav-item,.drawer-section-label,.sc-note,.sc-empty,.dcard>h5';
+ const excluded='input,textarea,select,option,script,style,.poster,.fallback,[contenteditable="true"]';
  const nodes=[];
  if(root.nodeType===1&&root.matches?.(selector))nodes.push(root);
  if(root.querySelectorAll)nodes.push(...root.querySelectorAll(selector));
  for(const el of nodes){
+  if(el.closest?.(excluded))continue;
   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
-  let node;
-  while((node=walker.nextNode())){
-   const raw=node.nodeValue||"",match=raw.match(CINEMA_ICON_PREFIX);
-   if(!match)continue;
-   const shape=CINEMA_ICON_SHAPES[match[1]];
-   if(!shape)continue;
-   const holder=document.createElement("span");
-   holder.className="cinema-svg-icon";
-   holder.setAttribute("aria-hidden","true");
-   holder.innerHTML='<svg viewBox="0 0 24 24" focusable="false">'+shape+'</svg>';
-   node.parentNode.insertBefore(holder,node);
-   node.nodeValue=raw.slice(match[0].length);
-   break;
+  const textNodes=[];let node;
+  while((node=walker.nextNode()))textNodes.push(node);
+  for(const textNode of textNodes){
+   const raw=textNode.nodeValue||"",re=new RegExp(CINEMA_ICON_TOKEN.source,"gu");
+   let match,last=0,found=false;
+   const frag=document.createDocumentFragment();
+   while((match=re.exec(raw))){
+    found=true;
+    if(match.index>last)frag.append(document.createTextNode(raw.slice(last,match.index)));
+    const shape=CINEMA_ICON_SHAPES[match[0]];
+    if(shape){
+     const holder=document.createElement("span");
+     holder.className="cinema-svg-icon";
+     holder.setAttribute("aria-hidden","true");
+     holder.innerHTML='<svg viewBox="0 0 24 24" focusable="false">'+shape+'</svg>';
+     frag.append(holder);
+    }else frag.append(document.createTextNode(match[0]));
+    last=match.index+match[0].length;
+   }
+   if(found){if(last<raw.length)frag.append(document.createTextNode(raw.slice(last)));textNode.replaceWith(frag);}
   }
  }
 }
-applyCinemaLineIcons();
-const cinemaIconObserver=new MutationObserver(records=>{
- const roots=new Set();
- for(const record of records){
-  if(record.type==="characterData"&&record.target.parentElement)roots.add(record.target.parentElement);
-  record.addedNodes?.forEach(node=>{
-   if(node.nodeType===1)roots.add(node);
-   else if(node.parentElement)roots.add(node.parentElement);
-  });
- }
- roots.forEach(root=>applyCinemaLineIcons(root));
-});
-cinemaIconObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let tab = "all", kindFilter = "all", sort = "added", query = "", genreFilter = "", countryFilter = "", tagFilter = "";
@@ -4984,9 +4994,24 @@ document.addEventListener("click", e => { const q = e.target.closest("[data-qope
 /* ================= منو ================= */
 const drawer = $("drawer"), overlay = $("overlay");
 const burger = $("burger");
+/* اندازه‌گیری بدون transform تا نقطهٔ شروع دقیقاً مرکز آیکن باشد */
+function v69SetMorphOrigin(panel, trigger){
+  if(!panel || !trigger)return;
+  const props=["transition","transform","clip-path"];
+  const saved=props.map(p=>[p,panel.style.getPropertyValue(p),panel.style.getPropertyPriority(p)]);
+  panel.style.setProperty("transition","none","important");
+  panel.style.setProperty("transform","none","important");
+  panel.style.setProperty("clip-path","none","important");
+  const p=panel.getBoundingClientRect(),t=trigger.getBoundingClientRect();
+  const x=t.left+t.width/2-p.left,y=t.top+t.height/2-p.top;
+  for(const [name,value,priority] of saved){if(value)panel.style.setProperty(name,value,priority);else panel.style.removeProperty(name);}
+  panel.style.setProperty("--morph-x",x+"px");
+  panel.style.setProperty("--morph-y",y+"px");
+}
 const openDrawer = () => {
   try{closeSettings();}catch{}
   try{closeRefreshPopover();}catch{}
+  v69SetMorphOrigin(drawer,burger);
   drawer.classList.add("open"); overlay.classList.add("open");
   burger?.classList.add("is-open"); burger?.setAttribute("aria-expanded","true");
 };
@@ -11143,6 +11168,7 @@ const closeSettings = () => {
 const openSettings = () => {
   try{closeDrawer();}catch{}
   try{closeRefreshPopover();}catch{}
+  v69SetMorphOrigin($("setPanel").querySelector(".set-box"),settingsTrigger);
   $("setPanel").classList.add("open");
   settingsTrigger?.setAttribute("aria-expanded","true");
   fillSettings();
@@ -12363,7 +12389,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 68;
+const APP_VERSION = 69;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13334,11 +13360,13 @@ const closeRefreshPopover = () => {
  pop?.classList.remove("open"); pop?.setAttribute("aria-hidden","true");
  refreshToggle?.setAttribute("aria-expanded","false");
 };
+$("refreshPopoverClose").onclick=closeRefreshPopover;
 $("series-refresh-top").onclick=()=>{ closeRefreshPopover(); refreshAllSeries($("series-refresh-top")); };
 $("quick-refresh-movies").onclick=()=>{ closeRefreshPopover(); refreshAllMovies(); };
 refreshToggle.onclick=()=>{
  const pop=$("quickRefreshPop"),opening=!pop.classList.contains("open");
  try{closeDrawer();closeSettings();}catch{}
+ if(opening)v69SetMorphOrigin(pop,refreshToggle);
  pop.classList.toggle("open",opening);pop.setAttribute("aria-hidden",String(!opening));
  refreshToggle.setAttribute("aria-expanded",String(opening));
 };
