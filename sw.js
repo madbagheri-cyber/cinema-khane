@@ -1,4 +1,4 @@
-const VERSION = '57';
+const VERSION = '58';
 const CACHE = `cinema-shell-v${VERSION}`;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './update.json'];
 self.addEventListener('install', event => {
@@ -26,13 +26,22 @@ self.addEventListener('fetch', event => {
   }
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
-      try { const fresh = await fetch(req); const cache = await caches.open(CACHE); cache.put('./index.html', fresh.clone()); return fresh; }
-      catch { return (await caches.match(req)) || (await caches.match('./index.html')); }
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        const cache = await caches.open(CACHE);
+        cache.put('./index.html', fresh.clone());
+        return fresh;
+      } catch {
+        return (await caches.match(req)) || (await caches.match('./index.html'));
+      }
     })()); return;
   }
   event.respondWith((async () => {
-    const cached = await caches.match(req);
-    if (cached) return cached;
-    try { return await fetch(req); } catch { return cached; }
+    try {
+      const fresh = await fetch(req);
+      return fresh;
+    } catch {
+      return caches.match(req);
+    }
   })());
 });
