@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 73 | 2026-12-02 | approved add/refresh SVGs; continuous rotation while refresh menu is open -->
+<!-- cinema_build: 74 | 2026-12-02 | lightweight anchored dropdown main menu; persistent hamburger -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3394,7 +3394,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 @media(max-width:480px){.bkfb-item{align-items:flex-start;flex-wrap:wrap}.bkfb-restore{margin-right:auto}.bkfb-head{padding:12px}.bkfb-list{padding:9px}}
 </style>
 
-<link rel="stylesheet" href="./css/cinema-menu.css?v=69">
+<link rel="stylesheet" href="./css/cinema-menu.css?v=74">
 <style id="v68-header-brand-alignment">
 /* v68: align the CINÉVA mark and bilingual wordmark as one compact header unit */
 .v66-topbar.v67-topbar{
@@ -5057,13 +5057,46 @@ const qend = () => { if (!qdrag) return; qdrag.row.classList.remove("dragging");
 document.addEventListener("pointerup", qend); document.addEventListener("pointercancel", qend);
 document.addEventListener("click", e => { const q = e.target.closest("[data-qopen]"); if (q) openDetail(Number(q.dataset.qopen)); });
 
-/* ================= منو ================= */
-const drawer = $("drawer"), overlay = $("overlay");
-const openDrawer = () => { drawer.classList.add("open"); overlay.classList.add("open"); };
-const closeDrawer = () => { drawer.classList.remove("open"); overlay.classList.remove("open"); };
-$("burger").onclick = () => drawer.classList.contains("open") ? closeDrawer() : openDrawer();
+/* ================= منوی اصلی — بازشدن سبک از زیر دکمه ================= */
+const drawer = $("drawer"), overlay = $("overlay"), burger = $("burger");
+let burgerStyleBeforeMenu = null;
+const openDrawer = () => {
+ if(!drawer||!overlay||!burger)return;
+ const r=burger.getBoundingClientRect();
+ const menuWidth=Math.min(286,window.innerWidth*.82);
+ const right=Math.max(8,Math.min(window.innerWidth-r.right,window.innerWidth-menuWidth-8));
+ drawer.style.top=Math.max(8,r.bottom+7)+"px";
+ drawer.style.right=right+"px";
+ drawer.style.left="auto";
+ drawer.style.bottom="auto";
+ drawer.style.height="auto";
+ drawer.style.maxHeight="calc(100dvh - "+Math.max(8,r.bottom+19)+"px)";
+ burgerStyleBeforeMenu=burger.getAttribute("style");
+ burger.style.position="fixed";
+ burger.style.top=r.top+"px";
+ burger.style.left=r.left+"px";
+ burger.style.width=r.width+"px";
+ burger.style.height=r.height+"px";
+ burger.style.margin="0";
+ burger.style.zIndex="2147483000";
+ burger.style.transform="none";
+ burger.style.pointerEvents="auto";
+ burger.setAttribute("aria-expanded","true");
+ drawer.classList.add("open"); overlay.classList.add("open");
+};
+const closeDrawer = () => {
+ if(!drawer||!overlay||!burger)return;
+ drawer.classList.remove("open"); overlay.classList.remove("open");
+ burger.setAttribute("aria-expanded","false");
+ if(burgerStyleBeforeMenu===null)burger.removeAttribute("style");else burger.setAttribute("style",burgerStyleBeforeMenu);
+ burgerStyleBeforeMenu=null;
+ drawer.style.top="";drawer.style.right="";drawer.style.left="";drawer.style.bottom="";drawer.style.height="";drawer.style.maxHeight="";
+};
+burger.setAttribute("aria-expanded","false");
+burger.onclick = () => drawer.classList.contains("open") ? closeDrawer() : openDrawer();
 $("closeX").onclick = closeDrawer;
 overlay.onclick = closeDrawer;
+window.addEventListener("resize",()=>{if(drawer.classList.contains("open"))closeDrawer();},{passive:true});
 
 document.querySelectorAll(".nav-item[data-tab]").forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
@@ -12434,7 +12467,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 73;
+const APP_VERSION = 74;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
