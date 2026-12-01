@@ -824,3 +824,36 @@ body.light #burger.menu-float{
   #setPanel .set-box{transform-origin:12px -28px!important;clip-path:circle(0 at 12px -28px)!important}
   #setPanel.editor.open .set-box{clip-path:circle(175% at 12px -28px)!important}
 }
+
+
+/* v68.1 — align the animation origins to the real RTL header button centers */
+#drawer.drawer{
+  transform-origin:calc(100% - 33px) 29px!important;
+  clip-path:circle(0 at calc(100% - 33px) 29px)!important;
+}
+#drawer.drawer.open{
+  clip-path:circle(160vmax at calc(100% - 33px) 29px)!important;
+}
+#setPanel .set-box{
+  transform-origin:22px -32px!important;
+  clip-path:circle(0 at 22px -32px)!important;
+}
+#setPanel.editor.open .set-box{
+  clip-path:circle(175% at 22px -32px)!important;
+}
+@media(max-width:480px){
+  #drawer.drawer{
+    transform-origin:calc(100% - 27px) 25px!important;
+    clip-path:circle(0 at calc(100% - 27px) 25px)!important;
+  }
+  #drawer.drawer.open{
+    clip-path:circle(160vmax at calc(100% - 27px) 25px)!important;
+  }
+  #setPanel .set-box{
+    transform-origin:19px -30px!important;
+    clip-path:circle(0 at 19px -30px)!important;
+  }
+  #setPanel.editor.open .set-box{
+    clip-path:circle(175% at 19px -30px)!important;
+  }
+}
