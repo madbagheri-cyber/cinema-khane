@@ -571,3 +571,6 @@ body.light #burger.menu-float{
   #setPanel.editor{padding:55px 8px 10px!important}
   #setPanel .set-box{width:min(370px,calc(100vw - 16px))!important;max-height:calc(100dvh - 64px)!important}
 }
+
+/* v66.1 — keep the compact quick-action row aligned below the left settings icon */
+.v66-quick-tools{justify-self:end!important}
