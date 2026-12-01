@@ -1008,3 +1008,51 @@ button.sv-n .cinema-svg-icon{margin:0!important}
   display:inline-flex!important;vertical-align:middle!important;
 }
 .cinema-svg-icon svg{fill:none!important;stroke:currentColor!important;stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+
+
+/* v74 — سبک‌سازی منوی اصلی: بازشدن کوتاه از زیر همان دکمه سه‌خط */
+#overlay{
+  z-index:2147482998!important;
+  background:rgba(0,0,0,.28)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  transition:opacity .14s linear,visibility .14s linear!important;
+}
+#drawer.drawer{
+  position:fixed!important;
+  top:60px;right:10px;left:auto;bottom:auto;
+  z-index:2147482999!important;
+  box-sizing:border-box!important;
+  width:min(286px,82vw)!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:calc(100dvh - 76px)!important;
+  padding:13px 12px 12px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  border:1px solid rgba(114,189,178,.18)!important;
+  border-radius:15px!important;
+  background:linear-gradient(155deg,#121a1c,#090e10)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.28)!important;
+  transform:translateY(-7px)!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:transform .16s ease-out,opacity .16s ease-out,visibility .16s linear!important;
+}
+#drawer.drawer.open{
+  transform:translateY(0)!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+#drawer.drawer:before{display:none!important}
+#burger[aria-expanded="true"]{
+  z-index:2147483000!important;
+  position:fixed!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #drawer.drawer,#drawer.drawer.open,#overlay,#overlay.open{transition:none!important}
+}
