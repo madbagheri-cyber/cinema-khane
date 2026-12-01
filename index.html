@@ -3508,6 +3508,61 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 #quickRefreshPop.v66-refresh-pop button svg{width:24px!important;height:24px!important}
 @media(max-width:480px){#quickRefreshPop.v66-refresh-pop{padding:10px 12px!important;gap:8px!important}#quickRefreshPop.v66-refresh-pop button{min-width:68px!important}}
 </style>
+
+<style id="v85-drawer-backdrop-and-refresh-picker">
+/* v85: blur the entire page behind the main drawer, while keeping the drawer and burger crisp */
+.overlay{
+  position:fixed!important;inset:0!important;
+  z-index:2147482990!important;
+  background:rgba(5,9,15,.48)!important;
+  -webkit-backdrop-filter:blur(13px) saturate(.72)!important;
+  backdrop-filter:blur(13px) saturate(.72)!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transition:opacity .28s ease,visibility .28s ease!important;
+}
+.overlay.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.drawer{z-index:2147482995!important}
+#burger[aria-expanded="true"]{z-index:2147483000!important}
+
+/* Keep the refresh picker anchored to its own trigger, directly underneath it */
+.v66-refresh-wrap{position:relative!important;overflow:visible!important}
+#quickRefreshPop.v66-refresh-pop{
+  position:absolute!important;
+  top:calc(100% + 9px)!important;
+  right:0!important;left:auto!important;bottom:auto!important;
+  margin:0!important;transform:none!important;
+  z-index:2147483100!important;
+  transform-origin:top right!important;
+}
+/* The two choices animate only while the picker is open */
+#quickRefreshPop.open #quick-refresh-movies svg,
+#quickRefreshPop.open #series-refresh-top svg{
+  transform-box:fill-box;transform-origin:center;
+  will-change:transform,opacity;
+}
+#quickRefreshPop.open #quick-refresh-movies svg{
+  animation:v85MovieIconMotion 1.65s ease-in-out infinite;
+}
+#quickRefreshPop.open #series-refresh-top svg{
+  animation:v85SeriesIconMotion 1.45s ease-in-out infinite;
+}
+@keyframes v85MovieIconMotion{
+  0%,100%{transform:translateY(0) rotate(0) scale(1)}
+  25%{transform:translateY(-3px) rotate(-5deg) scale(1.04)}
+  55%{transform:translateY(0) rotate(4deg) scale(1.02)}
+  78%{transform:translateY(-2px) rotate(0) scale(1.04)}
+}
+@keyframes v85SeriesIconMotion{
+  0%,100%{transform:translateY(0) scale(1)}
+  30%{transform:translateY(-3px) scale(1.08)}
+  60%{transform:translateY(0) scale(.96)}
+}
+@media(prefers-reduced-motion:reduce){
+  #quickRefreshPop.open #quick-refresh-movies svg,
+  #quickRefreshPop.open #series-refresh-top svg{animation-duration:3.5s}
+}
+</style>
+
 </head>
 <body>
 
@@ -12476,7 +12531,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 84;
+const APP_VERSION = 85;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
