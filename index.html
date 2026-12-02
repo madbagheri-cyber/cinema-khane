@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 127 | 2026-12-02 | Rebuilt complete v127 file: layered animated tickets and lower add panel -->
+<!-- cinema_build: 126 | 2026-12-02 | Hide update icon without a newer release; continuously spin turquoise add icon while modal is open -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3991,15 +3991,7 @@ body>#burger[aria-expanded="true"]{
         <input id="q" placeholder="جست‌وجو..." aria-label="جست‌وجو">
       </label>
       <button class="v66-tool-icon" id="addBtn" type="button" aria-label="افزودن" title="افزودن">
-        <svg class="v127-ticket-stack" viewBox="0 0 48 48" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <g class="v127-ticket-back">
-            <path d="M12 7.5h25a3 3 0 0 1 3 3v5.2a4 4 0 0 0 0 7.8v5.2a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3v-5.2a4 4 0 0 0 0-7.8v-5.2a3 3 0 0 1 3-3Z"/>
-            <path d="M29 8v3m0 3v2m0 3v2m0 3v2m0 3v2" stroke-dasharray="1 2"/>
-          </g>
-          <g class="v127-ticket-front">
-            <path d="M7 14.5h25a3 3 0 0 1 3 3v4.2a4 4 0 0 0 0 7.8v4.2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-4.2a4 4 0 0 0 0-7.8v-4.2a3 3 0 0 1 3-3Z"/>            <path d="M24 15v3m0 3v2m0 3v2m0 3v2m0 3" stroke-dasharray="1 2"/>
-          </g>
-        </svg>
+        <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M24 10V38M10 24H38"/></svg>
       </button>
             
     </div>
@@ -7996,7 +7988,8 @@ function archiveIdentityInfo(key, members=[]){
     'هالک':{en:'Hulk',type:'آرشیو شخصیت',scope:'فیلم‌ها و حضورهای داستانی مرتبط با هالک / بروس بنر، آثار مستقل و پیوندهای مستقیم؛ نه تمام آثار مارول.',note:'عنوان‌های دارای صرفاً بازیگر مشترک یا متعلق به MCU بدون ارتباط مستقیم، خودکار عضو نمی‌شوند.'},
     'مرد عنکبوتی':{en:'Spider-Man',type:'آرشیو شخصیت و فرنچایز',scope:'نسخه‌ها و فیلم‌های مرد عنکبوتی، آثار مرتبط با شخصیت و اسپین‌آف‌های مستقیم؛ نه تمام آثار مارول.',note:'نسخه‌ها و جهان‌های مختلف مرد عنکبوتی جداگانه تشخیص داده می‌شوند و در صورت ارتباط، مشخص می‌شوند.'},
     'بتمن':{en:'Batman',type:'آرشیو شخصیت و فرنچایز',scope:'فیلم‌ها، سریال‌ها، نسخه‌ها، دنباله‌ها و آثار مستقیم بتمن؛ جوکر فقط در صورت ارتباط رسمی یا داستانی مشخص.',note:'نسخه‌ها و جهان‌های مختلف بتمن در صورت مستقل بودن با هم قاطی نمی‌شوند.'},
-    'هری پاتر':{en:'Harry Potter / Wizarding World',type:'فرنچایز / جهان داستانی',scope:'فیلم‌های هری پاتر و آثار رسمی جهان جادوگری از جمله Fantastic Beasts؛ آثار غیرمرتبط حذف می‌شوند.',note:'محدوده هری پاتر و جهان گسترده جادوگری مشخص و از آثار صرفاً مشابه تفکیک می‌شود.'},    'جنگ ستارگان':{en:'Star Wars',type:'فرنچایز / جهان داستانی',scope:'فیلم‌ها، سریال‌ها، اسپین‌آف‌ها، پیش‌درآمدها، دنباله‌ها و آثار رسمی جهان Star Wars.',note:'ترتیب انتشار و ترتیب داستانی جداگانه قابل بررسی است.'},
+    'هری پاتر':{en:'Harry Potter / Wizarding World',type:'فرنچایز / جهان داستانی',scope:'فیلم‌های هری پاتر و آثار رسمی جهان جادوگری از جمله Fantastic Beasts؛ آثار غیرمرتبط حذف می‌شوند.',note:'محدوده هری پاتر و جهان گسترده جادوگری مشخص و از آثار صرفاً مشابه تفکیک می‌شود.'},
+    'جنگ ستارگان':{en:'Star Wars',type:'فرنچایز / جهان داستانی',scope:'فیلم‌ها، سریال‌ها، اسپین‌آف‌ها، پیش‌درآمدها، دنباله‌ها و آثار رسمی جهان Star Wars.',note:'ترتیب انتشار و ترتیب داستانی جداگانه قابل بررسی است.'},
     'ارباب حلقه‌ها':{en:'The Lord of the Rings / Middle-earth',type:'فرنچایز / جهان داستانی',scope:'آثار سرزمین میانه شامل ارباب حلقه‌ها، هابیت و آثار مرتبط؛ هر عنوان بر اساس تعلق داستانی تأیید می‌شود.',note:'هابیت ممکن است به عنوان آرشیو جدا هم وجود داشته باشد، اما ارتباط جهان مشترک ثبت می‌شود.'},
     'هابیت':{en:'The Hobbit / Middle-earth',type:'فرنچایز / زیرمجموعه جهان داستانی',scope:'فیلم‌های هابیت و ارتباط‌های مستقیم با جهان سرزمین میانه؛ آثار ارباب حلقه‌ها در بخش ارتباط جهان مشترک مشخص می‌شوند.',note:'این آرشیو محدود به هابیت است و به‌طور خودکار کل سرزمین میانه را به اعضای اصلی تبدیل نمی‌کند.'},
     'مردگان متحرک':{en:'The Walking Dead',type:'سریال اصلی / فرنچایز تلویزیونی',scope:'سری اصلی، اسپین‌آف‌های رسمی، ادامه‌ها و آثار ویژه مرتبط؛ شامل آثار صرفاً زامبی نمی‌شود.',note:'از روی اسپین‌آف‌ها نیز سریال مادر و شاخه‌های دیگر باید کشف شوند.'},
@@ -11995,7 +11988,8 @@ function detectIssues(m){
     else hard("releaseDate", "تاریخ انتشار دقیق ثبت نشده");
   }
   if (isSeries(m)){
-    if (!Number(m.totalSeasons) || Number(m.totalSeasons)<=0) hard("seasons", "تعداد فصل مشخص نیست");    if (!Number(m.totalEpisodes) || Number(m.totalEpisodes)<=0) hard("episodes", "تعداد قسمت مشخص نیست");
+    if (!Number(m.totalSeasons) || Number(m.totalSeasons)<=0) hard("seasons", "تعداد فصل مشخص نیست");
+    if (!Number(m.totalEpisodes) || Number(m.totalEpisodes)<=0) hard("episodes", "تعداد قسمت مشخص نیست");
   }
   const need = isSeries(m) ? "سریال" : "فیلم";
   if (!(m.tags||[]).includes(need)) hard("tag", "برچسب نوع عنوان ندارد");
@@ -12955,7 +12949,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 129;
+const APP_VERSION = 130;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -15905,64 +15899,5 @@ header{position:sticky!important;z-index:80!important}
 @keyframes v126AddContinuousSpin{
   from{transform:rotate(0deg)}
   to{transform:rotate(360deg)}
-}
-</style>
-
-<style id="v127-ticket-add-and-lower-panel">
-/* نسخه ۱۲۷: دو بلیت روی هم؛ جدا شدن و اتصال نرم تا وقتی پنجره افزودن باز است */
-.v122-header-actions>#header-update-btn[hidden]{
-  display:grid!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
-}
-#addBtn.v66-tool-icon{
-  color:#f4f7fa!important;background:transparent!important;border:0!important;
-  box-shadow:none!important;-webkit-tap-highlight-color:transparent;
-}
-#addBtn.v66-tool-icon:hover,#addBtn.v66-tool-icon:focus-visible{
-  color:#f4f7fa!important;background:transparent!important;
-}
-#addBtn.v66-tool-icon .v127-ticket-stack{
-  width:25px!important;height:25px!important;overflow:visible!important;
-  transform:none!important;filter:none!important;animation:none!important;
-}
-#addBtn.v66-tool-icon.v123-add-active,
-#addBtn.v66-tool-icon.v123-add-active:hover,
-#addBtn.v66-tool-icon.v123-add-active:focus-visible{
-  color:#55ded4!important;
-  filter:drop-shadow(0 0 6px rgba(85,222,212,.28))!important;
-}
-/* خنثی‌سازی چرخش ۳۶۰ درجه نسخه قبل؛ فقط خود دو بلیت حرکت می‌کنند */
-#addBtn.v66-tool-icon.v123-add-spin .v127-ticket-stack{
-  animation:none!important;transform:none!important;
-}
-#addBtn.v66-tool-icon.v123-add-spin .v127-ticket-front{
-  transform-box:fill-box;transform-origin:center;
-  animation:v127TicketSeparateFront 1.65s cubic-bezier(.45,0,.25,1) infinite!important;
-}
-#addBtn.v66-tool-icon.v123-add-spin .v127-ticket-back{
-  transform-box:fill-box;transform-origin:center;
-  animation:v127TicketSeparateBack 1.65s cubic-bezier(.45,0,.25,1) infinite!important;
-}
-@keyframes v127TicketSeparateFront{
-  0%,100%{transform:translate(0,0) rotate(0deg)}
-  38%,62%{transform:translate(-2.2px,-2.8px) rotate(-3deg)}
-}
-@keyframes v127TicketSeparateBack{
-  0%,100%{transform:translate(0,0) rotate(0deg)}
-  38%,62%{transform:translate(1.8px,2.2px) rotate(2.5deg)}
-}
-/* پنجره پایین‌تر و با ارتفاع قابل‌مشاهده متناسب با صفحه */
-#addModal.editor>.box.form{
-  top:calc(env(safe-area-inset-top,0px) + 92px)!important;
-  max-height:calc(100dvh - env(safe-area-inset-top,0px) - 112px)!important;
-}
-@media(max-width:480px){
-  #addModal.editor>.box.form{
-    top:calc(env(safe-area-inset-top,0px) + 86px)!important;
-    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 104px)!important;
-  }
-}
-@media(prefers-reduced-motion:reduce){
-  #addBtn.v66-tool-icon.v123-add-spin .v127-ticket-front,
-  #addBtn.v66-tool-icon.v123-add-spin .v127-ticket-back{animation:none!important}
 }
 </style>
