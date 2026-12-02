@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 94 | 2026-12-02 | independent header controls and standalone main menu -->
+<!-- cinema_build: 95 | 2026-12-02 | initialize header controls independently and keep them visible from first paint -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3842,6 +3842,29 @@ body>#burger[aria-expanded="true"]{
 @media(max-width:480px){#drawer.drawer.cineva-menu-visible{max-width:calc(100vw - 16px)!important}}
 </style>
 
+<style id="v95-header-controls-always-available">
+/* v95: header controls are visible and interactive from the first paint */
+.v66-quick-tools{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;overflow:visible!important;position:relative!important;
+}
+#burger{
+ display:grid!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;position:relative!important;
+}
+#header-update-btn.v66-update-icon{
+ display:grid!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;position:relative!important;
+ width:24px!important;height:24px!important;min-width:24px!important;flex:0 0 24px!important;
+ place-items:center!important;
+}
+#header-update-btn .site-update-symbol{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:19px!important;height:19px!important;stroke:currentColor!important;
+}
+#overlay.overlay:not(.open){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#drawer.drawer:not(.open){pointer-events:none!important}
+</style>
 </head>
 <body>
 
@@ -12759,7 +12782,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 94;
+const APP_VERSION = 95;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -12818,6 +12841,8 @@ function bindAppUpdateUI(){
   const headerBtn=$("header-update-btn");if(headerBtn&&!headerBtn.dataset.bound){headerBtn.dataset.bound="1";headerBtn.onclick=()=>checkAppUpdate(true,true);}
   const ver=$("app-version-label");if(ver)ver.textContent="نسخه فعلی: "+APP_VERSION;
 }
+bindAppUpdateUI(); // bind the site-update control immediately, not after the delayed startup task
+
 const _fillSettingsOld=typeof fillSettings==="function"?fillSettings:null;
 if(_fillSettingsOld){window.fillSettings=async function(){await _fillSettingsOld.apply(this,arguments);try{bindAppUpdateUI();}catch{}};}
 setTimeout(()=>{bindAppUpdateUI();registerAppSW();checkAppUpdate(false,false);},1200);
@@ -13917,49 +13942,49 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script id="v94-independent-main-menu">
+<script id="v95-independent-header-controls">
 (()=>{
- if(window.__cinevaMainMenuV94) return;
  const burger=document.getElementById("burger");
  const drawer=document.getElementById("drawer");
  const overlay=document.getElementById("overlay");
  const closeButton=document.getElementById("closeX");
- const header=burger?.closest("header");
- if(!burger||!drawer||!overlay||!header){console.error("CINEVA v94: menu elements missing");return;}
+ const header=burger&&burger.closest("header");
+ if(!burger||!drawer||!overlay||!header){console.error("CINEVA v95: required menu elements missing");return;}
+ if(window.__cinevaHeaderControlsV95)return;
 
- let opened=false, saved={};
- const remember=(el,keys)=>{const x={};keys.forEach(k=>x[k]=el.style.getPropertyValue(k));return x;};
- const apply=(el,values)=>Object.entries(values).forEach(([k,v])=>el.style.setProperty(k,v,"important"));
- const restore=(el,values)=>Object.entries(values).forEach(([k,v])=>v?el.style.setProperty(k,v):el.style.removeProperty(k));
- const headerKeys=["z-index"];
- const drawerKeys=["position","top","right","left","bottom","width","max-width","height","max-height","overflow-y","z-index","display","opacity","visibility","clip-path","-webkit-clip-path","transform","filter","pointer-events"];
- const overlayKeys=["position","inset","z-index","display","opacity","visibility","pointer-events","background","-webkit-backdrop-filter","backdrop-filter"];
+ let opened=false, saved=null;
+ const drawerProps=["position","top","right","left","bottom","width","max-width","height","max-height","overflow-y","z-index","display","opacity","visibility","clip-path","-webkit-clip-path","transform","filter","pointer-events"];
+ const overlayProps=["position","inset","z-index","display","opacity","visibility","pointer-events","background","-webkit-backdrop-filter","backdrop-filter"];
+ const headerProps=["z-index"];
+ const capture=(el,props)=>Object.fromEntries(props.map(p=>[p,el.style.getPropertyValue(p)]));
+ const restore=(el,values)=>Object.entries(values||{}).forEach(([p,v])=>v?el.style.setProperty(p,v,"important"):el.style.removeProperty(p));
+ const set=(el,values)=>Object.entries(values).forEach(([p,v])=>el.style.setProperty(p,v,"important"));
 
  function open(){
   if(opened)return;
   opened=true;
-  const r=burger.getBoundingClientRect();
-  saved={header:remember(header,headerKeys),drawer:remember(drawer,drawerKeys),overlay:remember(overlay,overlayKeys)};
+  const rect=burger.getBoundingClientRect();
   const width=Math.min(380,Math.max(260,window.innerWidth*.92));
-  const right=Math.max(8,Math.min(window.innerWidth-r.right,window.innerWidth-width-8));
-  apply(header,{"z-index":"2147483002"});
-  apply(overlay,{
-   position:"fixed",inset:"0", "z-index":"2147482990",display:"block",
+  const right=Math.max(8,Math.min(window.innerWidth-rect.right,window.innerWidth-width-8));
+  saved={header:capture(header,headerProps),drawer:capture(drawer,drawerProps),overlay:capture(overlay,overlayProps)};
+  set(header,{"z-index":"2147483002"});
+  set(overlay,{
+   position:"fixed",inset:"0","z-index":"2147482990",display:"block",
    opacity:"1",visibility:"visible","pointer-events":"auto",
    background:"rgba(3,9,13,.76)","-webkit-backdrop-filter":"blur(19px) saturate(.62)",
    "backdrop-filter":"blur(19px) saturate(.62)"
   });
-  apply(drawer,{
-   position:"fixed",top:Math.max(8,r.bottom+8)+"px",right:right+"px",left:"auto",bottom:"auto",
+  set(drawer,{
+   position:"fixed",top:Math.max(8,rect.bottom+8)+"px",right:right+"px",left:"auto",bottom:"auto",
    width:width+"px","max-width":"calc(100vw - 16px)",height:"auto",
-   "max-height":"calc(100dvh - "+Math.max(8,r.bottom+18)+"px)",
+   "max-height":"calc(100dvh - "+Math.max(8,rect.bottom+18)+"px)",
    "overflow-y":"auto","z-index":"2147483003",display:"flex",opacity:"1",
    visibility:"visible","clip-path":"none","-webkit-clip-path":"none",
    transform:"translateY(0) scale(1)",filter:"none","pointer-events":"auto"
   });
   document.documentElement.classList.add("drawer-scroll-locked");
   document.body.classList.add("cineva-main-menu-open");
-  burger.classList.add("cineva-menu-trigger-open");
+  burger.classList.add("cineva-menu-trigger-open","menu-motion-active");
   burger.setAttribute("aria-expanded","true");
   burger.setAttribute("aria-label","بستن منوی اصلی");
   drawer.classList.add("open","cineva-menu-visible");
@@ -13970,35 +13995,37 @@ window.addEventListener("hashchange", fromHash);
   opened=false;
   drawer.classList.remove("open","cineva-menu-visible");
   overlay.classList.remove("open","cineva-menu-visible");
-  burger.classList.remove("cineva-menu-trigger-open");
+  burger.classList.remove("cineva-menu-trigger-open","menu-motion-active");
   burger.setAttribute("aria-expanded","false");
   burger.setAttribute("aria-label","باز کردن منوی اصلی");
   document.documentElement.classList.remove("drawer-scroll-locked");
   document.body.classList.remove("cineva-main-menu-open");
-  restore(drawer,saved.drawer||{});
-  restore(overlay,saved.overlay||{});
-  restore(header,saved.header||{});
-  saved={};
+  if(saved){
+   restore(drawer,saved.drawer);
+   restore(overlay,saved.overlay);
+   restore(header,saved.header);
+  }
+  saved=null;
  }
- /* The menu owns only the burger, its own close button and its backdrop.
-    The refresh picker has a separate trigger, state and outside-click logic. */
- document.addEventListener("click",e=>{
-  const trigger=e.target.closest("#burger");
-  if(!trigger)return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ // Directly bind the main-menu button. It does not depend on another menu or
+ // on a delegated handler that can be interrupted by unrelated click logic.
+ burger.addEventListener("click",e=>{
+  e.preventDefault();
+  e.stopPropagation();
   opened?close():open();
- },true);
+ },{capture:true});
  if(closeButton)closeButton.addEventListener("click",e=>{
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();close();
- },true);
+  e.preventDefault();e.stopPropagation();close();
+ },{capture:true});
  overlay.addEventListener("click",e=>{
   if(e.target===overlay){e.preventDefault();e.stopPropagation();close();}
- },true);
+ },{capture:true});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened)close();},true);
  window.addEventListener("resize",()=>{if(opened)close();},{passive:true});
  window.__cinevaMainMenu={open,close,get isOpen(){return opened;}};
- window.__cinevaMainMenuV94=true;
+ window.__cinevaHeaderControlsV95=true;
  burger.setAttribute("aria-expanded","false");
+ burger.setAttribute("aria-label","باز کردن منو");
 })();
 </script>
 
