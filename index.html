@@ -11762,17 +11762,7 @@ async function fillSettings(){
     if ($("tg-chat")) $("tg-chat").value = c.chat;
     if ($("tg-status")) $("tg-status").textContent = tgStatusText() + (meta.tgLastErr ? " · " + meta.tgLastErr : "");
     bindTgSettings();
-/* آکاردئون تنظیمات: فقط یک بخش باز */
-document.querySelectorAll("#setPanel details.set-sec").forEach(sec => {
-  if (sec.dataset.accBound) return;
-  sec.dataset.accBound = "1";
-  sec.addEventListener("toggle", () => {
-    if (!sec.open) return;
-    document.querySelectorAll("#setPanel details.set-sec").forEach(o => {
-      if (o !== sec && o.open) o.open = false;
-    });
-  });
-});
+/* v157: accordion events are managed once by the dedicated controller. */
   }catch{}
   if (window.fillGd) window.fillGd();
   if (window.fillOpts) window.fillOpts();
@@ -11815,10 +11805,7 @@ function v111PlaceSettingsPanel(){
   settingsSections.forEach((section,index)=>{
     section.style.setProperty("--v114-delay",(0.10+index*0.24)+"s");
     section.style.setProperty("--v114-icon-delay",(0.16+index*0.24)+"s");
-    if(!section.dataset.v117Accordion){
-      section.addEventListener("toggle",()=>{if(section.open)settingsSections.forEach(other=>{if(other!==section)other.open=false;});});
-      section.dataset.v117Accordion="1";
-    }
+    /* v157: no per-open duplicate toggle listener here. */
   });
 }
 function v111OpenSettings(){
@@ -13048,7 +13035,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 156;
+const APP_VERSION = 157;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false, appUpdateReloadTimer = null;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -16582,29 +16569,33 @@ body.cineva-global-locked #overlay.overlay{
 }
 #setPanel.editor details.set-sec[open]{height:auto!important;overflow:visible!important}
 </style>
-<script id="v151-settings-accordion-repair-js">
+<script id="v157-native-settings-accordion">
 (()=>{
+ "use strict";
  const panel=document.getElementById("setPanel");
- if(!panel||panel.dataset.v151AccordionFix)return;
- panel.dataset.v151AccordionFix="1";
- panel.addEventListener("click",event=>{
-   const summary=event.target.closest("details.set-sec>summary");
-   if(!summary||!panel.contains(summary))return;
-   event.preventDefault();event.stopPropagation();
-   const section=summary.parentElement,shouldOpen=!section.open;
-   panel.querySelectorAll("details.set-sec").forEach(item=>{if(item!==section)item.open=false;});
-   section.open=shouldOpen;
-   if(shouldOpen)requestAnimationFrame(()=>{
+ if(!panel||panel.dataset.v157Accordion)return;
+ panel.dataset.v157Accordion="1";
+ const sections=[...panel.querySelectorAll(":scope > .set-box > details.set-sec")];
+ sections.forEach(section=>{
+   section.addEventListener("toggle",()=>{
+     if(!section.open)return;
+     sections.forEach(other=>{if(other!==section&&other.open)other.open=false;});
      const body=section.querySelector(":scope > .set-body");
      if(body){
        body.style.setProperty("display","block","important");
-       body.style.setProperty("opacity","1","important");
        body.style.setProperty("visibility","visible","important");
+       body.style.setProperty("opacity","1","important");
        body.style.setProperty("clip-path","none","important");
        body.style.setProperty("animation","none","important");
      }
    });
- },true);
+ });
+ panel.addEventListener("click",event=>{
+   const summary=event.target instanceof Element?event.target.closest("details.set-sec > summary"):null;
+   if(summary&&panel.contains(summary)) {
+     /* رفتار بومی details عمداً حفظ می‌شود؛ هیچ کلیکی متوقف یا دوباره toggle نمی‌شود. */
+   }
+ },false);
 })();
 </script>
 
@@ -16643,6 +16634,27 @@ body.cineva-global-locked #overlay.overlay{
 #setPanel.editor.open .set-box *{pointer-events:auto}
 </style>
 <script id="v154-settings-event-boundary-disabled-by-v156">/* Replaced by the single v156 settings interaction controller. */</script>
+
+
+<!-- v157-settings-accordion-visibility -->
+<style id="v157-settings-accordion-visibility">
+#setPanel.editor.open details.set-sec[open] > .set-body{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ height:auto!important;max-height:none!important;overflow:visible!important;
+ clip-path:none!important;transform:none!important;animation:none!important;
+}
+#setPanel.editor.open details.set-sec:not([open]) > .set-body{display:none!important}
+#setPanel.editor.open details.set-sec > summary{
+ cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;
+ -webkit-tap-highlight-color:transparent!important;user-select:none!important;
+}
+#setPanel.editor.open details.set-sec > summary *{pointer-events:none!important}
+#setPanel.editor.open .set-box button,
+#setPanel.editor.open .set-box input,
+#setPanel.editor.open .set-box select,
+#setPanel.editor.open .set-box textarea,
+#setPanel.editor.open .set-box a{pointer-events:auto!important;}
+</style>
 
 <!-- v156-settings-interaction-repair -->
 <script id="v156-settings-interaction-repair">
