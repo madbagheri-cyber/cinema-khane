@@ -3611,6 +3611,85 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 }
 </style>
 
+
+<style id="v87-menu-refresh-and-border-fix">
+/* The drawer stays sharp; the menu trigger stays sharp above the blurred page */
+#overlay.overlay{
+  z-index:2147482990!important;
+  -webkit-backdrop-filter:blur(14px) saturate(.78)!important;
+  backdrop-filter:blur(14px) saturate(.78)!important;
+}
+#burger[aria-expanded="true"]{
+  z-index:2147483000!important;
+  opacity:1!important;filter:none!important;
+  -webkit-filter:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  visibility:visible!important;
+}
+
+/* Two turquoise highlights travel continuously around the drawer perimeter */
+#drawer.drawer{isolation:isolate!important;overflow:hidden!important}
+#drawer.drawer::before,#drawer.drawer::after{
+  content:""!important;position:absolute!important;
+  inset:0!important;top:0!important;right:0!important;
+  width:auto!important;height:auto!important;
+  border-radius:inherit!important;pointer-events:none!important;
+  z-index:1!important;opacity:1!important;
+  padding:1.5px!important;
+  background:conic-gradient(from 0deg,transparent 0deg,transparent 292deg,rgba(60,220,210,.08) 312deg,rgba(60,220,210,.95) 326deg,rgba(60,220,210,.18) 338deg,transparent 350deg,transparent 360deg)!important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+  -webkit-mask-composite:xor!important;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+  mask-composite:exclude!important;
+  animation:v87BorderOrbit 5.5s linear infinite!important;
+}
+#drawer.drawer::after{
+  animation-duration:8s!important;animation-direction:reverse!important;
+  opacity:.72!important;
+  background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,rgba(60,220,210,.05) 318deg,rgba(60,220,210,.72) 330deg,rgba(60,220,210,.12) 342deg,transparent 354deg,transparent 360deg)!important;
+}
+@keyframes v87BorderOrbit{to{transform:rotate(360deg)}}
+#drawer.drawer>*{position:relative;z-index:2}
+
+/* Compact refresh popup, anchored by JS to the refresh icon's real viewport position */
+#quickRefreshPop.v66-refresh-pop{
+  position:fixed!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;gap:6px!important;
+  width: min(210px,calc(100vw - 16px))!important;min-width:0!important;
+  padding:9px 10px 10px!important;
+  transform:translateY(-6px) scale(.97)!important;
+  transform-origin:top right!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transition:opacity .18s ease,transform .18s ease,visibility .18s ease!important;
+  z-index:2147483100!important;
+}
+#quickRefreshPop.v66-refresh-pop.open{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translateY(0) scale(1)!important;
+}
+#quickRefreshPop .v87-refresh-title{
+  display:block!important;width:100%!important;text-align:right!important;
+  padding:1px 3px 7px!important;margin:0!important;
+  color:#e7f4f2!important;font-size:.78rem!important;font-weight:750!important;
+  border-bottom:1px solid rgba(62,213,202,.22)!important;
+}
+#quickRefreshPop .v87-refresh-actions{
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:space-around!important;
+  gap:5px!important;width:100%!important;
+}
+#quickRefreshPop .v87-refresh-actions button{
+  flex:1 1 0!important;min-width:0!important;
+  min-height:48px!important;padding:4px 3px!important;
+  gap:4px!important;font-size:.68rem!important;border-radius:8px!important;
+}
+#quickRefreshPop .v87-refresh-actions button svg{width:20px!important;height:20px!important}
+@media(prefers-reduced-motion:reduce){
+ #drawer.drawer::before,#drawer.drawer::after{animation:none!important}
+ #quickRefreshPop.v66-refresh-pop{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -3640,6 +3719,8 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
           <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6V3L30 9L24 15V12A12 12 0 0 0 12 24"/><path d="M24 42V45L18 39L24 33V36A12 12 0 0 0 36 24"/><path d="M12 24A12 12 0 0 1 24 12M36 24A12 12 0 0 1 24 36"/></svg>
         </button>
         <div class="v66-refresh-pop" id="quickRefreshPop" aria-hidden="true">
+          <div class="v87-refresh-title">بروزرسانی</div>
+          <div class="v87-refresh-actions">
           <button type="button" id="quick-refresh-movies" title="بروزرسانی فیلم‌ها" aria-label="بروزرسانی فیلم‌ها">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
             <span>فیلم‌ها</span>
@@ -3648,6 +3729,7 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></svg>
             <span>سریال‌ها</span>
           </button>
+          </div>
         </div>
       </div>
       <button class="v66-update-icon is-checking" id="header-update-btn" type="button" aria-label="بررسی آپدیت" title="بررسی وضعیت آپدیت">
@@ -13549,6 +13631,18 @@ $("quick-refresh-movies").onclick=()=>{ setQuickRefreshMenuOpen(false); refreshA
 function setQuickRefreshMenuOpen(open){
  const pop=$("quickRefreshPop"),toggle=$("quickRefreshToggle");
  if(!pop||!toggle)return;
+ if(open){
+  const r=toggle.getBoundingClientRect();
+  const width=Math.min(210,window.innerWidth-16);
+  const right=Math.max(8,window.innerWidth-r.right);
+  pop.style.position="fixed";
+  pop.style.top=Math.max(8,r.bottom+8)+"px";
+  pop.style.right=right+"px";
+  pop.style.left="auto";
+  pop.style.width=width+"px";
+ }else{
+  pop.style.top="";pop.style.right="";pop.style.left="";pop.style.width="";
+ }
  pop.classList.toggle("open",!!open);
  pop.setAttribute("aria-hidden",String(!open));
  toggle.classList.toggle("is-menu-open",!!open);
