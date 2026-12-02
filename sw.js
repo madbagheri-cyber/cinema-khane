@@ -1,6 +1,6 @@
-const VERSION = '156';
+const VERSION = '157';
 const CACHE = `cinema-shell-v${VERSION}`;
-const SHELL = ['./index.html', './menu-controls.js?v=156', './css/cinema-menu.css', './manifest.webmanifest', './icon.svg', './update.json'];
+const SHELL = ['./index.html', './menu-controls.js?v=157', './css/cinema-menu.css', './manifest.webmanifest', './icon.svg', './update.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
