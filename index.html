@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 95 | 2026-12-02 | initialize header controls independently and keep them visible from first paint -->
+<!-- cinema_build: 96 | 2026-12-02 | keep nested main-menu trigger above overlay and reliably toggle open/close -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3843,7 +3843,7 @@ body>#burger[aria-expanded="true"]{
 </style>
 
 <style id="v95-header-controls-always-available">
-/* v95: header controls are visible and interactive from the first paint */
+/* v96: header controls stay visible; menu trigger is pinned above the overlay while open */
 .v66-quick-tools{
  display:flex!important;visibility:visible!important;opacity:1!important;
  pointer-events:auto!important;overflow:visible!important;position:relative!important;
@@ -13942,7 +13942,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script id="v95-independent-header-controls">
+<script id="v96-independent-header-controls">
 (()=>{
  const burger=document.getElementById("burger");
  const drawer=document.getElementById("drawer");
@@ -13955,7 +13955,7 @@ window.addEventListener("hashchange", fromHash);
  let opened=false, saved=null;
  const drawerProps=["position","top","right","left","bottom","width","max-width","height","max-height","overflow-y","z-index","display","opacity","visibility","clip-path","-webkit-clip-path","transform","filter","pointer-events"];
  const overlayProps=["position","inset","z-index","display","opacity","visibility","pointer-events","background","-webkit-backdrop-filter","backdrop-filter"];
- const headerProps=["z-index"];
+ const burgerProps=["position","top","right","bottom","left","z-index","width","height","min-width","transform","filter","-webkit-filter","backdrop-filter","-webkit-backdrop-filter","pointer-events"];
  const capture=(el,props)=>Object.fromEntries(props.map(p=>[p,el.style.getPropertyValue(p)]));
  const restore=(el,values)=>Object.entries(values||{}).forEach(([p,v])=>v?el.style.setProperty(p,v,"important"):el.style.removeProperty(p));
  const set=(el,values)=>Object.entries(values).forEach(([p,v])=>el.style.setProperty(p,v,"important"));
@@ -13966,8 +13966,14 @@ window.addEventListener("hashchange", fromHash);
   const rect=burger.getBoundingClientRect();
   const width=Math.min(380,Math.max(260,window.innerWidth*.92));
   const right=Math.max(8,Math.min(window.innerWidth-rect.right,window.innerWidth-width-8));
-  saved={header:capture(header,headerProps),drawer:capture(drawer,drawerProps),overlay:capture(overlay,overlayProps)};
-  set(header,{"z-index":"2147483002"});
+  saved={burger:capture(burger,burgerProps),drawer:capture(drawer,drawerProps),overlay:capture(overlay,overlayProps)};
+  // burger is nested in header, so keep it explicitly above the full-screen overlay.
+  set(burger,{
+   position:"fixed",top:rect.top+"px",left:rect.left+"px",right:"auto",bottom:"auto",
+   "z-index":"2147483002",width:rect.width+"px",height:rect.height+"px",
+   "min-width":rect.width+"px",transform:"none",filter:"none","-webkit-filter":"none",
+   "backdrop-filter":"none","-webkit-backdrop-filter":"none","pointer-events":"auto"
+  });
   set(overlay,{
    position:"fixed",inset:"0","z-index":"2147482990",display:"block",
    opacity:"1",visibility:"visible","pointer-events":"auto",
@@ -14001,9 +14007,9 @@ window.addEventListener("hashchange", fromHash);
   document.documentElement.classList.remove("drawer-scroll-locked");
   document.body.classList.remove("cineva-main-menu-open");
   if(saved){
+   restore(burger,saved.burger);
    restore(drawer,saved.drawer);
    restore(overlay,saved.overlay);
-   restore(header,saved.header);
   }
   saved=null;
  }
