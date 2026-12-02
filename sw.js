@@ -1,4 +1,4 @@
-const VERSION = '130';
+const VERSION = '131';
 const CACHE = `cinema-shell-v${VERSION}`;
 const SHELL = ['./index.html', './menu-controls.js?v=107', './css/cinema-menu.css', './manifest.webmanifest', './icon.svg', './update.json'];
 
@@ -6,7 +6,8 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const mainUrl = new URL('./index.html', self.registration.scope).href;
-    const mainResponse = await fetch(new Request(mainUrl, { cache: 'reload' }));
+    const versionedMainUrl = mainUrl + '?cineva-release=' + VERSION;
+    const mainResponse = await fetch(new Request(versionedMainUrl, { cache: 'no-store' }));
     if (!mainResponse.ok) throw new Error('index.html HTTP ' + mainResponse.status);
     await cache.put(mainUrl, mainResponse);
     await Promise.all(SHELL.filter(path => path !== './index.html').map(async path => {
