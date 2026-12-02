@@ -1,10 +1,10 @@
-/* CINÉVA v100 — independent main menu controller with directional reveal and animated trigger */
+/* CINÉVA v102 — independent main menu controller with directional reveal and animated trigger */
 (()=>{
  "use strict";
  const $=id=>document.getElementById(id);
  const burger=$("burger"),drawer=$("drawer"),overlay=$("overlay"),closeButton=$("closeX");
- if(!burger||!drawer||!overlay){console.error("CINEVA v100: main menu elements missing");return;}
- if(window.__cinevaMenuControlsV100)return;
+ if(!burger||!drawer||!overlay){console.error("CINEVA v102: main menu elements missing");return;}
+ if(window.__cinevaMenuControlsV102)return;
  const saveAttr=(el,name)=>el.hasAttribute(name)?el.getAttribute(name):null;
  const restoreAttr=(el,name,value)=>value===null?el.removeAttribute(name):el.setAttribute(name,value);
  const saveStyle=el=>el.hasAttribute("style")?el.getAttribute("style"):null;
@@ -65,6 +65,7 @@
   }).forEach(([key,value])=>overlay.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   document.documentElement.classList.add("drawer-scroll-locked");
   burger.classList.add("cineva-menu-trigger-open","menu-motion-active");
+  burger.querySelectorAll(".burger-menu-lines path").forEach(path=>{path.style.animation="none";void path.getBoundingClientRect();path.style.removeProperty("animation");});
   burger.setAttribute("aria-expanded","true");
   burger.setAttribute("aria-label","بستن منوی اصلی");
   drawer.classList.add("open","cineva-menu-opening");
