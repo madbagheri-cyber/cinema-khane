@@ -3720,6 +3720,20 @@ body>#quickRefreshPop .v87-refresh-actions button svg{width:17px!important;heigh
  body>#quickRefreshPop.v66-refresh-pop{transition:none!important}
 }
 </style>
+
+<style id="v89-stable-menu-layering">
+/* v89: keep the burger in its original header; lift the header above the blur layer. */
+header{z-index:2147483001!important}
+#overlay.overlay{z-index:2147482990!important}
+#drawer.drawer{z-index:2147482995!important}
+/* The refresh popup is portalled to body and positioned by its own trigger. */
+body>#quickRefreshPop.v66-refresh-pop{
+ position:fixed!important;z-index:2147483100!important;
+ width:156px!important;max-width:calc(100vw - 16px)!important;min-width:0!important;
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+}
+body>#quickRefreshPop.v66-refresh-pop.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+</style>
 </head>
 <body>
 
@@ -5274,8 +5288,6 @@ document.addEventListener("click", e => { const q = e.target.closest("[data-qope
 
 /* ================= منوی اصلی — بازشدن سبک از زیر دکمه ================= */
 const drawer = $("drawer"), overlay = $("overlay"), burger = $("burger");
-let burgerStyleBeforeMenu = null;
-let burgerHomeParent = null, burgerHomeNext = null;
 let drawerLockedScrollY = 0;
 const openDrawer = () => {
  if(!drawer||!overlay||!burger)return;
@@ -5292,20 +5304,6 @@ const openDrawer = () => {
  drawer.style.bottom="auto";
  drawer.style.height="auto";
  drawer.style.maxHeight="calc(100dvh - "+Math.max(8,r.bottom+19)+"px)";
- /* Move the trigger out of the header stacking context so it remains above the blur layer. */
- burgerStyleBeforeMenu=burger.getAttribute("style");
- burgerHomeParent=burger.parentNode;
- burgerHomeNext=burger.nextSibling;
- document.body.appendChild(burger);
- burger.style.position="fixed";
- burger.style.top=r.top+"px";
- burger.style.left=r.left+"px";
- burger.style.width=r.width+"px";
- burger.style.height=r.height+"px";
- burger.style.margin="0";
- burger.style.zIndex="2147483000";
- burger.style.transform="none";
- burger.style.pointerEvents="auto";
  burger.setAttribute("aria-expanded","true");
  drawer.classList.add("open"); overlay.classList.add("open"); burger.classList.add("menu-motion-active");
 };
@@ -5316,12 +5314,6 @@ const closeDrawer = () => {
  document.documentElement.classList.remove("drawer-scroll-locked");
  document.body.classList.remove("drawer-scroll-locked");
  document.body.style.top = "";
- if(burgerStyleBeforeMenu===null)burger.removeAttribute("style");else burger.setAttribute("style",burgerStyleBeforeMenu);
- burgerStyleBeforeMenu=null;
- if(burgerHomeParent){
-   burgerHomeParent.insertBefore(burger,burgerHomeNext&&burgerHomeNext.parentNode===burgerHomeParent?burgerHomeNext:null);
-   burgerHomeParent=null;burgerHomeNext=null;
- }
  window.scrollTo(0, drawerLockedScrollY);
  drawer.style.top="";drawer.style.right="";drawer.style.left="";drawer.style.bottom="";drawer.style.height="";drawer.style.maxHeight="";
 };
@@ -12700,7 +12692,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 88;
+const APP_VERSION = 89;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13682,16 +13674,17 @@ function setQuickRefreshMenuOpen(open){
   const headerBottom=header?header.getBoundingClientRect().bottom:r.bottom;
   const width=Math.min(156,window.innerWidth-16);
   const right=Math.max(8,window.innerWidth-r.right);
-  pop.style.position="fixed";
-  pop.style.top=Math.max(r.bottom+7,headerBottom+7)+"px";
-  pop.style.right=right+"px";
-  pop.style.left="auto";
-  pop.style.bottom="auto";
-  pop.style.width=width+"px";
+  /* The popup stays portalled to body; force viewport coordinates to beat legacy !important rules. */
+  pop.style.setProperty("position","fixed","important");
+  pop.style.setProperty("top",Math.max(r.bottom+7,headerBottom+7)+"px","important");
+  pop.style.setProperty("right",right+"px","important");
+  pop.style.setProperty("left","auto","important");
+  pop.style.setProperty("bottom","auto","important");
+  pop.style.setProperty("width",width+"px","important");
  }else{
   pop.classList.remove("open");
   pop.setAttribute("aria-hidden","true");
-  pop.style.position="";pop.style.top="";pop.style.right="";pop.style.left="";pop.style.bottom="";pop.style.width="";
+  ["position","top","right","left","bottom","width"].forEach(k=>pop.style.removeProperty(k));
   if(quickRefreshHomeParent){
    quickRefreshHomeParent.insertBefore(pop,quickRefreshHomeNext&&quickRefreshHomeNext.parentNode===quickRefreshHomeParent?quickRefreshHomeNext:null);
    quickRefreshHomeParent=null;quickRefreshHomeNext=null;
