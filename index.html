@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 101 | 2026-12-02 | one-shot directional hamburger line animation -->
+<!-- cinema_build: 102 | 2026-12-02 | one-shot directional hamburger line animation -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -5576,6 +5576,28 @@ if (!window.__smartCloseBound){
   }, true);
 }
 
+
+
+/* v102: وصل‌کردن واقعی گزینه‌های کتابخانه به تب‌های آرشیو */
+document.addEventListener("click", e => {
+  const item = e.target.closest("#drawer .nav-item[data-tab]");
+  if (!item) return;
+  const targetTab = item.dataset.tab;
+  if (!["all","watched","watching","watchlist","fav","issues"].includes(targetTab)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  tab = targetTab;
+  kindFilter = "all";
+  genreFilter = countryFilter = tagFilter = "";
+  query = "";
+  if ($("q")) $("q").value = "";
+  document.querySelectorAll("#drawer .nav-item[data-tab]").forEach(node => {
+    node.classList.toggle("active", node.dataset.tab === targetTab);
+  });
+  render();
+  closeDrawer();
+  window.scrollTo({top:0,behavior:"smooth"});
+}, true);
 
 /* ================= کلیک‌های عمومی ================= */
 document.addEventListener("click", e => {
@@ -12862,7 +12884,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 101;
+const APP_VERSION = 102;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13985,7 +14007,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script src="./menu-controls.js?v=101"></script>
+<script src="./menu-controls.js?v=102"></script>
 
 
 <style id="af6-collection-page-styles">body{--af6-glass:rgba(22,24,31,.72)}
@@ -14623,3 +14645,38 @@ body.light .drawer{background:linear-gradient(160deg,#fff,#eef2f9)!important}
 </style>
 
 <!-- CINÉVA v84: original menu palette, subtle turquoise accents, larger drawer, animated hamburger -->
+
+
+<style id="v102-menu-icon-and-nav-fix">
+/* v102: animation overrides legacy one-shot/disabled rules */
+#burger.menu-motion-active .burger-menu-lines path.line-top,
+#burger.menu-motion-active .burger-menu-lines path.line-bottom{
+  transform-box:fill-box!important;
+  transform-origin:center!important;
+  animation:cinemaBurgerOuterV102 .62s ease-in-out infinite alternate!important;
+  will-change:transform;
+}
+#burger.menu-motion-active .burger-menu-lines path.line-middle{
+  transform-box:fill-box!important;
+  transform-origin:center!important;
+  animation:cinemaBurgerMiddleV102 .62s ease-in-out infinite alternate!important;
+  will-change:transform;
+}
+@keyframes cinemaBurgerOuterV102{
+  from{transform:translateX(-6px)}
+  to{transform:translateX(6px)}
+}
+@keyframes cinemaBurgerMiddleV102{
+  from{transform:translateX(6px)}
+  to{transform:translateX(-6px)}
+}
+#burger.menu-motion-active{color:#65e8df!important}
+#drawer .nav-item[data-tab]{cursor:pointer!important;pointer-events:auto!important}
+@media(prefers-reduced-motion:reduce){
+  #burger.menu-motion-active .burger-menu-lines path.line-top,
+  #burger.menu-motion-active .burger-menu-lines path.line-bottom,
+  #burger.menu-motion-active .burger-menu-lines path.line-middle{
+    animation-duration:1.2s!important;
+  }
+}
+</style>
