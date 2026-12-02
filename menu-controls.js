@@ -65,9 +65,10 @@
   Object.entries({
    position:"fixed",inset:"0",zIndex:"2147482990",display:"block",
    opacity:"1",visibility:"visible",pointerEvents:"auto",
-   background:"rgba(3,9,13,.76)",backdropFilter:"blur(8px) saturate(.85)"
+   background:"transparent",backdropFilter:"none",WebkitBackdropFilter:"none"
   }).forEach(([key,value])=>overlay.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   document.documentElement.classList.add("drawer-scroll-locked");
+  document.body.classList.add("drawer-scroll-locked");
   burger.classList.add("cineva-menu-trigger-open","menu-motion-active");
   startIconMotion();
   burger.setAttribute("aria-expanded","true");
@@ -81,6 +82,7 @@
   drawer.classList.remove("open","cineva-menu-visible","cineva-menu-opening","cineva-menu-closing");
   overlay.classList.remove("open","cineva-menu-visible");
   document.documentElement.classList.remove("drawer-scroll-locked");
+  document.body.classList.remove("drawer-scroll-locked");
   if(saved){
    moveBack(burger,saved);
    restoreStyle(burger,saved.style);
