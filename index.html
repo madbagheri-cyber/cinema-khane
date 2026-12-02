@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 98 | 2026-12-02 | independent portal-based menu controls; preserve existing visuals -->
+<!-- cinema_build: 99 | 2026-12-02 | compact centered main menu; reduced motion and effects -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -12764,7 +12764,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 98;
+const APP_VERSION = 99;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13887,7 +13887,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script src="./menu-controls.js?v=98"></script>
+<script src="./menu-controls.js?v=99"></script>
 
 
 <style id="af6-collection-page-styles">body{--af6-glass:rgba(22,24,31,.72)}
@@ -13959,6 +13959,53 @@ window.addEventListener("hashchange", fromHash);
 </style>
 
 <!-- cinema_build: 46 | 2026-12-01 | v40 archive builder manager theme + reliable archive save/home routing -->
+
+<style id="v99-compact-main-menu">
+/* نسخه ۹۹: منوی اصلی جمع‌وجور، شناور و بدون خط چرخان */
+#drawer.drawer{
+  top:50%!important;bottom:auto!important;
+  width:min(340px,calc(100vw - 28px))!important;
+  max-width:calc(100vw - 28px)!important;
+  max-height:78dvh!important;height:auto!important;
+  padding:18px 16px!important;
+  border-radius:20px!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.42)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:transform .24s ease!important;
+}
+#drawer.drawer::before,#drawer.drawer::after{
+  content:none!important;display:none!important;
+  animation:none!important;box-shadow:none!important;
+}
+#drawer.drawer .nav-item{
+  padding:10px 12px!important;font-size:.91rem!important;
+  border-radius:12px!important;
+  transition:background .16s ease,color .16s ease,border-color .16s ease!important;
+}
+#drawer.drawer .nav-item .ico{width:32px!important;height:32px!important}
+#drawer.drawer .nav-item:hover{transform:none!important;box-shadow:none!important}
+#overlay.overlay{
+  -webkit-backdrop-filter:blur(8px) saturate(.85)!important;
+  backdrop-filter:blur(8px) saturate(.85)!important;
+  transition:opacity .22s ease,visibility .22s ease!important;
+}
+#burger.menu-motion-active .burger-menu-lines path{
+  animation:none!important;transform:none!important;will-change:auto!important;
+}
+@media(max-width:480px){
+  #drawer.drawer{
+    width:min(340px,calc(100vw - 28px))!important;
+    max-width:calc(100vw - 28px)!important;
+    max-height:78dvh!important;padding:16px 14px!important;
+  }
+  #drawer.drawer .nav-item{padding:9px 10px!important;font-size:.88rem!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #drawer.drawer,#overlay.overlay{transition:none!important}
+}
+</style>
+
 </body>
 
 
