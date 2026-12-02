@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 100 | 2026-12-02 | half-width menu with top-down reveal, staggered icons and animated burger -->
+<!-- cinema_build: 101 | 2026-12-02 | one-shot directional hamburger line animation -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3935,6 +3935,34 @@ body>#burger[aria-expanded="true"]{
 }
 </style>
 
+
+<style id="v101-burger-directional-motion">
+/* نسخه ۱۰۱: حرکت جهت‌دار و کوتاه آیکون منوی سه‌خط */
+#burger.menu-motion-active .burger-menu-lines path.line-top,
+#burger.menu-motion-active .burger-menu-lines path.line-bottom{
+  transform-box:fill-box!important;
+  transform-origin:center!important;
+  animation:cinevaBurgerOuterV101 .64s cubic-bezier(.22,.72,.28,1) 1 both!important;
+}
+#burger.menu-motion-active .burger-menu-lines path.line-middle{
+  transform-box:fill-box!important;
+  transform-origin:center!important;
+  animation:cinevaBurgerMiddleV101 .64s cubic-bezier(.22,.72,.28,1) 1 both!important;
+}
+@keyframes cinevaBurgerOuterV101{
+  0%,100%{transform:translateX(0)}
+  34%{transform:translateX(6px)}
+  68%{transform:translateX(-6px)}
+}
+@keyframes cinevaBurgerMiddleV101{
+  0%,100%{transform:translateX(0)}
+  34%{transform:translateX(-6px)}
+  68%{transform:translateX(6px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #burger.menu-motion-active .burger-menu-lines path{animation-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
 
@@ -12834,7 +12862,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 100;
+const APP_VERSION = 101;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13957,7 +13985,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script src="./menu-controls.js?v=100"></script>
+<script src="./menu-controls.js?v=101"></script>
 
 
 <style id="af6-collection-page-styles">body{--af6-glass:rgba(22,24,31,.72)}
