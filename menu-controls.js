@@ -23,7 +23,7 @@
   Object.entries({
    position:"fixed",top:hh+"px",right:right+"px",left:"auto",bottom:"10px",
    width:width+"px",maxWidth:"calc(100vw - 28px)",
-   height:"auto",maxHeight:"calc(100dvh - "+(hh+12)+"px)",minHeight:"0",
+   height:"auto",maxHeight:"calc(100dvh - "+(hh+10)+"px)",minHeight:"0",
    padding:window.innerWidth<=480?"16px 14px":"18px 16px",
    borderRadius:"20px",
    overflowY:"auto",overflowX:"hidden",zIndex:"2147483100",display:"flex",
