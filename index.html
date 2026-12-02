@@ -16502,5 +16502,77 @@ body.cineva-tool-page-mode #overlay{display:none!important;visibility:hidden!imp
 })();
 </script>
 
+
+<!-- cinema_build: 150 | 2026-12-02 | Main menu anchored below header; fixes conflicting centering transforms -->
+<style id="v150-main-menu-anchor-fix">
+/* نسخه ۱۵۰: منوی اصلی همیشه زیر سربرگ، هم‌سمت آیکن منو و کاملاً داخل محدوده نمایش باز می‌شود.
+   این لایه، جابه‌جایی‌های متناقض نسخه‌های قبلی (top:50% و translateY(-50%)) را خنثی می‌کند. */
+#drawer.drawer,
+body.cineva-global-locked #drawer.drawer{
+  position:fixed!important;
+  top:calc(var(--cineva-header-height,64px) + 10px)!important;
+  right:12px!important;
+  left:auto!important;
+  bottom:auto!important;
+  width:min(340px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:calc(100dvh - var(--cineva-header-height,64px) - 22px)!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  transform:translateX(calc(100% + 24px)) scale(.985)!important;
+  transform-origin:top right!important;
+  transition:transform .32s cubic-bezier(.22,1,.36,1)!important;
+  z-index:2147483100!important;
+}
+#drawer.drawer.open,
+#drawer.drawer.cineva-menu-visible,
+body.cineva-global-locked #drawer.drawer.open,
+body.cineva-global-locked #drawer.drawer.cineva-menu-visible{
+  top:calc(var(--cineva-header-height,64px) + 10px)!important;
+  right:12px!important;
+  bottom:auto!important;
+  transform:translateX(0) scale(1)!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+body.cineva-global-locked #overlay.overlay{
+  top:var(--cineva-header-height,64px)!important;
+  z-index:2147483050!important;
+}
+@media(max-width:480px){
+  #drawer.drawer,
+  body.cineva-global-locked #drawer.drawer{
+    right:10px!important;
+    width:calc(100vw - 20px)!important;
+    max-width:calc(100vw - 20px)!important;
+    max-height:calc(100dvh - var(--cineva-header-height,64px) - 20px)!important;
+    padding:16px 14px!important;
+  }
+  #drawer.drawer.open,
+  #drawer.drawer.cineva-menu-visible,
+  body.cineva-global-locked #drawer.drawer.open,
+  body.cineva-global-locked #drawer.drawer.cineva-menu-visible{
+    right:10px!important;
+  }
+}
+@supports not (height:100dvh){
+  #drawer.drawer,
+  body.cineva-global-locked #drawer.drawer{
+    max-height:calc(100vh - var(--cineva-header-height,64px) - 22px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #drawer.drawer{transition:none!important}
+}
+</style>
+
 </body>
 </html>
