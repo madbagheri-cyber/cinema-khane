@@ -11669,8 +11669,10 @@ function v111PlaceSettingsPanel(){
   v111SettingsBox.style.setProperty("left","8px","important");
   v111SettingsBox.style.setProperty("right","auto","important");
   v111SettingsBox.style.setProperty("top",Math.max(8,headerBottom+8)+"px","important");
-  v111SettingsBox.style.setProperty("width","min(248px, calc(100vw - 20px))","important");
-  v111SettingsBox.style.setProperty("max-width","248px","important");
+  v111SettingsBox.style.setProperty("width","min(340px, calc(100vw - 18px))","important");
+  v111SettingsBox.style.setProperty("max-width","340px","important");
+  v111SettingsBox.style.setProperty("max-height","84vh","important");
+  v111SettingsBox.style.setProperty("overflow-y","auto","important");
   v111SettingsBox.style.setProperty("pointer-events","auto","important");
   const settingsSections=[...v111SettingsPanel.querySelectorAll("details.set-sec")];
   settingsSections.forEach((section,index)=>{
