@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 121 | 2026-12-02 | One-click update; compact hidden cloud-download header icon -->
+<!-- cinema_build: 122 | 2026-12-02 | One-click update; compact hidden cloud-download header icon -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3975,14 +3975,16 @@ body>#burger[aria-expanded="true"]{
       <svg class="v67-brand-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 5.5 4h13L21 8.5v11H3z"/><path d="M3 8.5h18M8 4l-2 4.5M14 4l-2 4.5M20 4l-2 4.5"/><path d="M8.5 12v4l4-2-4-2Z"/></svg>
       <span class="v67-brand-stack"><span class="v67-brand-word">CINÉVA</span><small>سینوا · دنیای کشف سینما</small></span>
     </div>
-    <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="7" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="12" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="17" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/></svg>
-      <span class="set-badge" id="bk-dot">…</span>
-    </button>
-    <button class="v66-update-icon" id="header-update-btn" type="button" aria-label="بررسی به‌روزرسانی" title="به‌روزرسانی جدید" hidden>
-      <svg class="site-update-symbol" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5H6a4.5 4.5 0 1 1 .8-8.93A6.5 6.5 0 0 1 19 10.5a4 4 0 0 1-.5 8h-2"/><path d="M12 12.5v8"/><path d="m8.8 17.5 3.2 3.2 3.2-3.2"/></svg>
-      <span class="upd-dot" aria-hidden="true"></span><span id="header-update-label" class="sr">به‌روزرسانی</span>
-    </button>
+    <div class="v122-header-actions" aria-label="تنظیمات و به‌روزرسانی">
+      <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="7" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="12" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="17" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span class="set-badge" id="bk-dot">…</span>
+      </button>
+      <button class="v66-update-icon" id="header-update-btn" type="button" aria-label="بررسی به‌روزرسانی" title="به‌روزرسانی جدید" hidden>
+        <svg class="site-update-symbol" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5H6a4.5 4.5 0 1 1 .8-8.93A6.5 6.5 0 0 1 19 10.5a4 4 0 0 1-.5 8h-2"/><path d="M12 12.5v8"/><path d="m8.8 17.5 3.2 3.2 3.2-3.2"/></svg>
+        <span class="upd-dot" aria-hidden="true"></span><span id="header-update-label" class="sr">به‌روزرسانی</span>
+      </button>
+    </div>
     <div class="v66-quick-tools">
       <label class="v66-search" title="جست‌وجو">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -12938,7 +12940,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 121;
+const APP_VERSION = 122;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -14434,7 +14436,7 @@ window.addEventListener("hashchange", fromHash);
 }
 </style>
 
-<style id="v121-compact-one-click-update">
+<style id="v122-header-actions-position">
 /* نسخه ۱۲۱: آیکون کوچک، مخفی در حالت عادی و کنار تنظیمات */
 #header-update-btn[hidden]{display:none!important}
 #header-update-btn.v66-update-icon{
@@ -14452,6 +14454,48 @@ window.addEventListener("hashchange", fromHash);
  #header-update-btn .site-update-symbol{width:16px!important;height:16px!important}
 }
 </style>
+
+<style id="v122-header-actions-position">
+/* نسخه ۱۲۲: تنظیمات و به‌روزرسانی همیشه در یک گروه، کنار هم در ردیف بالای سربرگ */
+.v66-topbar.v67-topbar{position:relative!important}
+.v122-header-actions{
+  position:absolute!important;
+  inset-inline-end:18px!important;
+  top:33px!important;
+  z-index:40!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  width:max-content!important;
+  height:40px!important;
+  margin:0!important;
+  padding:0!important;
+  direction:rtl!important;
+}
+.v122-header-actions>#settingsBtn{
+  position:relative!important;inset:auto!important;grid-column:auto!important;grid-row:auto!important;
+  flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;
+  margin:0!important;
+}
+.v122-header-actions>#header-update-btn{
+  position:relative!important;inset:auto!important;grid-column:auto!important;grid-row:auto!important;
+  display:grid!important;place-items:center!important;
+  flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px!important;
+  margin:0!important;padding:0!important;
+}
+.v122-header-actions>#header-update-btn[hidden]{display:none!important}
+.v122-header-actions>#header-update-btn .site-update-symbol{width:16px!important;height:16px!important}
+.v122-header-actions>#header-update-btn .upd-dot{width:5px!important;height:5px!important;top:0!important;right:0!important}
+@media(max-width:480px){
+ .v122-header-actions{inset-inline-end:10px!important;top:27px!important;height:38px!important;gap:4px!important}
+ .v122-header-actions>#settingsBtn{flex-basis:34px!important;width:34px!important;height:34px!important;min-width:34px!important}
+ .v122-header-actions>#header-update-btn{flex-basis:19px!important;width:19px!important;height:19px!important;min-width:19px!important}
+ .v122-header-actions>#header-update-btn .site-update-symbol{width:15px!important;height:15px!important}
+}
+</style>
+
 </body>
 
 
