@@ -1,10 +1,10 @@
-/* CINÉVA v104 — independent main menu controller with directional reveal and animated trigger */
+/* CINÉVA v106 — independent main menu controller with directional reveal and animated trigger */
 (()=>{
  "use strict";
  const $=id=>document.getElementById(id);
  const burger=$("burger"),drawer=$("drawer"),overlay=$("overlay"),closeButton=$("closeX");
- if(!burger||!drawer||!overlay){console.error("CINEVA v104: main menu elements missing");return;}
- if(window.__cinevaMenuControlsV103)return;
+ if(!burger||!drawer||!overlay){console.error("CINEVA v106: main menu elements missing");return;}
+ if(window.__cinevaMenuControlsV106)return;
  const saveAttr=(el,name)=>el.hasAttribute(name)?el.getAttribute(name):null;
  const restoreAttr=(el,name,value)=>value===null?el.removeAttribute(name):el.setAttribute(name,value);
  const saveStyle=el=>el.hasAttribute("style")?el.getAttribute("style"):null;
@@ -26,7 +26,7 @@
    const from=isMiddle?6:-6,to=isMiddle?-6:6;
    const animation=path.animate(
     [{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],
-    {duration:620,easing:"ease-in-out",iterations:Infinity,direction:"alternate",fill:"both"}
+    {duration:620,easing:"ease-in-out",iterations:Infinity,direction:"alternate",fill:"both",composite:"replace"}
    );
    iconAnimations.push(animation);
   });
