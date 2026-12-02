@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 125 | 2026-12-02 | Fixed update icon slot to the right of settings; keep header clear above add panel -->
+<!-- cinema_build: 126 | 2026-12-02 | Hide update icon without a newer release; continuously spin turquoise add icon while modal is open -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -6517,11 +6517,7 @@ $("addBtn").onclick = () => {
   $("addModal").classList.add("open");
   const addHeaderBtn=$("addBtn");
   if(addHeaderBtn){
-    addHeaderBtn.classList.remove("v123-add-spin");
-    addHeaderBtn.classList.add("v123-add-active");
-    void addHeaderBtn.offsetWidth;
-    addHeaderBtn.classList.add("v123-add-spin");
-    window.setTimeout(()=>addHeaderBtn.classList.remove("v123-add-spin"),680);
+    addHeaderBtn.classList.add("v123-add-active","v123-add-spin");
   }
 };
 const addHeaderModal=$("addModal"), addHeaderButton=$("addBtn");
@@ -12956,7 +12952,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 125;
+const APP_VERSION = 126;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -15876,4 +15872,35 @@ body.light #setPanel.editor details.set-sec>summary .set-ico{color:#159e99!impor
 }
 #addModal.editor>.box.form{z-index:71!important}
 header{position:sticky!important;z-index:80!important}
+</style>
+
+
+
+<style id="v126-update-hidden-and-add-continuous-spin">
+/* نسخه ۱۲۶: آیکون آپدیت فقط هنگام وجود نسخه جدید دیده شود؛ جای خالی ثابت بماند */
+.v122-header-actions>#header-update-btn[hidden]{
+  display:grid!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+/* آیکون افزودن در تمام مدت باز بودن پنجره، فیروزه‌ای و پیوسته می‌چرخد */
+#addBtn.v66-tool-icon.v123-add-active,
+#addBtn.v66-tool-icon.v123-add-active:hover,
+#addBtn.v66-tool-icon.v123-add-active:focus-visible{
+  color:#55ded4!important;
+  filter:drop-shadow(0 0 7px rgba(85,222,212,.30))!important;
+}
+#addBtn.v66-tool-icon.v123-add-spin svg{
+  animation:v126AddContinuousSpin 1.15s linear infinite!important;
+}
+#addBtn.v66-tool-icon:not(.v123-add-active) svg{
+  animation:none!important;
+  transform:rotate(0deg)!important;
+  color:#f4f7fa!important;
+}
+@keyframes v126AddContinuousSpin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
 </style>
