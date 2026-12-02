@@ -1,4 +1,4 @@
-const VERSION = '143';
+const VERSION = '144';
 const CACHE = `cinema-shell-v${VERSION}`;
 const SHELL = ['./index.html', './menu-controls.js?v=107', './css/cinema-menu.css', './manifest.webmanifest', './icon.svg', './update.json'];
 
