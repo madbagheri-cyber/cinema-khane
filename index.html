@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 120 | 2026-12-02 | Manual two-stage update flow; cloud-download header icon -->
+<!-- cinema_build: 121 | 2026-12-02 | One-click update; compact hidden cloud-download header icon -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -12938,7 +12938,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 120;
+const APP_VERSION = 121;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -13052,6 +13052,18 @@ function waitForUpdateInstall(reg,worker){
     if(reg.waiting)done(true);
   });
 }
+async function activateDownloadedUpdate(reg){
+  if(!reg?.waiting)throw new Error("نسخه دانلودشده برای فعال‌سازی آماده نیست");
+  setHeaderUpdateState("ready");
+  const st=updateStatusEl();
+  if(st)st.textContent="دانلود کامل شد؛ در حال فعال‌سازی نسخه جدید…";
+  await new Promise(resolve=>setTimeout(resolve,900));
+  appUpdateApproved=true;
+  try{
+    reg.waiting.postMessage({type:"SKIP_WAITING"});
+    toast("نسخه جدید دریافت شد؛ در حال اعمال تغییرات…");
+  }catch(e){appUpdateApproved=false;throw e;}
+}
 async function startUpdateDownload(){
   if(appUpdateBusy)return;
   appUpdateBusy=true;
@@ -13060,35 +13072,22 @@ async function startUpdateDownload(){
     const reg=appUpdateReg||await registerAppSW();
     if(!reg)throw new Error("مرورگر از به‌روزرسانی امن پشتیبانی نمی‌کند");
     appUpdateReg=reg;attachUpdateRegistration(reg);
-    if(reg.waiting){
-      setHeaderUpdateState("ready");
-      const st=updateStatusEl();if(st)st.textContent="فایل‌های نسخه جدید دریافت شده‌اند؛ برای نصب دوباره روی آیکون سبز بزنید.";
-      return;
-    }
+    if(reg.waiting){await activateDownloadedUpdate(reg);return;}
     let foundWorker=reg.installing||null;
     const found=new Promise(resolve=>{
       if(foundWorker){resolve(foundWorker);return;}
       reg.addEventListener("updatefound",()=>resolve(reg.installing||null),{once:true});
     });
     await reg.update();
-    if(reg.waiting){
-      setHeaderUpdateState("ready");
-      const st=updateStatusEl();if(st)st.textContent="دانلود نسخه جدید کامل شد؛ برای نصب روی آیکون سبز بزنید.";
-      return;
-    }
+    if(reg.waiting){await activateDownloadedUpdate(reg);return;}
     if(!foundWorker)foundWorker=await Promise.race([found,new Promise(resolve=>setTimeout(()=>resolve(null),12000))]);
-    if(reg.waiting){setHeaderUpdateState("ready");return;}
-    if(foundWorker&&await waitForUpdateInstall(reg,foundWorker)){
-      setHeaderUpdateState("ready");
-      const st=updateStatusEl();if(st)st.textContent="دانلود نسخه جدید کامل شد؛ برای نصب روی آیکون سبز بزنید.";
-    }else{
-      setHeaderUpdateState("new");
-      toast("فایل نصب جدید هنوز آماده دریافت نیست؛ کمی بعد دوباره تلاش کن");
-    }
+    if(reg.waiting){await activateDownloadedUpdate(reg);return;}
+    if(foundWorker&&await waitForUpdateInstall(reg,foundWorker))await activateDownloadedUpdate(reg);
+    else{setHeaderUpdateState("new");toast("دریافت نسخه جدید هنوز کامل نشده؛ دوباره تلاش کن");}
   }catch(e){
     console.warn("startUpdateDownload",e);
-    setHeaderUpdateState("error");
-    toast("دریافت نسخه جدید ناموفق بود؛ نسخه فعلی بدون تغییر باقی ماند");
+    appUpdateApproved=false;setHeaderUpdateState("error");
+    toast("دریافت یا نصب نسخه جدید ناموفق بود؛ نسخه فعلی بدون تغییر باقی ماند");
   }finally{appUpdateBusy=false;}
 }
 async function installAppUpdate(){
@@ -13111,10 +13110,8 @@ function bindAppUpdateUI(){
   if(headerBtn&&!headerBtn.dataset.bound){
     headerBtn.dataset.bound="1";
     headerBtn.onclick=()=>{
-      if(headerBtn.classList.contains("is-ready"))installAppUpdate();
-      else if(headerBtn.classList.contains("is-new"))startUpdateDownload();
-    };
-  }
+      if(headerBtn.classList.contains("is-new")||headerBtn.classList.contains("is-error"))startUpdateDownload();
+    };  }
   const ver=$("app-version-label");if(ver)ver.textContent="نسخه فعلی: "+APP_VERSION;
 }
 bindAppUpdateUI();
@@ -14434,6 +14431,25 @@ window.addEventListener("hashchange", fromHash);
     animation:none!important;transition:none!important;opacity:1!important;transform:none!important;clip-path:none!important;
   }
   #setPanel.editor.open .set-box{opacity:1!important;transform:none!important}
+}
+</style>
+
+<style id="v121-compact-one-click-update">
+/* نسخه ۱۲۱: آیکون کوچک، مخفی در حالت عادی و کنار تنظیمات */
+#header-update-btn[hidden]{display:none!important}
+#header-update-btn.v66-update-icon{
+ display:grid!important;place-items:center!important;width:22px!important;height:22px!important;
+ min-width:22px!important;flex:0 0 22px!important;margin-inline-start:2px!important;margin-inline-end:0!important;
+ padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#header-update-btn .site-update-symbol{width:17px!important;height:17px!important}
+#header-update-btn .upd-dot{width:5px!important;height:5px!important;top:0!important;right:0!important}
+#header-update-btn.is-ready{color:#45e3a1!important}
+#header-update-btn.is-ready .site-update-symbol{animation:v120CloudReady 1.1s ease-in-out infinite!important}
+#header-update-btn.is-ready .upd-dot{animation:v120BeaconGreen .9s ease-in-out infinite!important}
+@media(max-width:480px){
+ #header-update-btn.v66-update-icon{width:19px!important;height:19px!important;min-width:19px!important;flex-basis:19px!important}
+ #header-update-btn .site-update-symbol{width:16px!important;height:16px!important}
 }
 </style>
 </body>
