@@ -3563,6 +3563,54 @@ body.light #archiveFloatingTools[data-toolbar-mode="manage"] .aft-actions button
 }
 </style>
 
+
+<style id="v86-menu-backdrop-and-compact-refresh">
+/* v86: keep the drawer crisp while blurring only the complete page behind it */
+#overlay.overlay{
+  position:fixed!important;inset:0!important;
+  z-index:2147482990!important;
+  background:rgba(5,9,15,.42)!important;
+  -webkit-backdrop-filter:blur(15px) saturate(.78)!important;
+  backdrop-filter:blur(15px) saturate(.78)!important;
+}
+#overlay.overlay.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#drawer.drawer{z-index:2147482995!important}
+#burger[aria-expanded="true"]{z-index:2147483000!important}
+
+/* Smaller refresh choices, opening and closing from directly below the refresh icon */
+.v66-refresh-wrap{position:relative!important;overflow:visible!important}
+#quickRefreshPop.v66-refresh-pop{
+  position:absolute!important;
+  top:calc(100% + 7px)!important;
+  right:0!important;left:auto!important;bottom:auto!important;
+  width:max-content!important;min-width:0!important;
+  padding:8px 9px!important;gap:7px!important;
+  display:flex!important;flex-direction:row!important;
+  transform:translateY(-5px) scale(.96)!important;
+  transform-origin:top right!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transition:opacity .18s ease,transform .18s ease,visibility .18s ease!important;
+  z-index:2147483100!important;
+}
+#quickRefreshPop.v66-refresh-pop.open{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translateY(0) scale(1)!important;
+}
+#quickRefreshPop.v66-refresh-pop button{
+  min-width:59px!important;min-height:51px!important;
+  padding:5px 6px!important;gap:5px!important;
+  font-size:.70rem!important;border-radius:9px!important;
+}
+#quickRefreshPop.v66-refresh-pop button svg{width:21px!important;height:21px!important}
+@media(max-width:480px){
+  #quickRefreshPop.v66-refresh-pop{padding:7px!important;gap:5px!important}
+  #quickRefreshPop.v66-refresh-pop button{min-width:55px!important;min-height:48px!important;padding:4px 5px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #quickRefreshPop.v66-refresh-pop{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 
