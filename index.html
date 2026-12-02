@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<!-- cinema_build: 143 | 2026-12-02 | Clean document structure; pin header and refine menu/settings lock -->
+<!-- cinema_build: 144 | 2026-12-02 | Persistent main menu, visible animated trigger, header-aware drawer and scroll lock -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
@@ -5720,7 +5720,7 @@ document.addEventListener("click", e => {
     node.classList.toggle("active", node.dataset.tab === targetTab);
   });
   render();
-  closeDrawer();
+  /* منوی اصلی بعد از جابه‌جایی بین بخش‌ها باز می‌ماند. */
   window.scrollTo({top:0,behavior:"smooth"});
 }, true);
 
@@ -16350,3 +16350,21 @@ body.cineva-global-locked #burger[aria-expanded="true"]{
 
 </body>
 </html>
+
+<style id="v144-main-menu-header-layer">
+/* آیکن منو در سربرگ می‌ماند و بالاتر از کشو نمایش داده می‌شود. */
+body.cineva-global-locked header.cineva-header-pinned{
+ pointer-events:auto!important;z-index:2147483200!important;
+}
+body.cineva-global-locked header.cineva-header-pinned #burger{
+ position:relative!important;z-index:2147483205!important;
+ display:grid!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;
+}
+body.cineva-global-locked #drawer.drawer{
+ z-index:2147483100!important;
+}
+body.cineva-global-locked #overlay.overlay{
+ z-index:2147483050!important;
+}
+</style>
