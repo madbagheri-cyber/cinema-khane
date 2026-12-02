@@ -1,36 +1,38 @@
-/* CINÉVA v148 — drawer fits viewport beneath header */
+/* CINÉVA v149 — side-anchored drawer fully fits below header */
 (()=>{
  "use strict";
  const $=id=>document.getElementById(id);
  const burger=$("burger"),drawer=$("drawer"),overlay=$("overlay"),closeButton=$("closeX");
- if(!burger||!drawer||!overlay){console.error("CINEVA v148: main menu elements missing");return;}
+ if(!burger||!drawer||!overlay){console.error("CINEVA v149: main menu elements missing");return;}
  if(window.__cinevaMenuControlsV107)return;
  const saveStyle=el=>el.hasAttribute("style")?el.getAttribute("style"):null;
  const restoreStyle=(el,value)=>value===null?el.removeAttribute("style"):el.setAttribute("style",value);
  let isOpen=false,isClosing=false,saved=null,closeTimer=0;
  const header=()=>document.querySelector("header");
- function headerHeight(){
+ function headerBottom(){
   const h=header();
-  return h?Math.ceil(h.getBoundingClientRect().height||h.offsetHeight||0):0;
+  if(!h)return 0;
+  const r=h.getBoundingClientRect();
+  return Math.max(0,Math.ceil(r.bottom));
  }
  function positionLayers(){
   if(!isOpen)return;
-  const hh=headerHeight();
+  const top=headerBottom();
   const rect=burger.getBoundingClientRect();
   const width=Math.min(280,Math.max(180,window.innerWidth-28));
-  const available=Math.max(220,window.innerHeight-hh);
+  const available=Math.max(180,window.innerHeight-top-8);
   const right=Math.max(14,Math.min(window.innerWidth-rect.right,window.innerWidth-width-14));
   Object.entries({
-   position:"fixed",top:hh+"px",right:right+"px",left:"auto",bottom:"10px",
+   position:"fixed",top:top+"px",right:right+"px",left:"auto",bottom:"8px",
    width:width+"px",maxWidth:"calc(100vw - 28px)",
-   height:"auto",maxHeight:"calc(100dvh - "+(hh+10)+"px)",minHeight:"0",
+   height:"auto",maxHeight:available+"px",minHeight:"0",
    padding:window.innerWidth<=480?"16px 14px":"18px 16px",
    borderRadius:"20px",
    overflowY:"auto",overflowX:"hidden",zIndex:"2147483100",display:"flex",
    opacity:"1",visibility:"visible",filter:"none",pointerEvents:"auto"
   }).forEach(([key,value])=>drawer.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   Object.entries({
-   position:"fixed",top:hh+"px",right:"0",bottom:"0",left:"0",
+   position:"fixed",top:top+"px",right:"0",bottom:"0",left:"0",
    zIndex:"2147483050",display:"block",opacity:"1",visibility:"visible",
    pointerEvents:"auto",background:"transparent",
    backdropFilter:"none",WebkitBackdropFilter:"none"
