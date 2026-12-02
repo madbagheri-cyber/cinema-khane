@@ -22,7 +22,7 @@
   if(place.next&&place.next.parentNode===place.parent)place.parent.insertBefore(el,place.next);
   else place.parent.appendChild(el);
  };
- let mainOpen=false,mainSaved=null,mainPortal=null;
+ let mainOpen=false,mainSaved=null,mainPortal=null,refreshTriggerSaved=null,refreshTriggerPortal=null;
  let refreshOpen=false,refreshSaved=null;
 
  function openMain(){
@@ -55,6 +55,33 @@
   });
   document.body.appendChild(mainPortal);
   mainPortal.appendChild(burger);
+  // Keep the refresh trigger independently reachable above the main-menu backdrop.
+  const refreshRect=refreshToggle.getBoundingClientRect();
+  const refreshComputed=getComputedStyle(refreshToggle);
+  const refreshVisual={
+   width:refreshComputed.width,height:refreshComputed.height,minWidth:refreshComputed.minWidth,
+   padding:refreshComputed.padding,border:refreshComputed.border,borderRadius:refreshComputed.borderRadius,
+   background:refreshComputed.background,color:refreshComputed.color,boxShadow:refreshComputed.boxShadow,
+   display:refreshComputed.display,placeItems:refreshComputed.placeItems,cursor:refreshComputed.cursor,
+   opacity:refreshComputed.opacity,transition:refreshComputed.transition
+  };
+  refreshTriggerSaved={parent:refreshToggle.parentNode,next:refreshToggle.nextSibling,style:saveStyle(refreshToggle)};
+  refreshTriggerPortal=document.createElement("div");
+  refreshTriggerPortal.id="cineva-refresh-trigger-portal";
+  Object.assign(refreshTriggerPortal.style,{
+   position:"fixed",top:refreshRect.top+"px",left:refreshRect.left+"px",
+   width:refreshRect.width+"px",height:refreshRect.height+"px",
+   zIndex:"2147483001",pointerEvents:"none",margin:"0",padding:"0",
+   overflow:"visible",transform:"none",filter:"none"
+  });
+  document.body.appendChild(refreshTriggerPortal);
+  refreshTriggerPortal.appendChild(refreshToggle);
+  Object.entries(refreshVisual).forEach(([key,value])=>refreshToggle.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
+  Object.entries({
+   position:"relative",inset:"auto",top:"auto",right:"auto",bottom:"auto",left:"auto",
+   zIndex:"1",margin:"0",transform:"none",filter:"none",backdropFilter:"none",
+   pointerEvents:"auto",boxSizing:"border-box"
+  }).forEach(([key,value])=>refreshToggle.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   Object.entries(visual).forEach(([key,value])=>burger.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   Object.entries({
    position:"relative",inset:"auto",top:"auto",right:"auto",bottom:"auto",left:"auto",
@@ -97,6 +124,12 @@
    restoreStyle(burger,mainSaved.style);
    restoreAttr(burger,"aria-expanded",mainSaved.ariaExpanded);
    restoreAttr(burger,"aria-label",mainSaved.ariaLabel);
+   if(refreshTriggerSaved){
+    moveBack(refreshToggle,refreshTriggerSaved);
+    restoreStyle(refreshToggle,refreshTriggerSaved.style);
+   }
+   if(refreshTriggerPortal){refreshTriggerPortal.remove();refreshTriggerPortal=null;}
+   refreshTriggerSaved=null;
    restoreStyle(drawer,mainSaved.drawerStyle);
    restoreStyle(overlay,mainSaved.overlayStyle);
   }
@@ -157,7 +190,11 @@
  },true);
  refreshToggle.addEventListener("click",toggleRefresh,true);
  document.addEventListener("click",e=>{
-  if(refreshOpen&&!refreshPop.contains(e.target)&&!refreshToggle.contains(e.target))closeRefresh();
+  const target=e.target instanceof Element?e.target:null;
+  if(!target||!refreshOpen||refreshPop.contains(target)||refreshToggle.contains(target))return;
+  // Main-menu interactions must not dismiss or otherwise mutate the refresh menu.
+  if(target.closest("#burger,#drawer,#overlay"))return;
+  closeRefresh();
  },true);
  if(movieButton)movieButton.addEventListener("click",e=>{
   e.preventDefault();e.stopPropagation();closeRefresh();
