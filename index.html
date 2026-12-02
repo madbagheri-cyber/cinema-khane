@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 137 | 2026-12-02 | Cinematic staggered add modal entrance and exit -->
+<!-- cinema_build: 138 | 2026-12-02 | Restored v136 base with refined cinematic add modal motion -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3964,60 +3964,65 @@ body>#burger[aria-expanded="true"]{
 }
 </style>
 
-<style id="v137-cinematic-add-modal-motion">
-/* پنجره افزودن: بازشدن از مرکز با درخشش فیروزه‌ای و بیرون‌آمدن مرحله‌ای محتوا */
-#addModal.v137-add-enter .box{
-  animation:v137AddCardIn .68s cubic-bezier(.16,1,.3,1) both!important;
+<style id="v138-cinematic-add-motion">
+/* بازشدن پنجره از مرکز؛ اجزای داخلی با حرکت مستقل و مرحله‌ای */
+#addModal.v138-add-enter .box{
+  animation:v138CardIn .66s cubic-bezier(.16,1,.3,1) both;
   transform-origin:50% 52%;
-  will-change:transform,filter,clip-path,box-shadow;
+  will-change:transform,opacity,filter,clip-path,box-shadow;
 }
-#addModal.v137-add-enter .box>h2,
-#addModal.v137-add-enter .box>.tabs,
-#addModal.v137-add-enter .box>.step.on>*,
-#addModal.v137-add-enter .box>#manual-form:not([style*="display: none"])>*{
-  animation:v137AddContentIn .58s cubic-bezier(.16,1,.3,1) both;
-  animation-delay:calc(90ms + var(--v137-order,0)*62ms);
-  transform-origin:50% 55%;
+#addModal.v138-add-enter .box>h2,
+#addModal.v138-add-enter .box>.tabs,
+#addModal.v138-add-enter .box>.step.on>*,
+#addModal.v138-add-enter .box>#manual-form>*{
+  animation:v138PartIn .52s cubic-bezier(.16,1,.3,1) both;
   will-change:transform,opacity,filter;
 }
-#addModal.v137-add-closing .box{
-  animation:v137AddCardOut .42s cubic-bezier(.7,0,.84,0) both!important;
+#addModal.v138-add-enter .box>h2{animation-delay:.08s}
+#addModal.v138-add-enter .box>.tabs{animation-delay:.14s}
+#addModal.v138-add-enter .box>.step.on>*:nth-child(1){animation-delay:.18s}
+#addModal.v138-add-enter .box>.step.on>*:nth-child(2){animation-delay:.23s}
+#addModal.v138-add-enter .box>.step.on>*:nth-child(3){animation-delay:.28s}
+#addModal.v138-add-enter .box>.step.on>*:nth-child(4){animation-delay:.33s}
+#addModal.v138-add-enter .box>.step.on>*:nth-child(5){animation-delay:.38s}
+#addModal.v138-add-enter .box>.step.on>*:nth-child(n+6){animation-delay:.43s}
+#addModal.v138-add-closing .box{
+  animation:v138CardOut .38s cubic-bezier(.7,0,.84,0) both;
   transform-origin:50% 52%;
   pointer-events:none;
 }
-#addModal.v137-add-closing .box>h2,
-#addModal.v137-add-closing .box>.tabs,
-#addModal.v137-add-closing .box>.step.on>*,
-#addModal.v137-add-closing .box>#manual-form:not([style*="display: none"])>*{
-  animation:v137AddContentOut .27s cubic-bezier(.55,0,.8,.25) both;
-  animation-delay:calc(var(--v137-reverse,0)*18ms);
-  pointer-events:none;
+#addModal.v138-add-closing .box>h2,
+#addModal.v138-add-closing .box>.tabs,
+#addModal.v138-add-closing .box>.step.on>*,
+#addModal.v138-add-closing .box>#manual-form>*{
+  animation:v138PartOut .24s cubic-bezier(.55,0,.8,.25) both;
+  animation-delay:0s;
 }
-@keyframes v137AddCardIn{
-  0%{opacity:.35;transform:perspective(900px) translateY(30px) scale(.78) rotateX(7deg);filter:blur(13px);box-shadow:0 0 0 rgba(85,222,212,0)}
-  58%{opacity:1;filter:blur(0);box-shadow:0 0 44px rgba(85,222,212,.22),0 0 0 1px rgba(85,222,212,.22)}
-  100%{transform:perspective(900px) translateY(0) scale(1) rotateX(0);filter:blur(0);box-shadow:var(--shadow)}
+@keyframes v138CardIn{
+  0%{opacity:0;transform:translateY(18px) scale(.76);filter:blur(12px);clip-path:inset(34% 34% 34% 34% round 28px);box-shadow:0 0 0 rgba(67,224,220,0)}
+  62%{opacity:1;clip-path:inset(0 0 0 0 round 20px);box-shadow:0 0 34px rgba(67,224,220,.22)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0);clip-path:inset(0 0 0 0 round 20px);box-shadow:0 0 0 rgba(67,224,220,0)}
 }
-@keyframes v137AddContentIn{
-  0%{opacity:0;transform:translateY(28px) scale(.88);filter:blur(9px)}
-  65%{opacity:1;filter:blur(0)}
+@keyframes v138PartIn{
+  0%{opacity:0;transform:translateY(22px) scale(.78);filter:blur(9px)}
+  72%{opacity:1;transform:translateY(-2px) scale(1.025);filter:blur(0)}
   100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
 }
-@keyframes v137AddCardOut{
-  0%{opacity:1;transform:perspective(900px) translateY(0) scale(1);filter:blur(0)}
-  100%{opacity:0;transform:perspective(900px) translateY(22px) scale(.82);filter:blur(11px);box-shadow:0 0 0 rgba(85,222,212,0)}
+@keyframes v138CardOut{
+  0%{opacity:1;transform:translateY(0) scale(1);filter:blur(0);clip-path:inset(0 0 0 0 round 20px)}
+  100%{opacity:0;transform:translateY(12px) scale(.82);filter:blur(10px);clip-path:inset(34% 34% 34% 34% round 28px)}
 }
-@keyframes v137AddContentOut{
+@keyframes v138PartOut{
   0%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
-  100%{opacity:0;transform:translateY(18px) scale(.9);filter:blur(7px)}
+  100%{opacity:0;transform:translateY(-10px) scale(.78);filter:blur(7px)}
 }
 @media(prefers-reduced-motion:reduce){
-  #addModal.v137-add-enter .box,#addModal.v137-add-enter .box>h2,
-  #addModal.v137-add-enter .box>.tabs,#addModal.v137-add-enter .box>.step.on>*,
-  #addModal.v137-add-enter .box>#manual-form:not([style*="display: none"])>*,
-  #addModal.v137-add-closing .box,#addModal.v137-add-closing .box>h2,
-  #addModal.v137-add-closing .box>.tabs,#addModal.v137-add-closing .box>.step.on>*,
-  #addModal.v137-add-closing .box>#manual-form:not([style*="display: none"])>*{animation:none!important}
+  #addModal.v138-add-enter .box,#addModal.v138-add-enter .box>h2,
+  #addModal.v138-add-enter .box>.tabs,#addModal.v138-add-enter .box>.step.on>*,
+  #addModal.v138-add-enter .box>#manual-form>*,
+  #addModal.v138-add-closing .box,#addModal.v138-add-closing .box>h2,
+  #addModal.v138-add-closing .box>.tabs,#addModal.v138-add-closing .box>.step.on>*,
+  #addModal.v138-add-closing .box>#manual-form>*{animation-duration:.01ms!important}
 }
 </style>
 
@@ -4055,7 +4060,8 @@ body>#burger[aria-expanded="true"]{
     </div>
   </div>
 </header>
-<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">  <div class="drawer-head">    <div class="drawer-brand-wrap">      <div class="drawer-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg></div>      <div class="brand" lang="fr">CINÉVA</div>    </div>    <button class="icon-btn drawer-close" id="closeX" aria-label="بستن منو" title="بستن"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">  <div class="drawer-head">    <div class="drawer-brand-wrap">      <div class="drawer-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg></div>      <div class="brand" lang="fr">CINÉVA</div>    </div>
+    <button class="icon-btn drawer-close" id="closeX" aria-label="بستن منو" title="بستن"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
   </div>
   <div class="drawer-section-label">کتابخانه</div>
   <nav class="drawer-nav">
@@ -8054,7 +8060,8 @@ function archiveIdentityInfo(key, members=[]){
   return `<details class="archive-identity-panel archive-identity-fold"><summary class="archive-identity-heading"><b>شناسه و محدوده این آرشیو</b><span>Archive Profile · باز/بسته</span></summary><div class="archive-identity-grid"><div><small>نام فارسی</small><strong>${esc(n)}</strong></div><div><small>نام انگلیسی</small><strong>${esc(info.en)}</strong></div><div><small>نوع آرشیو</small><strong>${esc(info.type)}</strong></div><div><small>محدوده جستجو</small><p>${esc(info.scope)}</p></div><div class="archive-identity-note"><small>قواعد تشخیص</small><p>${esc(info.note)}</p></div><div class="archive-identity-counts"><span>در لیست من: ${libCount.toLocaleString('fa-IR')}</span><span>پیشنهاد بیرونی: ${outside.toLocaleString('fa-IR')}</span></div></div></details>`;}
 async function openCollectionView(key){
   if (window.__collMode === "hub" || !window.__collMode){    navPush("hub", () => openCollectionsHub("collections"));
-  }  window.__collMode = "view"; window.__collKey = key;
+  }
+  window.__collMode = "view"; window.__collKey = key;
   $("modal").classList.remove("archive-manage-view");
   setArchiveChrome(true);
   detailId = null;
@@ -12053,7 +12060,8 @@ function issuesPanelHTML(list){  if (!list.length){
     const hard = issues.filter(x => !x.soft);
     const softs = issues.filter(x => x.soft);    const name = ttl(m);
     const kindLabel = isSeries(m) ? "سریال" : "فیلم";
-    // حالت کوچک: کارت شبکه‌ای با کاور + نام + دکمه کوتاه تکمیل    if (compactLike){
+    // حالت کوچک: کارت شبکه‌ای با کاور + نام + دکمه کوتاه تکمیل
+    if (compactLike){
       const poster = m.poster ? `background-image:url('${esc(imgSrc(m.poster))}')` : "";
       return `<div class="iss-card iss-compact" data-id="${m.id}" title="${esc(String(m.titleFa||m.title||""))} · ${hard.length} کمبود">
         <div class="iss-poster" style="${poster}"></div>
@@ -12986,7 +12994,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 137;
+const APP_VERSION = 136;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -14546,50 +14554,6 @@ window.addEventListener("hashchange", fromHash);
 }
 </style>
 
-
-<script id="v137-add-modal-motion-controller">
-(()=>{
-  const modal=document.getElementById("addModal");
-  const box=modal?.querySelector(".box");
-  if(!modal||!box||modal.dataset.v137MotionReady)return;
-  modal.dataset.v137MotionReady="1";
-  let wasOpen=modal.classList.contains("open");
-  let closingTimer=0;
-  const motionItems=()=>{
-    const items=[
-      ...box.querySelectorAll(":scope>h2,:scope>.tabs,:scope>.step.on>*,:scope>#manual-form:not([style*='display: none'])>*")
-    ].filter(el=>el.getClientRects().length);
-    items.forEach((el,index)=>{
-      el.style.setProperty("--v137-order",index);
-      el.style.setProperty("--v137-reverse",items.length-index-1);
-    });
-  };
-  const observer=new MutationObserver(()=>{
-    const isOpen=modal.classList.contains("open");
-    if(isOpen&&!wasOpen){
-      wasOpen=true;
-      clearTimeout(closingTimer);
-      modal.classList.remove("v137-add-closing");
-      motionItems();
-      modal.classList.remove("v137-add-enter");
-      void box.offsetWidth;
-      modal.classList.add("v137-add-enter");
-    }else if(!isOpen&&wasOpen&&!modal.classList.contains("v137-add-closing")){
-      /* نگه‌داشتن لایه تا پایان خروج؛ تمام مسیرهای بستن از همین انیمیشن عبور می‌کنند */
-      modal.classList.add("open","v137-add-closing");
-      modal.classList.remove("v137-add-enter");
-      motionItems();
-      closingTimer=window.setTimeout(()=>{
-        modal.classList.remove("open","v137-add-closing","v137-add-enter");
-        wasOpen=false;
-      },440);
-    }
-  });
-  observer.observe(modal,{attributes:true,attributeFilter:["class"]});
-  if(wasOpen){motionItems();modal.classList.add("v137-add-enter");}
-})();
-</script>
-
 </body>
 
 
@@ -16051,3 +16015,53 @@ header{position:sticky!important;z-index:80!important}
   });
 })();
 </script>
+
+
+<script id="v138-add-modal-motion-controller">
+(()=> {
+  const modal=document.getElementById("addModal");
+  const addButton=document.getElementById("addBtn");
+  if(!modal||modal.dataset.v138MotionBound)return;
+  modal.dataset.v138MotionBound="1";
+  let wasOpen=modal.classList.contains("open");
+  let closingGuard=false,closeTimer=null,openTimer=null;
+  const startOpen=()=>{
+    clearTimeout(closeTimer);clearTimeout(openTimer);
+    closingGuard=false;
+    modal.classList.remove("v138-add-closing","v138-add-enter");
+    void modal.offsetWidth;
+    modal.classList.add("v138-add-enter");
+    openTimer=setTimeout(()=>modal.classList.remove("v138-add-enter"),900);
+  };
+  const startClose=()=>{
+    clearTimeout(openTimer);
+    modal.classList.remove("v138-add-enter");
+    modal.classList.add("open","v138-add-closing");
+    closeTimer=setTimeout(()=>{
+      modal.classList.remove("v138-add-closing","open");
+      closingGuard=false;
+      wasOpen=false;
+    },430);
+  };
+  const observer=new MutationObserver(()=>{
+    const isOpen=modal.classList.contains("open");
+    if(isOpen){
+      if(closingGuard){wasOpen=true;return;}
+      if(!wasOpen){wasOpen=true;startOpen();}
+    }else if(wasOpen){
+      wasOpen=false;
+      closingGuard=true;
+      startClose();
+    }
+  });
+  observer.observe(modal,{attributes:true,attributeFilter:["class"]});
+  addButton?.addEventListener("click",()=>{
+    if(closingGuard){
+      clearTimeout(closeTimer);
+      closingGuard=false;wasOpen=true;
+      startOpen();
+    }
+  },true);
+})();
+</script>
+
