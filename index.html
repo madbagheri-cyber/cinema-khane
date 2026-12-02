@@ -11688,7 +11688,9 @@ function v111OpenSettings(){
   v111SettingsPanel.classList.add("open","v114-settings-opening");
   $("settingsBtn")?.classList.add("v114-settings-active");
   window.clearTimeout(v111SettingsPanel._v114EntranceTimer);
-  v111SettingsPanel._v114EntranceTimer=window.setTimeout(()=>v111SettingsPanel.classList.remove("v114-settings-opening"),1250);
+  const entranceSections=v111SettingsPanel.querySelectorAll("details.set-sec").length;
+  const entranceDuration=850+entranceSections*170;
+  v111SettingsPanel._v114EntranceTimer=window.setTimeout(()=>v111SettingsPanel.classList.remove("v114-settings-opening"),entranceDuration);
   v67SyncSettingsLock();
   fillSettings();
   requestAnimationFrame(v111PlaceSettingsPanel);
@@ -12918,7 +12920,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 107;
+const APP_VERSION = 115;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -14296,6 +14298,105 @@ window.addEventListener("hashchange", fromHash);
 </style>
 </body>
 
+
+
+<style id="v115-settings-polish">
+/* نسخه ۱۱۵: پنل تنظیمات ساده، مرتب و یکپارچه با مشکی و فیروزه‌ای */
+#setPanel.editor .set-box{
+  width:min(304px,calc(100vw - 20px))!important;
+  max-width:304px!important;
+  padding:15px 13px 13px!important;
+  border:1px solid rgba(75,218,210,.24)!important;
+  border-radius:17px!important;
+  background:linear-gradient(155deg,#111820 0%,#090d13 78%,#100d13 100%)!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.025) inset!important;
+  color:#e7f0f2!important;
+}
+#setPanel.editor .set-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  min-height:38px!important;margin:0 0 11px!important;padding:0 2px 10px!important;
+  border-bottom:1px solid rgba(75,218,210,.19)!important;
+}
+#setPanel.editor .set-head h2{
+  margin:0!important;color:#eaf8f7!important;font-size:1rem!important;font-weight:900!important;
+  letter-spacing:0!important;
+}
+#setPanel.editor details.set-sec{
+  margin:7px 0!important;padding:0!important;overflow:hidden!important;
+  border:1px solid rgba(130,157,166,.14)!important;border-radius:12px!important;
+  background:linear-gradient(135deg,rgba(24,34,42,.94),rgba(14,19,26,.98))!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.13)!important;
+}
+#setPanel.editor details.set-sec>summary{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  min-height:46px!important;padding:9px 10px!important;list-style:none!important;
+  color:#e4eeee!important;font-size:.78rem!important;font-weight:800!important;
+  line-height:1.55!important;cursor:pointer!important;
+}
+#setPanel.editor details.set-sec>summary::-webkit-details-marker{display:none!important}
+#setPanel.editor details.set-sec>summary::after{
+  content:"⌄"!important;margin-inline-start:auto!important;color:#58d9d1!important;
+  font-size:1rem!important;transition:transform .2s ease!important;
+}
+#setPanel.editor details.set-sec[open]>summary::after{transform:rotate(180deg)!important}
+#setPanel.editor details.set-sec>summary .set-ico{
+  display:grid!important;place-items:center!important;flex:0 0 29px!important;
+  width:29px!important;height:29px!important;border-radius:9px!important;
+  color:#61ded5!important;background:rgba(69,205,198,.10)!important;
+  border:1px solid rgba(69,205,198,.17)!important;
+}
+#setPanel.editor details.set-sec>summary .set-ico svg{
+  width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#setPanel.editor .set-body{
+  padding:2px 10px 12px!important;color:#b9c9cc!important;
+  border-top:1px solid rgba(75,218,210,.10)!important;
+}
+#setPanel.editor .set-lead,
+#setPanel.editor .set-body p{
+  color:#aebfc2!important;font-size:.69rem!important;line-height:1.85!important;
+}
+#setPanel.editor .set-row{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  padding:8px 0!important;border-bottom:1px solid rgba(255,255,255,.055)!important;
+  color:#d5e0e1!important;font-size:.7rem!important;line-height:1.65!important;
+}
+#setPanel.editor .set-row input{accent-color:#55d9d1!important}
+#setPanel.editor .actions{display:flex!important;gap:7px!important;flex-wrap:wrap!important;margin:8px 0!important}
+#setPanel.editor .btn-primary{
+  color:#061416!important;background:linear-gradient(135deg,#70e8df,#35bdb7)!important;
+  border:1px solid rgba(112,232,223,.55)!important;box-shadow:0 4px 12px rgba(47,190,183,.13)!important;
+}
+#setPanel.editor .btn-ghost{
+  color:#bfe9e6!important;background:rgba(69,205,198,.07)!important;
+  border:1px solid rgba(69,205,198,.20)!important;
+}
+#setPanel.editor .hint{color:#93a9ad!important;font-size:.66rem!important;line-height:1.8!important}
+#setPanel.editor .set-sub{
+  margin-top:8px!important;padding:8px!important;border:1px solid rgba(128,153,161,.13)!important;
+  border-radius:9px!important;background:rgba(0,0,0,.12)!important;
+}
+#setPanel.editor .set-sub>summary{color:#b9e8e4!important;font-size:.69rem!important;font-weight:800!important}
+#setPanel.editor .set-sec[open]{border-color:rgba(75,218,210,.27)!important}
+#setPanel.editor .set-sec[open]>summary{color:#78e5dd!important}
+#setPanel.editor .set-box button:focus-visible,
+#setPanel.editor .set-box summary:focus-visible{outline:2px solid #59dcd4!important;outline-offset:2px!important}
+/* آیکون در حالت عادی ثابت و خنثی؛ فقط با بازبودن منو متحرک و فیروزه‌ای */
+#settingsBtn{color:#aab8bf!important;transition:color .2s ease,filter .2s ease!important}
+#settingsBtn.v114-settings-active{
+  color:#5ce2d9!important;filter:drop-shadow(0 0 6px rgba(76,220,211,.28))!important;
+}
+#settingsBtn.v114-settings-active svg path,
+#settingsBtn.v114-settings-active svg circle{stroke:currentColor!important}
+@media(max-width:480px){
+  #setPanel.editor .set-box{width:min(292px,calc(100vw - 16px))!important;padding:13px 11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #settingsBtn.v114-settings-active svg path,
+  #settingsBtn.v114-settings-active svg circle{animation:none!important}
+}
+</style>
 
 </html>
 
