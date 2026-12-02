@@ -3997,8 +3997,7 @@ body>#burger[aria-expanded="true"]{
     </div>
   </div>
 </header>
-<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">
-  <div class="drawer-head">
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">  <div class="drawer-head">
     <div class="drawer-brand-wrap">
       <div class="drawer-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg></div>
       <div class="brand" lang="fr">CINÉVA</div>
@@ -7997,8 +7996,7 @@ function archiveIdentityInfo(key, members=[]){
   };
   let info=known[n];  if(!info){
     const rules=(typeof ARCHIVE_RULES!=='undefined'?ARCHIVE_RULES:[]).find(r=>r.name===n);    const isCompany=/studio|company|کمپانی|استودیو/i.test(n);
-    const isPerson=members.length&&members.every(m=>/character|person|شخصیت/i.test(String(m.archiveType||m.collectionType||'')));
-    info={en:'نام انگلیسی در صورت تطبیق دقیق منبع تکمیل می‌شود',type:isCompany?'کمپانی / استودیو':isPerson?'آرشیو شخصیت':'مجموعه / فرنچایز (نیازمند بررسی محدوده)',scope:isCompany?'تمام آثار همان کمپانی/استودیو با تفکیک فرنچایزها و جهان‌های داستانی؛ بازیگر مشترک به‌تنهایی ملاک نیست.':rules?'آثار منطبق با عنوان مجموعه و روابط رسمی/داستانی آن؛ نتایج مشابه صرف حذف می‌شوند.':'آثار مستقیم، دنباله، پیش‌درآمد، اسپین‌آف و ارتباط‌های تأییدشده؛ اگر نام چندمعنایی باشد، محدوده با احتیاط بررسی می‌شود.',note:'نام انگلیسی و نوع آرشیو در صورت نبود داده قطعی، حدس زده نمی‌شوند؛ جستجو با نام‌های جایگزین و تطبیق عنوان/سال انجام می‌شود.'};
+    const isPerson=members.length&&members.every(m=>/character|person|شخصیت/i.test(String(m.archiveType||m.collectionType||'')));    info={en:'نام انگلیسی در صورت تطبیق دقیق منبع تکمیل می‌شود',type:isCompany?'کمپانی / استودیو':isPerson?'آرشیو شخصیت':'مجموعه / فرنچایز (نیازمند بررسی محدوده)',scope:isCompany?'تمام آثار همان کمپانی/استودیو با تفکیک فرنچایزها و جهان‌های داستانی؛ بازیگر مشترک به‌تنهایی ملاک نیست.':rules?'آثار منطبق با عنوان مجموعه و روابط رسمی/داستانی آن؛ نتایج مشابه صرف حذف می‌شوند.':'آثار مستقیم، دنباله، پیش‌درآمد، اسپین‌آف و ارتباط‌های تأییدشده؛ اگر نام چندمعنایی باشد، محدوده با احتیاط بررسی می‌شود.',note:'نام انگلیسی و نوع آرشیو در صورت نبود داده قطعی، حدس زده نمی‌شوند؛ جستجو با نام‌های جایگزین و تطبیق عنوان/سال انجام می‌شود.'};
   }
   const libCount=members.filter(x=>x.inLib).length, outside=members.filter(x=>!x.inLib).length;
   return `<details class="archive-identity-panel archive-identity-fold"><summary class="archive-identity-heading"><b>شناسه و محدوده این آرشیو</b><span>Archive Profile · باز/بسته</span></summary><div class="archive-identity-grid"><div><small>نام فارسی</small><strong>${esc(n)}</strong></div><div><small>نام انگلیسی</small><strong>${esc(info.en)}</strong></div><div><small>نوع آرشیو</small><strong>${esc(info.type)}</strong></div><div><small>محدوده جستجو</small><p>${esc(info.scope)}</p></div><div class="archive-identity-note"><small>قواعد تشخیص</small><p>${esc(info.note)}</p></div><div class="archive-identity-counts"><span>در لیست من: ${libCount.toLocaleString('fa-IR')}</span><span>پیشنهاد بیرونی: ${outside.toLocaleString('fa-IR')}</span></div></div></details>`;
@@ -11997,8 +11995,7 @@ function hasHardIssues(m){  return detectIssues(m).some(x => !x.soft);
 }
 function incompleteList(){  // Optional/soft fields (e.g. precise release date) must not keep an otherwise complete title in this list.
   return data.filter(m => hasHardIssues(m))
-    .map(m => ({ m, issues: detectIssues(m) }))
-    .sort((a,b) => b.issues.filter(x=>!x.soft).length - a.issues.filter(x=>!x.soft).length || b.issues.length - a.issues.length);
+    .map(m => ({ m, issues: detectIssues(m) }))    .sort((a,b) => b.issues.filter(x=>!x.soft).length - a.issues.filter(x=>!x.soft).length || b.issues.length - a.issues.length);
 }
 function issuesPanelHTML(list){
   if (!list.length){
@@ -12946,7 +12943,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 131;
+const APP_VERSION = 132;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
