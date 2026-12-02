@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 127 | 2026-12-02 | Two layered ticket icon with gentle separation animation; lower complete add panel -->
+<!-- cinema_build: 127 | 2026-12-02 | Rebuilt complete v127 file: layered animated tickets and lower add panel -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -4006,7 +4006,6 @@ body>#burger[aria-expanded="true"]{
     </div>
   </div>
 </header>
-
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
@@ -8006,8 +8005,7 @@ function archiveIdentityInfo(key, members=[]){
     'سریع و خشن':{en:'Fast & Furious',type:'فرنچایز فیلم',scope:'فیلم‌های اصلی، اسپین‌آف رسمی و آثار وابسته به فرنچایز سریع و خشن.',note:'فیلم‌های اکشن خودرو صرفاً به دلیل ژانر مشابه وارد نمی‌شوند.'},
     'جان ویک':{en:'John Wick',type:'فرنچایز فیلم / جهان داستانی',scope:'فیلم‌های اصلی و آثار اسپین‌آف رسمی جهان جان ویک، از جمله سریال‌ها و آثار وابسته.',note:'آثار صرفاً با بازیگر مشترک یا ژانر مشابه کنار گذاشته می‌شوند.'}
   };
-  let info=known[n];
-  if(!info){
+  let info=known[n];  if(!info){
     const rules=(typeof ARCHIVE_RULES!=='undefined'?ARCHIVE_RULES:[]).find(r=>r.name===n);
     const isCompany=/studio|company|کمپانی|استودیو/i.test(n);
     const isPerson=members.length&&members.every(m=>/character|person|شخصیت/i.test(String(m.archiveType||m.collectionType||'')));
@@ -12006,8 +12004,7 @@ function detectIssues(m){
   if (!(m.tags||[]).includes(need)) hard("tag", "برچسب نوع عنوان ندارد");
   return out;
 }
-function hasHardIssues(m){
-  return detectIssues(m).some(x => !x.soft);
+function hasHardIssues(m){  return detectIssues(m).some(x => !x.soft);
 }
 function incompleteList(){
   // Optional/soft fields (e.g. precise release date) must not keep an otherwise complete title in this list.
@@ -15885,6 +15882,35 @@ header{position:sticky!important;z-index:80!important}
 
 
 
+<style id="v126-update-hidden-and-add-continuous-spin">
+/* نسخه ۱۲۶: آیکون آپدیت فقط هنگام وجود نسخه جدید دیده شود؛ جای خالی ثابت بماند */
+.v122-header-actions>#header-update-btn[hidden]{
+  display:grid!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+/* آیکون افزودن در تمام مدت باز بودن پنجره، فیروزه‌ای و پیوسته می‌چرخد */
+#addBtn.v66-tool-icon.v123-add-active,
+#addBtn.v66-tool-icon.v123-add-active:hover,
+#addBtn.v66-tool-icon.v123-add-active:focus-visible{
+  color:#55ded4!important;
+  filter:drop-shadow(0 0 7px rgba(85,222,212,.30))!important;
+}
+#addBtn.v66-tool-icon.v123-add-spin svg{
+  animation:v126AddContinuousSpin 1.15s linear infinite!important;
+}
+#addBtn.v66-tool-icon:not(.v123-add-active) svg{
+  animation:none!important;
+  transform:rotate(0deg)!important;
+  color:#f4f7fa!important;
+}
+@keyframes v126AddContinuousSpin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+</style>
+
 <style id="v127-ticket-add-and-lower-panel">
 /* نسخه ۱۲۷: دو بلیت روی هم؛ جدا شدن و اتصال نرم تا وقتی پنجره افزودن باز است */
 .v122-header-actions>#header-update-btn[hidden]{
@@ -15899,13 +15925,17 @@ header{position:sticky!important;z-index:80!important}
 }
 #addBtn.v66-tool-icon .v127-ticket-stack{
   width:25px!important;height:25px!important;overflow:visible!important;
-  transform:none!important;filter:none!important;
+  transform:none!important;filter:none!important;animation:none!important;
 }
 #addBtn.v66-tool-icon.v123-add-active,
 #addBtn.v66-tool-icon.v123-add-active:hover,
 #addBtn.v66-tool-icon.v123-add-active:focus-visible{
   color:#55ded4!important;
   filter:drop-shadow(0 0 6px rgba(85,222,212,.28))!important;
+}
+/* خنثی‌سازی چرخش ۳۶۰ درجه نسخه قبل؛ فقط خود دو بلیت حرکت می‌کنند */
+#addBtn.v66-tool-icon.v123-add-spin .v127-ticket-stack{
+  animation:none!important;transform:none!important;
 }
 #addBtn.v66-tool-icon.v123-add-spin .v127-ticket-front{
   transform-box:fill-box;transform-origin:center;
@@ -15923,7 +15953,7 @@ header{position:sticky!important;z-index:80!important}
   0%,100%{transform:translate(0,0) rotate(0deg)}
   38%,62%{transform:translate(1.8px,2.2px) rotate(2.5deg)}
 }
-/* پنجره کمی پایین‌تر قرار می‌گیرد و ارتفاعش با فضای واقعی صفحه تنظیم می‌شود تا قاب کامل دیده شود */
+/* پنجره پایین‌تر و با ارتفاع قابل‌مشاهده متناسب با صفحه */
 #addModal.editor>.box.form{
   top:calc(env(safe-area-inset-top,0px) + 92px)!important;
   max-height:calc(100dvh - env(safe-area-inset-top,0px) - 112px)!important;
