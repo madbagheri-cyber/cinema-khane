@@ -23,7 +23,7 @@
   const rect=burger.getBoundingClientRect();
   if(!rect.width||!rect.height)return;
   isOpen=true;
-  const width=Math.min(380,Math.max(260,window.innerWidth*.92));
+  const width=Math.min(340,Math.max(260,window.innerWidth*.86));
   const right=Math.max(8,Math.min(window.innerWidth-rect.right,window.innerWidth-width-8));
   const computed=getComputedStyle(burger);
   const visual={
@@ -54,20 +54,20 @@
    zIndex:"1",margin:"0",transform:"none",filter:"none",backdropFilter:"none",
    pointerEvents:"auto",boxSizing:"border-box"
   }).forEach(([key,value])=>burger.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
-  const drawerTop=Math.max(8,rect.bottom+8);
+  const drawerTop="50%";
   Object.entries({
    position:"fixed",top:drawerTop+"px",right:right+"px",left:"auto",bottom:"auto",
    width:width+"px",maxWidth:"calc(100vw - 16px)",height:"auto",
-   maxHeight:"calc(100dvh - "+Math.max(8,rect.bottom+18)+"px)",
+   maxHeight:"78dvh",
    overflowY:"auto",zIndex:"2147483003",display:"flex",opacity:"1",
-   visibility:"visible",clipPath:"none",transform:"translateY(0) scale(1)",
+   visibility:"visible",clipPath:"none",transform:"translateY(-50%) scale(1)",
    filter:"none",pointerEvents:"auto"
   }).forEach(([key,value])=>drawer.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   Object.entries({
    position:"fixed",inset:"0",zIndex:"2147482990",display:"block",
    opacity:"1",visibility:"visible",pointerEvents:"auto",
    background:"rgba(3,9,13,.76)",
-   backdropFilter:"blur(19px) saturate(.62)"
+   backdropFilter:"blur(8px) saturate(.85)"
   }).forEach(([key,value])=>overlay.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   document.documentElement.classList.add("drawer-scroll-locked");
   burger.classList.add("cineva-menu-trigger-open","menu-motion-active");
