@@ -1,6 +1,4 @@
-<!-- سینماخانه نسخه ۵۸: بخش آپدیت در بالای تنظیمات + بنر واضح -->
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+cinema_build: 142 | 2026-12-02 | Swap add and refresh icons; refine compact pickerng="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4094,11 +4092,11 @@ body.cineva-global-locked{position:fixed!important;top:var(--cineva-lock-top,0px
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" placeholder="جست‌وجو..." aria-label="جست‌وجو">
       </label>
-      <button class="icon-btn v66-refresh-trigger" id="header-content-refresh-btn" type="button" aria-label="بروزرسانی فیلم و سریال" title="بروزرسانی فیلم و سریال">
-        <svg class="content-refresh-symbol" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4.8 9A7.5 7.5 0 0 1 17.5 6L20 12"/><path d="M4 17v-5h5"/><path d="M19.2 15A7.5 7.5 0 0 1 6.5 18L4 12"/></svg>
-      </button>
       <button class="v66-tool-icon" id="addBtn" type="button" aria-label="افزودن" title="افزودن">
         <svg class="cine-ticket-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="cineTicketInnerClip"><rect x="4.3" y="5.8" width="11.1" height="12.4" rx=".4"/></clipPath></defs><path class="ticket-outline" d="M5 4.5h14a2 2 0 0 1 2 2v3.5a2 2 0 0 0 0 4v3.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V14a2 2 0 0 0 0-4V6.5a2 2 0 0 1 2-2Z"/><path class="ticket-perforation" d="M16.2 6.4v11.8" stroke-dasharray="1.15 1.65"/><g clip-path="url(#cineTicketInnerClip)"><path class="ticket-line-top" d="M6.2 9.2h7.1"/><path class="ticket-line-bottom" d="M6.2 14.8h7.1"/></g></svg>
+      </button>
+      <button class="icon-btn v66-refresh-trigger" id="header-content-refresh-btn" type="button" aria-label="بروزرسانی فیلم و سریال" title="بروزرسانی فیلم و سریال">
+        <svg class="content-refresh-symbol" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4.8 9A7.5 7.5 0 0 1 17.5 6L20 12"/><path d="M4 17v-5h5"/><path d="M19.2 15A7.5 7.5 0 0 1 6.5 18L4 12"/></svg>
       </button>
             
     </div>
@@ -14642,6 +14640,42 @@ window.addEventListener("hashchange", fromHash);
  $("content-refresh-series")?.addEventListener("click",()=>{closePanel();setTimeout(()=>{if(typeof refreshAllSeries==="function")refreshAllSeries();},80);});
 })();
 </script>
+
+<style id="v142-header-order-and-refresh-panel-finish">
+/* نسخه ۱۴۲: جابه‌جایی جای دو آیکن و جمع‌وجور کردن پنجره بروزرسانی */
+.v66-quick-tools{gap:0!important;column-gap:0!important}
+.v66-quick-tools>#addBtn{order:1!important;margin-inline:0 7px!important}
+.v66-quick-tools>#header-content-refresh-btn{order:2!important;margin:0!important}
+#header-content-refresh-btn{flex:0 0 36px!important;width:36px!important;height:40px!important;min-width:36px!important}
+.content-refresh-card{
+ width:148px!important;height:76px!important;padding:5px 7px!important;
+ border-radius:12px!important;
+ background:linear-gradient(145deg,#080d12 0%,#101b21 58%,#071014 100%)!important;
+ border:1px solid rgba(89,220,211,.34)!important;
+ box-shadow:0 9px 24px rgba(0,0,0,.48),0 0 14px rgba(69,205,198,.075),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.content-refresh-card:before{
+ content:"";position:absolute;top:0;left:18%;right:18%;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(113,239,229,.75),transparent);
+ pointer-events:none;
+}
+.content-refresh-card:after{
+ content:"";position:absolute;inset:4px;border:1px solid rgba(255,255,255,.025);
+ border-radius:8px;pointer-events:none;
+}
+.content-refresh-options{gap:2px!important}
+.content-refresh-option{gap:3px!important;font-size:.66rem!important;letter-spacing:0!important}
+.content-refresh-option svg{width:23px!important;height:23px!important;stroke:#8cebe3!important;stroke-width:1.55!important}
+.content-refresh-option span{font-size:.66rem!important;color:#dce9e9!important}
+@keyframes v142-frame-open{
+ 0%{opacity:.25;transform:scaleX(.08) scaleY(.18)}
+ 58%{opacity:1;transform:scaleX(1.035) scaleY(1.04)}
+ 100%{opacity:1;transform:scale(1)}
+}
+.content-refresh-panel.open .content-refresh-card{animation:v142-frame-open .32s cubic-bezier(.16,1,.3,1) both!important}
+@media(max-width:360px){.content-refresh-card{width:140px!important;height:72px!important}}
+</style>
+
 </body>
 
 
