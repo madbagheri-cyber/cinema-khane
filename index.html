@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 124 | 2026-12-02 | Add panel top-down compact unified dark-turquoise menu theme -->
+<!-- cinema_build: 125 | 2026-12-02 | Fixed update icon slot to the right of settings; keep header clear above add panel -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3976,13 +3976,13 @@ body>#burger[aria-expanded="true"]{
       <span class="v67-brand-stack"><span class="v67-brand-word">CINÉVA</span><small>سینوا · دنیای کشف سینما</small></span>
     </div>
     <div class="v122-header-actions" aria-label="تنظیمات و به‌روزرسانی">
-      <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="7" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="12" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="17" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/></svg>
-        <span class="set-badge" id="bk-dot">…</span>
-      </button>
       <button class="v66-update-icon" id="header-update-btn" type="button" aria-label="بررسی به‌روزرسانی" title="به‌روزرسانی جدید" hidden>
         <svg class="site-update-symbol" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5H6a4.5 4.5 0 1 1 .8-8.93A6.5 6.5 0 0 1 19 10.5a4 4 0 0 1-.5 8h-2"/><path d="M12 12.5v8"/><path d="m8.8 17.5 3.2 3.2 3.2-3.2"/></svg>
         <span class="upd-dot" aria-hidden="true"></span><span id="header-update-label" class="sr">به‌روزرسانی</span>
+      </button>
+      <button class="icon-btn v66-settings-trigger" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="7" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="12" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="17" r="1.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span class="set-badge" id="bk-dot">…</span>
       </button>
     </div>
     <div class="v66-quick-tools">
@@ -12956,7 +12956,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 124;
+const APP_VERSION = 125;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -15853,4 +15853,27 @@ body.light #setPanel.editor details.set-sec>summary .set-ico{color:#159e99!impor
   #addModal.editor,#addModal.editor>.box.form{transition:none!important}
   #addModal.editor.open>.box.form{transform:translate(-50%,0)!important}
 }
+</style>
+
+
+<style id="v125-header-slot-and-add-header-visibility">
+/* نسخه ۱۲۵: جای ثابت برای آیکون آپدیت در سمت راست تنظیمات؛ سربرگ بالاتر از پنجره افزودن */
+.v122-header-actions{direction:rtl!important}
+.v122-header-actions>#header-update-btn[hidden]{
+  display:grid!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+.v122-header-actions>#header-update-btn:not([hidden]){
+  visibility:visible!important;
+}
+/* پنجره افزودن زیر سربرگ می‌ماند؛ سربرگ نه پوشانده می‌شود و نه تار */
+#addModal.editor{
+  z-index:70!important;
+  background:rgba(3,7,10,.58)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#addModal.editor>.box.form{z-index:71!important}
+header{position:sticky!important;z-index:80!important}
 </style>
