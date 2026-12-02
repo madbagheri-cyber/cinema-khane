@@ -1,12 +1,26 @@
-const VERSION = '127';
+const VERSION = '128';
 const CACHE = `cinema-shell-v${VERSION}`;
-const SHELL = ['./', './index.html', './menu-controls.js?v=107', './css/cinema-menu.css', './manifest.webmanifest', './icon.svg', './update.json'];
+const SHELL = ['./index.html', './menu-controls.js?v=107', './css/cinema-menu.css', './manifest.webmanifest', './icon.svg', './update.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // دریافت کامل پوسته در کش نسخه جدید؛ فعال‌سازی تا تأیید کاربر متوقف می‌ماند.
-    await cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })));
+    // فایل اصلی ضروری است؛ اگر دریافت آن شکست بخورد نصب ناقص اعلام می‌شود.
+    const mainUrl = new URL('./index.html', self.registration.scope).href;
+    const mainResponse = await fetch(new Request(mainUrl, { cache: 'reload' }));
+    if (!mainResponse.ok) throw new Error('index.html HTTP ' + mainResponse.status);
+    await cache.put(mainUrl, mainResponse);
+    // فایل‌های جانبی جداگانه دریافت می‌شوند تا خرابی یک منبع، کل نصب را متوقف نکند.
+    await Promise.all(SHELL.filter(path => path !== './index.html').map(async path => {
+      const url = new URL(path, self.registration.scope).href;
+      try {
+        const response = await fetch(new Request(url, { cache: 'reload' }));
+        if (response.ok) await cache.put(url, response);
+        else console.warn('CinemaKhane optional cache skipped:', url, response.status);
+      } catch (error) {
+        console.warn('CinemaKhane optional cache skipped:', url, error);
+      }
+    }));
     // عمداً skipWaiting اجرا نمی‌شود.
   })());
 });
