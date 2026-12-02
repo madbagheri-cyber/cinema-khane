@@ -1,4 +1,4 @@
-const VERSION = '131';
+const VERSION = '132';
 const CACHE = `cinema-shell-v${VERSION}`;
 const SHELL = ['./index.html', './menu-controls.js?v=107', './css/cinema-menu.css', './manifest.webmanifest', './icon.svg', './update.json'];
 
@@ -45,9 +45,20 @@ self.addEventListener('fetch', event => {
   }
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
-      const cached = await caches.match(req, { ignoreSearch: true }) || await caches.match('./index.html');
-      if (cached) return cached;
-      return fetch(req);
+      const mainUrl = new URL('./index.html', self.registration.scope).href;
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(CACHE);
+          await cache.put(mainUrl, fresh.clone());
+          return fresh;
+        }
+        throw new Error('Navigation HTTP ' + (fresh && fresh.status));
+      } catch (error) {
+        const cached = await caches.match(mainUrl) || await caches.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        throw error;
+      }
     })());
     return;
   }
