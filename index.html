@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 135 | 2026-12-02 | Single cinema ticket icon; two inner strokes slide in opposite directions while add modal is open -->
+<!-- cinema_build: 136 | 2026-12-02 | Close settings and add panels on any outside click -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3997,8 +3997,7 @@ body>#burger[aria-expanded="true"]{
     </div>
   </div>
 </header>
-<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">  <div class="drawer-head">    <div class="drawer-brand-wrap">      <div class="drawer-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg></div>      <div class="brand" lang="fr">CINÉVA</div>
-    </div>
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">  <div class="drawer-head">    <div class="drawer-brand-wrap">      <div class="drawer-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg></div>      <div class="brand" lang="fr">CINÉVA</div>    </div>
     <button class="icon-btn drawer-close" id="closeX" aria-label="بستن منو" title="بستن"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
   </div>
   <div class="drawer-section-label">کتابخانه</div>
@@ -7997,8 +7996,7 @@ function archiveIdentityInfo(key, members=[]){
   }  const libCount=members.filter(x=>x.inLib).length, outside=members.filter(x=>!x.inLib).length;
   return `<details class="archive-identity-panel archive-identity-fold"><summary class="archive-identity-heading"><b>شناسه و محدوده این آرشیو</b><span>Archive Profile · باز/بسته</span></summary><div class="archive-identity-grid"><div><small>نام فارسی</small><strong>${esc(n)}</strong></div><div><small>نام انگلیسی</small><strong>${esc(info.en)}</strong></div><div><small>نوع آرشیو</small><strong>${esc(info.type)}</strong></div><div><small>محدوده جستجو</small><p>${esc(info.scope)}</p></div><div class="archive-identity-note"><small>قواعد تشخیص</small><p>${esc(info.note)}</p></div><div class="archive-identity-counts"><span>در لیست من: ${libCount.toLocaleString('fa-IR')}</span><span>پیشنهاد بیرونی: ${outside.toLocaleString('fa-IR')}</span></div></div></details>`;}
 async function openCollectionView(key){
-  if (window.__collMode === "hub" || !window.__collMode){
-    navPush("hub", () => openCollectionsHub("collections"));
+  if (window.__collMode === "hub" || !window.__collMode){    navPush("hub", () => openCollectionsHub("collections"));
   }
   window.__collMode = "view"; window.__collKey = key;
   $("modal").classList.remove("archive-manage-view");
@@ -11997,8 +11995,7 @@ function issuesPanelHTML(list){  if (!list.length){
   const compactLike = dens === "compact" || dens === "micro";
   const listLike = dens === "list";  return list.map(({m, issues}) => {
     const hard = issues.filter(x => !x.soft);
-    const softs = issues.filter(x => x.soft);
-    const name = ttl(m);
+    const softs = issues.filter(x => x.soft);    const name = ttl(m);
     const kindLabel = isSeries(m) ? "سریال" : "فیلم";
     // حالت کوچک: کارت شبکه‌ای با کاور + نام + دکمه کوتاه تکمیل
     if (compactLike){
@@ -12934,7 +12931,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 135;
+const APP_VERSION = 136;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -15916,3 +15913,42 @@ header{position:sticky!important;z-index:80!important}
   #addBtn.v66-tool-icon.v123-add-spin .ticket-line-bottom{animation:none!important}
 }
 </style>
+
+<script id="v136-universal-outside-click-close">
+/* نسخه ۱۳۶: بستن خودکار پنجره‌های تنظیمات و افزودن با لمس/کلیک بیرون از محتوای همان پنجره */
+(()=>{
+  if(window.__v136OutsideCloseBound)return;
+  window.__v136OutsideCloseBound=true;
+  const closeSettings=()=>{
+    const panel=document.getElementById("setPanel");
+    if(!panel?.classList.contains("open"))return;
+    panel.classList.remove("open","v114-settings-opening");
+    document.getElementById("settingsBtn")?.classList.remove("v114-settings-active");
+    try{if(typeof v67SyncSettingsLock==="function")v67SyncSettingsLock();}catch{}
+  };
+  const closeAdd=()=>{
+    const modal=document.getElementById("addModal");
+    if(!modal?.classList.contains("open"))return;
+    modal.classList.remove("open");
+  };
+  document.addEventListener("click",event=>{
+    const target=event.target;
+    if(!(target instanceof Element))return;
+    const settings=document.getElementById("setPanel");
+    if(settings?.classList.contains("open") &&
+       !target.closest("#setPanel .set-box") &&
+       !target.closest("#settingsBtn")){
+      closeSettings();
+    }
+    const add=document.getElementById("addModal");
+    if(add?.classList.contains("open") &&
+       !target.closest("#addModal .box") &&
+       !target.closest("#addBtn")){
+      closeAdd();
+    }
+  },true);
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"){closeSettings();closeAdd();}
+  });
+})();
+</script>
