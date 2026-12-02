@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<!-- cinema_build: 144 | 2026-12-02 | Persistent main menu, visible animated trigger, header-aware drawer and scroll lock -->
+<!-- cinema_build: 145 | 2026-12-02 | Compact menu, fullscreen tools, clean burger state and synchronized update release -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
@@ -13054,7 +13054,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 136;
+const APP_VERSION = 145;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -14300,7 +14300,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script src="./menu-controls.js?v=107"></script>
+<script src="./menu-controls.js?v=145"></script>
 
 
 <style id="af6-collection-page-styles">body{--af6-glass:rgba(22,24,31,.72)}
@@ -16348,8 +16348,6 @@ body.cineva-global-locked #burger[aria-expanded="true"]{
 }
 </style>
 
-</body>
-</html>
 
 <style id="v144-main-menu-header-layer">
 /* آیکن منو در سربرگ می‌ماند و بالاتر از کشو نمایش داده می‌شود. */
@@ -16368,3 +16366,103 @@ body.cineva-global-locked #overlay.overlay{
  z-index:2147483050!important;
 }
 </style>
+
+<style id="v145-compact-menu-and-fullscreen-tools">
+/* نسخه ۱۴۵: اندازه منوی ابزارها به حالت جمع‌وجور قبلی برمی‌گردد. */
+#drawer.drawer{
+ width:min(340px,calc(100vw - 28px))!important;
+ max-width:calc(100vw - 28px)!important;
+ height:auto!important;max-height:78dvh!important;min-height:0!important;
+ padding:18px 16px!important;border-radius:20px!important;
+ bottom:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ transform:translateX(105%) translateY(-50%)!important;
+ transition:transform .28s cubic-bezier(.22,1,.36,1)!important;
+}
+#drawer.drawer.open{transform:translateX(0) translateY(-50%)!important}
+@media(max-width:480px){
+ #drawer.drawer{padding:16px 14px!important;max-height:78dvh!important}
+}
+/* فقط حرکت خطوط آیکن باقی می‌ماند؛ هیچ قاب، هاله یا حلقه فوکوسی نمایش داده نمی‌شود. */
+#burger.menu-motion-active,
+#burger.menu-motion-active:hover,
+#burger.menu-motion-active:focus,
+#burger.menu-motion-active:focus-visible,
+#burger.menu-motion-active:active{
+ border:0!important;border-color:transparent!important;
+ outline:0!important;box-shadow:none!important;filter:none!important;
+ -webkit-filter:none!important;background:transparent!important;
+}
+/* چهار ابزار به‌صورت صفحه کامل باز می‌شوند و سربرگ/منوی سایت را پنهان می‌کنند. */
+body.cineva-tool-page-mode{overflow:hidden!important}
+body.cineva-tool-page-mode>header,
+body.cineva-tool-page-mode #drawer,
+body.cineva-tool-page-mode #overlay{display:none!important;visibility:hidden!important}
+.modal.cineva-tool-page{
+ position:fixed!important;inset:0!important;z-index:2147483500!important;
+ width:100%!important;height:100dvh!important;max-height:100dvh!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ display:flex!important;align-items:stretch!important;justify-content:stretch!important;
+ overflow:hidden!important;opacity:1!important;visibility:visible!important;
+ background:var(--bg,#08090d)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.modal.cineva-tool-page>.box{
+ width:100%!important;min-width:0!important;max-width:none!important;
+ height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;
+ margin:0!important;border:0!important;border-radius:0!important;
+ transform:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px))!important;
+}
+#modal.cineva-tool-page>.box.detail{
+ display:block!important;grid-template-columns:1fr!important;
+}
+#modal.cineva-tool-page .detail-hero{display:none!important}
+#modal.cineva-tool-page .detail-body{width:100%!important;max-width:none!important;padding:18px 14px!important}
+#modal.cineva-tool-page .detail-body>.detail-dock{position:sticky;bottom:0;z-index:20}
+#peopleModal.cineva-tool-page>.box{width:100%!important;max-width:none!important}
+#pickModal.cineva-tool-page>.box{width:100%!important;max-width:none!important}
+.modal.cineva-tool-page .modal-close-x{position:sticky!important;top:0!important;z-index:30!important;margin-inline-start:auto!important}
+</style>
+
+<script id="v145-fullscreen-tool-page-controller">
+(()=> {
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const body=document.body;
+ const pages=["pickModal","peopleModal","modal"];
+ const clearMode=()=>{
+  body.classList.remove("cineva-tool-page-mode");
+  pages.forEach(id=>$(id)?.classList.remove("cineva-tool-page"));
+ };
+ const openMode=id=>{
+  pages.forEach(key=>$(key)?.classList.remove("cineva-tool-page"));
+  const page=$(id);if(!page)return;
+  body.classList.add("cineva-tool-page-mode");
+  page.classList.add("cineva-tool-page");
+  if(typeof closeDrawer==="function")closeDrawer();
+ };
+ const bind=(buttonId,pageId)=>{
+  const button=$(buttonId),old=button?.onclick;
+  if(!button||typeof old!=="function")return;
+  button.onclick=function(event){
+   openMode(pageId);
+   return old.call(this,event);
+  };
+ };
+ bind("pickBtn","pickModal");
+ bind("peopleBtn","peopleModal");
+ bind("statsBtn","peopleModal");
+ bind("collectionsBtn","modal");
+ const observer=new MutationObserver(()=>{
+  const active=pages.some(id=>{
+   const el=$(id);return el?.classList.contains("open")&&el.classList.contains("cineva-tool-page");
+  });
+  if(body.classList.contains("cineva-tool-page-mode")&&!active)clearMode();
+ });
+ pages.forEach(id=>{const el=$(id);if(el)observer.observe(el,{attributes:true,attributeFilter:["class"]});});
+ window.__cinevaToolPages145={open:openMode,close:clearMode};
+})();
+</script>
+
+</body>
+</html>
