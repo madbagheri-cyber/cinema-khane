@@ -11843,14 +11843,8 @@ $("settingsBtn").onclick = () => {
 };
 window.addEventListener("resize",()=>{if(v111SettingsPanel?.classList.contains("open"))v111PlaceSettingsPanel();},{passive:true});
 window.addEventListener("scroll",()=>{if(v111SettingsPanel?.classList.contains("open"))v111PlaceSettingsPanel();},{passive:true});
-document.addEventListener("click",e=>{
-  if(!v111SettingsPanel?.classList.contains("open"))return;
-  const path=typeof e.composedPath==="function"?e.composedPath():[];
-  if((e.target instanceof Element && e.target.closest("#setPanel .set-box,#settingsBtn")) || path.some(node=>node instanceof Element && (node.matches("#setPanel .set-box") || node.matches("#settingsBtn"))))return;
-  v111SettingsPanel.classList.remove("open","v114-settings-opening");
-  $("settingsBtn")?.classList.remove("v114-settings-active");
-  v67SyncSettingsLock();
-});
+/* v156: outside-close logic is centralized in the final settings controller. */
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){v111SettingsPanel?.classList.remove("open","v114-settings-opening");$("settingsBtn")?.classList.remove("v114-settings-active");v67SyncSettingsLock();}});
 
 document.addEventListener("click", async e => {
@@ -16160,12 +16154,7 @@ header{position:sticky!important;z-index:80!important}
   document.addEventListener("click",event=>{
     const target=event.target;
     if(!(target instanceof Element))return;
-    const settings=document.getElementById("setPanel");
-    if(settings?.classList.contains("open") &&
-       !target.closest("#setPanel .set-box") &&
-       !target.closest("#settingsBtn")){
-      closeSettings();
-    }
+    /* v156: settings outside-close is handled once by the bounds-based controller. */
     const add=document.getElementById("addModal");
     if(add?.classList.contains("open") &&
        !target.closest("#addModal .box") &&
@@ -16312,8 +16301,8 @@ header{position:sticky!important;z-index:80!important}
   if(!(target instanceof Element))return false;
   if(which==="menu")return !!target.closest("#drawer");
   if(which==="settings"){
-   const path=typeof event.composedPath==="function"?event.composedPath():[];
-   return !!target.closest("#setPanel .set-box,#settingsBtn") || path.some(node=>node instanceof Element && (node.matches("#setPanel .set-box") || node.matches("#settingsBtn")));
+   /* v156: the dedicated bounds-based controller owns outside taps. */
+   return true;
   }
   if(which==="add")return !!target.closest("#addModal .box");
   if(which==="refresh")return !!target.closest("#contentRefreshPanel .content-refresh-card");
@@ -16639,36 +16628,7 @@ body.cineva-global-locked #overlay.overlay{
 #setPanel.editor.open .set-box *{pointer-events:auto}
 #setPanel.editor.open .set-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
-<script id="v155-settings-sections-functional">
-(()=> {
- "use strict";
- const panel=document.getElementById("setPanel");
- const box=panel?.querySelector(".set-box");
- const trigger=document.getElementById("settingsBtn");
- if(!panel||!box||panel.dataset.v155Functional)return;
- panel.dataset.v155Functional="1";
- const isInside=(event)=>{
-  const path=typeof event.composedPath==="function"?event.composedPath():[];
-  return path.includes(box)||path.includes(trigger)||
-   (event.target instanceof Element&&!!event.target.closest("#setPanel .set-box,#settingsBtn"));
- };
- /* تنها لمس بیرون کادر باعث بسته شدن پنجره می‌شود. */
- window.addEventListener("pointerdown",event=>{
-  if(!panel.classList.contains("open")||isInside(event))return;
-  panel.classList.remove("open","v114-settings-opening");
-  trigger?.classList.remove("v114-settings-active");
-  if(typeof window.v67SyncSettingsLock==="function")window.v67SyncSettingsLock();
- },true);
- /* اگر کلیک داخل پنجره به‌صورت delegated به سند برسد، مسیر واقعی آن حفظ می‌شود. */
- document.addEventListener("click",event=>{
-  if(!panel.classList.contains("open"))return;
-  if(isInside(event))return;
-  panel.classList.remove("open","v114-settings-opening");
-  trigger?.classList.remove("v114-settings-active");
-  if(typeof window.v67SyncSettingsLock==="function")window.v67SyncSettingsLock();
- },true);
-})();
-</script>
+<script id="v155-settings-sections-functional-disabled-by-v156">/* Replaced by the single v156 settings interaction controller. */</script>
 
 <!-- v153-settings-trigger-pointerdown-exception -->
 <style id="v153-settings-trigger-pointerdown-exception">
@@ -16682,30 +16642,48 @@ body.cineva-global-locked #overlay.overlay{
 #setPanel.editor.open .set-box{pointer-events:auto!important;touch-action:pan-y!important}
 #setPanel.editor.open .set-box *{pointer-events:auto}
 </style>
-<script id="v154-settings-event-boundary">
+<script id="v154-settings-event-boundary-disabled-by-v156">/* Replaced by the single v156 settings interaction controller. */</script>
+
+<!-- v156-settings-interaction-repair -->
+<script id="v156-settings-interaction-repair">
 (()=> {
  "use strict";
  const panel=document.getElementById("setPanel");
  const box=panel?.querySelector(".set-box");
  const trigger=document.getElementById("settingsBtn");
- if(!panel||!box||panel.dataset.v154Boundary)return;
- panel.dataset.v154Boundary="1";
- const pathHas=(event,selector)=>{
+ if(!panel||!box||panel.dataset.v156InteractionRepair)return;
+ panel.dataset.v156InteractionRepair="1";
+ const pathHas=(event,node)=>{
   const path=typeof event.composedPath==="function"?event.composedPath():[];
-  return path.some(node=>node instanceof Element&&node.matches(selector));
+  return path.includes(node);
  };
- const isInside=(event)=>
-  (event.target instanceof Element&&!!event.target.closest("#setPanel .set-box,#settingsBtn"))||
-  pathHas(event,"#setPanel .set-box")||pathHas(event,"#settingsBtn");
- /* رویداد داخل کادر را دست‌نخورده می‌گذاریم؛ فقط لمس بیرون پنجره آن را می‌بندد. */
- window.addEventListener("pointerdown",event=>{
-  if(!panel.classList.contains("open")||isInside(event))return;
+ const isInside=(event)=>{
+  const target=event.target;
+  if(trigger && (target===trigger || trigger.contains(target) || pathHas(event,trigger)))return true;
+  const r=box.getBoundingClientRect();
+  const x=Number(event.clientX),y=Number(event.clientY);
+  if(Number.isFinite(x)&&Number.isFinite(y)&&r.width>0&&r.height>0 &&
+     x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return true;
+  return !!(target && typeof box.contains==="function" && box.contains(target)) || pathHas(event,box);
+ };
+ const close=()=>{
+  if(!panel.classList.contains("open"))return;
   panel.classList.remove("open","v114-settings-opening");
   trigger?.classList.remove("v114-settings-active");
-  if(typeof window.v67SyncSettingsLock==="function")window.v67SyncSettingsLock();
+  try{window.__cinevaUniversalModalLock?.sync();}catch{}
+  try{if(typeof window.v67SyncSettingsLock==="function")window.v67SyncSettingsLock();}catch{}
+ };
+ window.addEventListener("pointerdown",event=>{
+  if(!panel.classList.contains("open")||isInside(event))return;
+  close();
  },{capture:true,passive:true});
+ window.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&panel.classList.contains("open"))close();
+ },true);
+ window.__cinevaSettingsInteraction156={close,isInside};
 })();
 </script>
+
 </body>
 </html>
 
