@@ -12955,7 +12955,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 128;
+const APP_VERSION = 129;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -13104,10 +13104,7 @@ async function startUpdateDownload(){
   }catch(e){
     console.warn("startUpdateDownload",e);
     appUpdateApproved=false;setHeaderUpdateState("error");
-    const detail=String(e?.message||e||"خطای نامشخص");
-    const st=updateStatusEl();
-    if(st)st.textContent="دریافت نسخه جدید ناموفق بود: "+detail;
-    toast("دریافت نسخه جدید ناموفق بود؛ دوباره تلاش می‌شود");
+    toast("دریافت یا نصب نسخه جدید ناموفق بود؛ نسخه فعلی بدون تغییر باقی ماند");
   }finally{appUpdateBusy=false;}
 }
 async function installAppUpdate(){
