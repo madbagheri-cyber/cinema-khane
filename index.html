@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 126 | 2026-12-02 | Hide update icon without a newer release; continuously spin turquoise add icon while modal is open -->
+<!-- cinema_build: 133 | 2026-12-02 | White overlapping cinema tickets; turquoise separating motion while add modal is open; reposition add modal -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3991,14 +3991,13 @@ body>#burger[aria-expanded="true"]{
         <input id="q" placeholder="جست‌وجو..." aria-label="جست‌وجو">
       </label>
       <button class="v66-tool-icon" id="addBtn" type="button" aria-label="افزودن" title="افزودن">
-        <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M24 10V38M10 24H38"/></svg>
+        <svg class="cine-ticket-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><g class="ticket-back"><path d="m3.17 8.18 11-5a2 2 0 0 1 2.65.99L18.56 8"/></g><g class="ticket-front"><rect x="2" y="8" width="20" height="13" rx="2"/><path d="M6 10v2m0 2v1m0 4v2"/></g></svg>
       </button>
             
     </div>
   </div>
 </header>
-<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">  <div class="drawer-head">
-    <div class="drawer-brand-wrap">
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">  <div class="drawer-head">    <div class="drawer-brand-wrap">
       <div class="drawer-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg></div>
       <div class="brand" lang="fr">CINÉVA</div>
     </div>
@@ -7997,8 +7996,7 @@ function archiveIdentityInfo(key, members=[]){
   let info=known[n];  if(!info){
     const rules=(typeof ARCHIVE_RULES!=='undefined'?ARCHIVE_RULES:[]).find(r=>r.name===n);    const isCompany=/studio|company|کمپانی|استودیو/i.test(n);
     const isPerson=members.length&&members.every(m=>/character|person|شخصیت/i.test(String(m.archiveType||m.collectionType||'')));    info={en:'نام انگلیسی در صورت تطبیق دقیق منبع تکمیل می‌شود',type:isCompany?'کمپانی / استودیو':isPerson?'آرشیو شخصیت':'مجموعه / فرنچایز (نیازمند بررسی محدوده)',scope:isCompany?'تمام آثار همان کمپانی/استودیو با تفکیک فرنچایزها و جهان‌های داستانی؛ بازیگر مشترک به‌تنهایی ملاک نیست.':rules?'آثار منطبق با عنوان مجموعه و روابط رسمی/داستانی آن؛ نتایج مشابه صرف حذف می‌شوند.':'آثار مستقیم، دنباله، پیش‌درآمد، اسپین‌آف و ارتباط‌های تأییدشده؛ اگر نام چندمعنایی باشد، محدوده با احتیاط بررسی می‌شود.',note:'نام انگلیسی و نوع آرشیو در صورت نبود داده قطعی، حدس زده نمی‌شوند؛ جستجو با نام‌های جایگزین و تطبیق عنوان/سال انجام می‌شود.'};
-  }
-  const libCount=members.filter(x=>x.inLib).length, outside=members.filter(x=>!x.inLib).length;
+  }  const libCount=members.filter(x=>x.inLib).length, outside=members.filter(x=>!x.inLib).length;
   return `<details class="archive-identity-panel archive-identity-fold"><summary class="archive-identity-heading"><b>شناسه و محدوده این آرشیو</b><span>Archive Profile · باز/بسته</span></summary><div class="archive-identity-grid"><div><small>نام فارسی</small><strong>${esc(n)}</strong></div><div><small>نام انگلیسی</small><strong>${esc(info.en)}</strong></div><div><small>نوع آرشیو</small><strong>${esc(info.type)}</strong></div><div><small>محدوده جستجو</small><p>${esc(info.scope)}</p></div><div class="archive-identity-note"><small>قواعد تشخیص</small><p>${esc(info.note)}</p></div><div class="archive-identity-counts"><span>در لیست من: ${libCount.toLocaleString('fa-IR')}</span><span>پیشنهاد بیرونی: ${outside.toLocaleString('fa-IR')}</span></div></div></details>`;
 }
 
@@ -11997,8 +11995,7 @@ function incompleteList(){  // Optional/soft fields (e.g. precise release date) 
   return data.filter(m => hasHardIssues(m))
     .map(m => ({ m, issues: detectIssues(m) }))    .sort((a,b) => b.issues.filter(x=>!x.soft).length - a.issues.filter(x=>!x.soft).length || b.issues.length - a.issues.length);
 }
-function issuesPanelHTML(list){
-  if (!list.length){
+function issuesPanelHTML(list){  if (!list.length){
     return `<div class="iss-empty">همهٔ عنوان‌ها از نظر اطلاعات اصلی کامل به‌نظر می‌رسند.<br><small>با افزودن فیلم جدید، موارد ناقص دوباره اینجا می‌آیند.</small></div>`;
   }
   const dens = (typeof densityOf === "function") ? densityOf() : "cozy";
@@ -15897,5 +15894,40 @@ header{position:sticky!important;z-index:80!important}
 @keyframes v126AddContinuousSpin{
   from{transform:rotate(0deg)}
   to{transform:rotate(360deg)}
+}
+</style>
+
+<style id="v133-cinema-ticket-add-and-modal-position">
+/* نسخه ۱۳۳: دو بلیت سفید؛ هنگام باز بودن پنجره با حرکت جدا و نزدیک‌شدن فیروزه‌ای */
+#addBtn.v66-tool-icon{color:#f4f7fa!important}
+#addBtn.v66-tool-icon:hover,#addBtn.v66-tool-icon:focus-visible{color:#f4f7fa!important}
+#addBtn.v66-tool-icon .cine-ticket-icon{width:24px!important;height:24px!important;overflow:visible!important;transform:none!important}
+#addBtn.v66-tool-icon.v123-add-active,
+#addBtn.v66-tool-icon.v123-add-active:hover,
+#addBtn.v66-tool-icon.v123-add-active:focus-visible{
+  color:#55ded4!important;
+  filter:drop-shadow(0 0 7px rgba(85,222,212,.28))!important;
+}
+#addBtn.v66-tool-icon.v123-add-spin .ticket-front{transform-box:fill-box;transform-origin:center;animation:v133TicketFront 1.45s cubic-bezier(.45,0,.25,1) infinite!important}
+#addBtn.v66-tool-icon.v123-add-spin .ticket-back{transform-box:fill-box;transform-origin:center;animation:v133TicketBack 1.45s cubic-bezier(.45,0,.25,1) infinite!important}
+@keyframes v133TicketFront{0%,100%{transform:translate(0,0)}50%{transform:translate(1.35px,-1px)}}
+@keyframes v133TicketBack{0%,100%{transform:translate(0,0)}50%{transform:translate(-1.1px,.8px)}}
+#addBtn.v66-tool-icon:not(.v123-add-active) .ticket-front,
+#addBtn.v66-tool-icon:not(.v123-add-active) .ticket-back{animation:none!important;transform:none!important}
+/* پنجره افزودن کمی پایین‌تر؛ قاب کامل داخل محدوده دید باقی می‌ماند و محتوای بلند داخل خودش اسکرول می‌شود */
+#addModal.editor>.box.form{
+  top:calc(env(safe-area-inset-top,0px) + 96px)!important;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - 116px)!important;
+}
+#addModal.editor.open>.box.form{transform:translate(-50%,0) scale(1)!important}
+@media(max-width:480px){
+  #addModal.editor>.box.form{
+    top:calc(env(safe-area-inset-top,0px) + 86px)!important;
+    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 106px)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #addBtn.v66-tool-icon.v123-add-spin .ticket-front,
+  #addBtn.v66-tool-icon.v123-add-spin .ticket-back{animation:none!important}
 }
 </style>
