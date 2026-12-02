@@ -3741,6 +3741,38 @@ body>#quickRefreshPop.v66-refresh-pop{
 }
 body>#quickRefreshPop.v66-refresh-pop.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
 </style>
+<style id="v91-independent-refresh-and-update-icon">
+/* v91: the refresh chooser remains in its own wrapper; no portal or body-level reparenting. */
+header,.v66-topbar,.v66-quick-tools,.v66-refresh-wrap{overflow:visible!important}
+.v66-refresh-wrap{position:relative!important;z-index:2147483101!important}
+#quickRefreshPop.v66-refresh-pop{
+ position:fixed!important;z-index:2147483101!important;
+ width:156px!important;max-width:calc(100vw - 16px)!important;min-width:0!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ clip-path:none!important;filter:none!important;-webkit-filter:none!important;
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+#quickRefreshPop.v66-refresh-pop.open{
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ clip-path:none!important;filter:none!important;-webkit-filter:none!important;
+}
+#header-update-btn.v66-update-icon{
+ display:grid!important;place-items:center!important;
+ visibility:visible!important;opacity:.78!important;
+ width:22px!important;height:22px!important;min-width:22px!important;flex:0 0 22px!important;
+ pointer-events:auto!important;position:relative!important;
+}
+#header-update-btn .site-update-symbol{display:block!important;width:18px!important;height:18px!important;stroke:currentColor!important}
+#header-update-btn .upd-dot{display:none!important}
+#header-update-btn.is-current{opacity:.62!important}
+#header-update-btn.is-checking{opacity:.78!important}
+#header-update-btn.is-error{opacity:.95!important}
+#header-update-btn.is-new{opacity:1!important}
+@media(max-width:480px){
+ #header-update-btn.v66-update-icon{width:20px!important;height:20px!important;min-width:20px!important;flex-basis:20px!important}
+ #header-update-btn .site-update-symbol{width:17px!important;height:17px!important}
+}
+</style>
 </head>
 <body>
 
@@ -3784,8 +3816,8 @@ body>#quickRefreshPop.v66-refresh-pop.open{opacity:1!important;visibility:visibl
         </div>
       </div>
       <button class="v66-update-icon is-checking" id="header-update-btn" type="button" aria-label="بررسی آپدیت" title="بررسی وضعیت آپدیت">
-        
-        <span class="upd-dot"></span><span id="header-update-label" class="sr">آپدیت</span>
+        <svg class="site-update-symbol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 0 1.2 4.5"/></svg>
+        <span class="upd-dot" aria-hidden="true"></span><span id="header-update-label" class="sr">آپدیت</span>
       </button>
     </div>
   </div>
@@ -12712,7 +12744,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 90;
+const APP_VERSION = 91;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13679,50 +13711,49 @@ async function refreshAllSeries(button=$('series-refresh-top')){
 }
 $("series-refresh-top").onclick=()=>{ setQuickRefreshMenuOpen(false); refreshAllSeries($("series-refresh-top")); };
 $("quick-refresh-movies").onclick=()=>{ setQuickRefreshMenuOpen(false); refreshAllMovies(); };
-let quickRefreshHomeParent=null,quickRefreshHomeNext=null;
 function setQuickRefreshMenuOpen(open){
- const pop=$("quickRefreshPop"),toggle=$("quickRefreshToggle");
- if(!pop||!toggle)return;
+ const pop=$("quickRefreshPop"),toggle=$("quickRefreshToggle"),wrap=toggle?.parentElement;
+ if(!pop||!toggle||!wrap)return;
+ const isOpen=pop.classList.contains("open");
+ if(!open&&!isOpen)return;
  if(open){
-  if(pop.parentNode!==document.body){
-   quickRefreshHomeParent=pop.parentNode;
-   quickRefreshHomeNext=pop.nextSibling;
-   document.body.appendChild(pop);
-  }
   const r=toggle.getBoundingClientRect();
   const header=document.querySelector("header");
   const headerBottom=header?header.getBoundingClientRect().bottom:r.bottom;
   const width=Math.min(156,window.innerWidth-16);
   const right=Math.max(8,window.innerWidth-r.right);
-  /* The popup stays portalled to body; force viewport coordinates to beat legacy !important rules. */
+  /* Keep the popup in its own refresh wrapper: no DOM reparenting or shared body state. */
   pop.style.setProperty("position","fixed","important");
   pop.style.setProperty("top",Math.max(r.bottom+7,headerBottom+7)+"px","important");
   pop.style.setProperty("right",right+"px","important");
   pop.style.setProperty("left","auto","important");
   pop.style.setProperty("bottom","auto","important");
   pop.style.setProperty("width",width+"px","important");
+  pop.style.setProperty("z-index","2147483101","important");
  }else{
   pop.classList.remove("open");
   pop.setAttribute("aria-hidden","true");
-  ["position","top","right","left","bottom","width"].forEach(k=>pop.style.removeProperty(k));
-  if(quickRefreshHomeParent){
-   quickRefreshHomeParent.insertBefore(pop,quickRefreshHomeNext&&quickRefreshHomeNext.parentNode===quickRefreshHomeParent?quickRefreshHomeNext:null);
-   quickRefreshHomeParent=null;quickRefreshHomeNext=null;
-  }
+  ["position","top","right","left","bottom","width","z-index"].forEach(k=>pop.style.removeProperty(k));
  }
  pop.classList.toggle("open",!!open);
  pop.setAttribute("aria-hidden",String(!open));
  toggle.classList.toggle("is-menu-open",!!open);
  toggle.setAttribute("aria-expanded",String(!!open));
 }
-$("quickRefreshToggle").onclick=()=>{
+$("quickRefreshToggle").onclick=(e)=>{
+ e.stopPropagation();
  const pop=$("quickRefreshPop");
  setQuickRefreshMenuOpen(!pop?.classList.contains("open"));
 };
 document.addEventListener("click",e=>{
- if(!e.target.closest(".v66-refresh-wrap")&&!e.target.closest("#quickRefreshPop")) setQuickRefreshMenuOpen(false);
+ const pop=$("quickRefreshPop");
+ if(!pop?.classList.contains("open"))return;
+ if(!e.target.closest(".v66-refresh-wrap")&&!e.target.closest("#quickRefreshPop"))setQuickRefreshMenuOpen(false);
 });
-window.addEventListener("resize",()=>{if($("quickRefreshPop")?.classList.contains("open"))setQuickRefreshMenuOpen(true);},{passive:true});
+window.addEventListener("resize",()=>{
+ if($("quickRefreshPop")?.classList.contains("open"))setQuickRefreshMenuOpen(true);
+},{passive:true});
+
 
 
 // سرچ قدیمی TVmaze روی کلیک حذف شد؛ سرچ جدید پایین‌تر نتایج را یکپارچه می‌کند.
