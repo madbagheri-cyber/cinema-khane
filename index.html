@@ -16574,5 +16574,47 @@ body.cineva-global-locked #overlay.overlay{
 }
 </style>
 
+
+
+<!-- v151-settings-accordion-repair: reliable settings accordion interaction -->
+<style id="v151-settings-accordion-repair">
+#setPanel.editor.open details.set-sec[open]>.set-body{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  transform:none!important;clip-path:none!important;animation:none!important;
+  height:auto!important;max-height:none!important;overflow:visible!important;
+}
+#setPanel.editor.open details.set-sec:not([open])>.set-body{display:none!important}
+#setPanel.editor details.set-sec>summary{
+  position:relative!important;z-index:2!important;pointer-events:auto!important;
+  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+}
+#setPanel.editor details.set-sec[open]{height:auto!important;overflow:visible!important}
+</style>
+<script id="v151-settings-accordion-repair-js">
+(()=>{
+ const panel=document.getElementById("setPanel");
+ if(!panel||panel.dataset.v151AccordionFix)return;
+ panel.dataset.v151AccordionFix="1";
+ panel.addEventListener("click",event=>{
+   const summary=event.target.closest("details.set-sec>summary");
+   if(!summary||!panel.contains(summary))return;
+   event.preventDefault();event.stopPropagation();
+   const section=summary.parentElement,shouldOpen=!section.open;
+   panel.querySelectorAll("details.set-sec").forEach(item=>{if(item!==section)item.open=false;});
+   section.open=shouldOpen;
+   if(shouldOpen)requestAnimationFrame(()=>{
+     const body=section.querySelector(":scope > .set-body");
+     if(body){
+       body.style.setProperty("display","block","important");
+       body.style.setProperty("opacity","1","important");
+       body.style.setProperty("visibility","visible","important");
+       body.style.setProperty("clip-path","none","important");
+       body.style.setProperty("animation","none","important");
+     }
+   });
+ },true);
+})();
+</script>
+
 </body>
 </html>
