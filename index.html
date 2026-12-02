@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 122 | 2026-12-02 | One-click update; compact hidden cloud-download header icon -->
+<!-- cinema_build: 123 | 2026-12-02 | Minimal white add icon with click animation and turquoise active state -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -6515,7 +6515,23 @@ $("addBtn").onclick = () => {
   pending = null;
   showStep("search");
   $("addModal").classList.add("open");
+  const addHeaderBtn=$("addBtn");
+  if(addHeaderBtn){
+    addHeaderBtn.classList.remove("v123-add-spin");
+    addHeaderBtn.classList.add("v123-add-active");
+    void addHeaderBtn.offsetWidth;
+    addHeaderBtn.classList.add("v123-add-spin");
+    window.setTimeout(()=>addHeaderBtn.classList.remove("v123-add-spin"),680);
+  }
 };
+const addHeaderModal=$("addModal"), addHeaderButton=$("addBtn");
+if(addHeaderModal&&addHeaderButton&&window.MutationObserver){
+  new MutationObserver(()=>{
+    if(!addHeaderModal.classList.contains("open")){
+      addHeaderButton.classList.remove("v123-add-active","v123-add-spin");
+    }
+  }).observe(addHeaderModal,{attributes:true,attributeFilter:["class"]});
+}
 $("n-kind").onchange = e => toggleSeriesFields("n", e.target.value === "series");
 $("n-more").onclick = () => $("n-genres").scrollIntoView({ behavior:"smooth", block:"nearest" });
 
@@ -12940,7 +12956,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 122;
+const APP_VERSION = 123;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -15626,5 +15642,42 @@ body.light #setPanel.editor details.set-sec>summary .set-ico{color:#159e99!impor
   #header-update-btn.is-new,#header-update-btn.is-downloading,#header-update-btn.is-ready,
   #header-update-btn.is-new .upd-dot,#header-update-btn.is-downloading .upd-dot,#header-update-btn.is-ready .upd-dot,
   #header-update-btn.is-downloading .site-update-symbol,#header-update-btn.is-ready .site-update-symbol{animation:none!important}
+}
+</style>
+
+
+<style id="v123-minimal-add-icon">
+/* نسخه ۱۲۳: پلاس سفید و مینیمال؛ با کلیک فیروزه‌ای و یک چرخش کوتاه */
+#addBtn.v66-tool-icon{
+  color:#f4f7fa!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#addBtn.v66-tool-icon:hover,
+#addBtn.v66-tool-icon:focus-visible{
+  color:#f4f7fa!important;background:transparent!important;
+}
+#addBtn.v66-tool-icon svg{
+  width:24px!important;height:24px!important;
+  transform-origin:50% 50%!important;
+  transition:color .2s ease,filter .2s ease!important;
+}
+#addBtn.v66-tool-icon.v123-add-active,
+#addBtn.v66-tool-icon.v123-add-active:hover,
+#addBtn.v66-tool-icon.v123-add-active:focus-visible{
+  color:#55ded4!important;
+  filter:drop-shadow(0 0 6px rgba(85,222,212,.24))!important;
+}
+#addBtn.v66-tool-icon.v123-add-spin svg{
+  animation:v123AddClick .62s cubic-bezier(.2,.8,.25,1) both!important;
+}
+@keyframes v123AddClick{
+  0%{transform:rotate(0deg) scale(1)}
+  48%{transform:rotate(90deg) scale(1.2)}
+  76%{transform:rotate(90deg) scale(.94)}
+  100%{transform:rotate(90deg) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  #addBtn.v66-tool-icon.v123-add-spin svg{animation:none!important}
 }
 </style>
