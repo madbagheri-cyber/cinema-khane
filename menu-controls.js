@@ -1,10 +1,10 @@
-/* CINÉVA v106 — independent main menu controller with directional reveal and animated trigger */
+/* CINÉVA v107 — independent main menu controller with directional reveal and animated trigger */
 (()=>{
  "use strict";
  const $=id=>document.getElementById(id);
  const burger=$("burger"),drawer=$("drawer"),overlay=$("overlay"),closeButton=$("closeX");
  if(!burger||!drawer||!overlay){console.error("CINEVA v106: main menu elements missing");return;}
- if(window.__cinevaMenuControlsV106)return;
+ if(window.__cinevaMenuControlsV107)return;
  const saveAttr=(el,name)=>el.hasAttribute(name)?el.getAttribute(name):null;
  const restoreAttr=(el,name,value)=>value===null?el.removeAttribute(name):el.setAttribute(name,value);
  const saveStyle=el=>el.hasAttribute("style")?el.getAttribute("style"):null;
@@ -15,21 +15,9 @@
   else place.parent.appendChild(el);
  };
  let isOpen=false,isClosing=false,saved=null,portal=null,closeTimer=0;
- const iconAnimations=[];
  function startIconMotion(){
-  iconAnimations.splice(0).forEach(animation=>{try{animation.cancel()}catch{}});
+  /* حرکت با CSS keyframes نسخه ۱۰۷ انجام می‌شود؛ هیچ WAAPI یا موتور دوم اجرا نمی‌شود. */
   burger.style.setProperty("color","#65e8df","important");
-  const paths=burger.querySelectorAll(".burger-menu-lines path");
-  paths.forEach(path=>{
-   path.getAnimations().forEach(animation=>{try{animation.cancel()}catch{}});
-   const isMiddle=path.classList.contains("line-middle");
-   const from=isMiddle?6:-6,to=isMiddle?-6:6;
-   const animation=path.animate(
-    [{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],
-    {duration:620,easing:"ease-in-out",iterations:Infinity,direction:"alternate",fill:"both",composite:"replace"}
-   );
-   iconAnimations.push(animation);
-  });
  }
  function openMain(){
   if(isOpen||isClosing)return;
@@ -89,8 +77,6 @@
  }
  function finishClose(){
   clearTimeout(closeTimer);
-  iconAnimations.splice(0).forEach(animation=>{try{animation.cancel()}catch{}});
-  burger.querySelectorAll(".burger-menu-lines path").forEach(path=>path.getAnimations().forEach(animation=>{try{animation.cancel()}catch{}}));
   burger.classList.remove("cineva-menu-trigger-open","menu-motion-active");
   drawer.classList.remove("open","cineva-menu-visible","cineva-menu-opening","cineva-menu-closing");
   overlay.classList.remove("open","cineva-menu-visible");
@@ -127,6 +113,6 @@
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&isOpen)closeMain();},true);
  window.addEventListener("resize",()=>{if(isOpen)finishClose();},{passive:true});
  window.__cinevaMainMenu={open:openMain,close:closeMain,get isOpen(){return isOpen;}};
- window.__cinevaMenuControlsV103={openMain,closeMain,get mainOpen(){return isOpen;}};
+ window.__cinevaMenuControlsV107={openMain,closeMain,get mainOpen(){return isOpen;}};
  burger.setAttribute("aria-expanded","false");
 })();
