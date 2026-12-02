@@ -11838,9 +11838,8 @@ function v111OpenSettings(){
 }
 const openSettings = v111OpenSettings;
 $("settingsBtn").onclick = () => {
-  const opening=!v111SettingsPanel.classList.contains("open");
-  if(opening) v111OpenSettings();
-  else { v111SettingsPanel.classList.remove("open","v114-settings-opening"); $("settingsBtn")?.classList.remove("v114-settings-active"); v67SyncSettingsLock(); }
+  /* v152: کلیک دوباره روی آیکون تنظیمات، پنل باز را نمی‌بندد. */
+  if(!v111SettingsPanel.classList.contains("open")) v111OpenSettings();
 };
 window.addEventListener("resize",()=>{if(v111SettingsPanel?.classList.contains("open"))v111PlaceSettingsPanel();},{passive:true});
 window.addEventListener("scroll",()=>{if(v111SettingsPanel?.classList.contains("open"))v111PlaceSettingsPanel();},{passive:true});
@@ -16615,6 +16614,14 @@ body.cineva-global-locked #overlay.overlay{
  },true);
 })();
 </script>
+
+
+<!-- v152-settings-button-no-toggle -->
+<style id="v152-settings-button-no-toggle">
+/* پنل فقط با کلیک بیرون از خود پنل بسته می‌شود؛ آیکون تنظیمات استثناست. */
+#setPanel.editor.open{pointer-events:none!important}
+#setPanel.editor.open .set-box{pointer-events:auto!important}
+</style>
 
 </body>
 </html>
