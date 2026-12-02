@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 99 | 2026-12-02 | compact centered main menu; reduced motion and effects -->
+<!-- cinema_build: 100 | 2026-12-02 | half-width menu with top-down reveal, staggered icons and animated burger -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3865,6 +3865,76 @@ body>#burger[aria-expanded="true"]{
 #overlay.overlay:not(.open){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 #drawer.drawer:not(.open){pointer-events:none!important}
 </style>
+
+<style id="v100-main-menu-motion">
+/* نسخه ۱۰۰: منوی نیم‌عرض، بازشدن از بالا و بسته‌شدن از پایین */
+#drawer.drawer{
+  border-radius:18px!important;
+  max-height:78dvh!important;
+  overflow-y:auto!important;
+  transform:none!important;
+  transition:none!important;
+  clip-path:inset(0 0 100% 0);
+  -webkit-clip-path:inset(0 0 100% 0);
+  will-change:clip-path;
+}
+#drawer.drawer.cineva-menu-visible{transform:none!important}
+#drawer.drawer.cineva-menu-opening{
+  animation:cinevaMenuRevealDown .42s cubic-bezier(.2,.8,.2,1) both!important;
+  -webkit-animation:cinevaMenuRevealDown .42s cubic-bezier(.2,.8,.2,1) both!important;
+}
+#drawer.drawer.cineva-menu-closing{
+  animation:cinevaMenuCloseUp .34s cubic-bezier(.55,0,.8,.35) both!important;
+  -webkit-animation:cinevaMenuCloseUp .34s cubic-bezier(.55,0,.8,.35) both!important;
+}
+@keyframes cinevaMenuRevealDown{
+  from{clip-path:inset(0 0 100% 0);-webkit-clip-path:inset(0 0 100% 0)}
+  to{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0)}
+}
+@keyframes cinevaMenuCloseUp{
+  from{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0)}
+  to{clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0)}
+}
+/* آیکون‌ها به‌ترتیب و جداگانه ظاهر می‌شوند */
+#drawer.drawer.cineva-menu-opening .drawer-nav .nav-item .ico{
+  opacity:0;
+  transform:translateY(7px) scale(.82);
+  animation:cinevaMenuIconIn .32s cubic-bezier(.2,.8,.2,1) both;
+}
+#drawer.drawer.cineva-menu-opening .drawer-nav:first-of-type .nav-item:nth-child(1) .ico{animation-delay:.08s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:first-of-type .nav-item:nth-child(2) .ico{animation-delay:.14s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:first-of-type .nav-item:nth-child(3) .ico{animation-delay:.20s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:first-of-type .nav-item:nth-child(4) .ico{animation-delay:.26s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:first-of-type .nav-item:nth-child(5) .ico{animation-delay:.32s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:first-of-type .nav-item:nth-child(6) .ico{animation-delay:.38s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:nth-of-type(2) .nav-item:nth-child(1) .ico{animation-delay:.46s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:nth-of-type(2) .nav-item:nth-child(2) .ico{animation-delay:.52s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:nth-of-type(2) .nav-item:nth-child(3) .ico{animation-delay:.58s}
+#drawer.drawer.cineva-menu-opening .drawer-nav:nth-of-type(2) .nav-item:nth-child(4) .ico{animation-delay:.64s}
+@keyframes cinevaMenuIconIn{
+  from{opacity:0;transform:translateY(7px) scale(.82)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+/* حرکت سه خط منو تا زمانی که پنجره باز است */
+#burger.menu-motion-active .burger-menu-lines path{
+  transform-box:fill-box!important;transform-origin:center!important;will-change:transform;
+}
+#burger.menu-motion-active .burger-menu-lines .line-top,
+#burger.menu-motion-active .burger-menu-lines .line-bottom{
+  animation:cinevaBurgerOuterV100 .56s ease-in-out infinite alternate!important;
+}
+#burger.menu-motion-active .burger-menu-lines .line-middle{
+  animation:cinevaBurgerMiddleV100 .56s ease-in-out infinite alternate!important;
+}
+@keyframes cinevaBurgerOuterV100{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+@keyframes cinevaBurgerMiddleV100{from{transform:translateX(6px)}to{transform:translateX(-6px)}}
+@media(prefers-reduced-motion:reduce){
+  #drawer.drawer.cineva-menu-opening,#drawer.drawer.cineva-menu-closing{animation-duration:.01ms!important;-webkit-animation-duration:.01ms!important}
+  #drawer.drawer.cineva-menu-opening .drawer-nav .nav-item .ico{animation-duration:.01ms!important}
+  #burger.menu-motion-active .burger-menu-lines path{animation-duration:.8s!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -12764,7 +12834,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 99;
+const APP_VERSION = 100;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13887,7 +13957,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script src="./menu-controls.js?v=99"></script>
+<script src="./menu-controls.js?v=100"></script>
 
 
 <style id="af6-collection-page-styles">body{--af6-glass:rgba(22,24,31,.72)}
