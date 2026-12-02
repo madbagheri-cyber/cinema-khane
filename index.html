@@ -11845,7 +11845,8 @@ window.addEventListener("resize",()=>{if(v111SettingsPanel?.classList.contains("
 window.addEventListener("scroll",()=>{if(v111SettingsPanel?.classList.contains("open"))v111PlaceSettingsPanel();},{passive:true});
 document.addEventListener("click",e=>{
   if(!v111SettingsPanel?.classList.contains("open"))return;
-  if(e.target.closest("#setPanel .set-box,#settingsBtn"))return;
+  const path=typeof e.composedPath==="function"?e.composedPath():[];
+  if((e.target instanceof Element && e.target.closest("#setPanel .set-box,#settingsBtn")) || path.some(node=>node instanceof Element && (node.matches("#setPanel .set-box") || node.matches("#settingsBtn"))))return;
   v111SettingsPanel.classList.remove("open","v114-settings-opening");
   $("settingsBtn")?.classList.remove("v114-settings-active");
   v67SyncSettingsLock();
@@ -16307,17 +16308,21 @@ header{position:sticky!important;z-index:80!important}
  const observer=new MutationObserver(queueSync);
  [drawer,settings,add,refresh].filter(Boolean).forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["class"]}));
  queueSync();
- function inside(which,target){
+ function inside(which,event){
+  const target=event?.target;
   if(!(target instanceof Element))return false;
   if(which==="menu")return !!target.closest("#drawer");
-  if(which==="settings")return !!target.closest("#setPanel .set-box") || !!target.closest("#settingsBtn");
+  if(which==="settings"){
+   const path=typeof event.composedPath==="function"?event.composedPath():[];
+   return !!target.closest("#setPanel .set-box,#settingsBtn") || path.some(node=>node instanceof Element && (node.matches("#setPanel .set-box") || node.matches("#settingsBtn")));
+  }
   if(which==="add")return !!target.closest("#addModal .box");
   if(which==="refresh")return !!target.closest("#contentRefreshPanel .content-refresh-card");
   return false;
  }
  window.addEventListener("pointerdown",event=>{
   const layer=active();
-  if(!layer||inside(layer,event.target))return;
+  if(!layer||inside(layer,event))return;
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation();
@@ -16329,7 +16334,7 @@ header{position:sticky!important;z-index:80!important}
   if(!layer)return;
   const target=event.target;
   const allowed=layer==="menu"?target instanceof Element&&!!target.closest("#drawer"):
-    layer==="settings"?target instanceof Element&&!!target.closest("#setPanel .set-box"):
+    layer==="settings"?target instanceof Element&&!!target.closest("#setPanel .set-box"): 
     layer==="add"?target instanceof Element&&!!target.closest("#addModal .box"):
     target instanceof Element&&!!target.closest("#contentRefreshPanel .content-refresh-card");
   if(!allowed){event.preventDefault();return;}
@@ -16339,7 +16344,7 @@ header{position:sticky!important;z-index:80!important}
   if(!layer)return;
   const target=event.target;
   const allowed=layer==="menu"?target instanceof Element&&!!target.closest("#drawer"):
-    layer==="settings"?target instanceof Element&&!!target.closest("#setPanel .set-box"):
+    layer==="settings"?target instanceof Element&&!!target.closest("#setPanel .set-box"): 
     target instanceof Element&&!!target.closest("#addModal .box");
   if(!allowed){event.preventDefault();return;}
  },{capture:true,passive:false});
@@ -16622,6 +16627,39 @@ body.cineva-global-locked #overlay.overlay{
 #setPanel.editor.open{pointer-events:none!important}
 #setPanel.editor.open .set-box{pointer-events:auto!important}
 </style>
+
+
+<!-- v154-settings-interaction-boundary -->
+<style id="v154-settings-interaction-boundary">
+/* نسخه ۱۵۴: فقط کادر واقعی تنظیمات تعاملی است؛ فضای بیرون کلیک را به صفحه می‌رساند. */
+#setPanel.editor{pointer-events:none!important}
+#setPanel.editor.open .set-box{pointer-events:auto!important;touch-action:pan-y!important}
+#setPanel.editor.open .set-box *{pointer-events:auto}
+</style>
+<script id="v154-settings-event-boundary">
+(()=> {
+ "use strict";
+ const panel=document.getElementById("setPanel");
+ const box=panel?.querySelector(".set-box");
+ const trigger=document.getElementById("settingsBtn");
+ if(!panel||!box||panel.dataset.v154Boundary)return;
+ panel.dataset.v154Boundary="1";
+ const pathHas=(event,selector)=>{
+  const path=typeof event.composedPath==="function"?event.composedPath():[];
+  return path.some(node=>node instanceof Element&&node.matches(selector));
+ };
+ const isInside=(event)=>
+  (event.target instanceof Element&&!!event.target.closest("#setPanel .set-box,#settingsBtn"))||
+  pathHas(event,"#setPanel .set-box")||pathHas(event,"#settingsBtn");
+ /* رویداد داخل کادر را دست‌نخورده می‌گذاریم؛ فقط لمس بیرون پنجره آن را می‌بندد. */
+ window.addEventListener("pointerdown",event=>{
+  if(!panel.classList.contains("open")||isInside(event))return;
+  panel.classList.remove("open","v114-settings-opening");
+  trigger?.classList.remove("v114-settings-active");
+  if(typeof window.v67SyncSettingsLock==="function")window.v67SyncSettingsLock();
+ },{capture:true,passive:true});
+})();
+</script>
 
 </body>
 </html>
