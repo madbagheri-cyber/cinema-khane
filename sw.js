@@ -1,6 +1,6 @@
 const VERSION = '157';
-const CACHE = `cinema-shell-v${VERSION}`;
-const SHELL = ['./index.html', './menu-controls.js?v=157', './css/cinema-menu.css', './manifest.webmanifest', './icon.svg', './update.json'];
+const CACHE = `cinema-shell-v${VERSION}-test05`;
+const SHELL = ['./index.html', './menu-controls.js?v=157-test05', './css/cinema-menu.css?v=157-test05', './css/cinema-base-inline.css?v=158-test05', './css/cinema-components.css?v=158-test05', './js/cinema-app.js?v=158-test05', './js/refresh-picker.js?v=158-test05', './js/archive-interactions.js?v=158-test05', './js/outside-click-close.js?v=158-test05', './js/universal-modal-lock.js?v=158-test05', './js/bulk-add-icon-sync.js?v=158-test05', './js/fullscreen-tool-pages.js?v=158-test05', './js/settings-interaction-repair.js?v=158-test05', './js/settings-accordion-guard.js?v=158-test05', './manifest.webmanifest', './icon.svg', './update.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
