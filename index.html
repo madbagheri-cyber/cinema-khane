@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 111 | 2026-12-02 | header-aligned ultra-compact settings popover with slower sequential reveal -->
+<!-- cinema_build: 112 | 2026-12-02 | header-aligned ultra-compact settings popover with slower sequential reveal -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -4094,9 +4094,7 @@ body>#burger[aria-expanded="true"]{
 <div class="editor" id="setPanel">
   <div class="box form set-box">
     <div class="set-head">
-      <button type="button" class="v66-settings-close" id="settingsClose" aria-label="بستن تنظیمات" title="بستن"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       <h2>تنظیمات</h2>
-      <p>مدیریت تکمیل اطلاعات، پشتیبان‌گیری و ظاهر برنامه در بخش‌های جداگانه.</p>
     </div>
 
     <details class="set-sec" open>
@@ -11680,9 +11678,9 @@ function v111PlaceSettingsPanel(){
   v111SettingsBox.style.setProperty("max-width","248px","important");
   v111SettingsBox.style.setProperty("pointer-events","auto","important");
   v111SettingsPanel.querySelectorAll("details.set-sec").forEach((section,index)=>{
-    section.style.setProperty("--v111-delay",(1.25+index*1.65)+"s");
-    section.style.setProperty("--v111-icon-delay",(1.52+index*1.65)+"s");
-    section.style.setProperty("--v111-body-delay",(1.48+index*1.65)+"s");
+    section.style.setProperty("--v112-delay",(0.22+index*0.48)+"s");
+    section.style.setProperty("--v112-icon-delay",(0.34+index*0.48)+"s");
+    section.style.setProperty("--v112-body-delay",(0.38+index*0.48)+"s");
   });
 }
 function v111OpenSettings(){
@@ -11694,7 +11692,6 @@ function v111OpenSettings(){
   requestAnimationFrame(v111PlaceSettingsPanel);
 }
 const openSettings = v111OpenSettings;
-$("settingsClose").onclick = () => { v111SettingsPanel.classList.remove("open"); v67SyncSettingsLock(); };
 $("settingsBtn").onclick = () => {
   const opening=!v111SettingsPanel.classList.contains("open");
   if(opening) v111OpenSettings();
@@ -14926,5 +14923,44 @@ body.light #setPanel.editor .set-box{background:linear-gradient(160deg,#fff,#eef
   #setPanel.editor.open details.set-sec[open]>.set-body{
     animation-duration:1.05s!important;
   }
+}
+</style>
+
+
+<style id="v112-settings-clean-header-and-faster-reveal">
+/* V112: حذف دکمه ضربدر و توضیح سربرگ؛ ریتم نمایش سریع‌تر و مرتب */
+#setPanel .set-head{padding-inline:0!important;padding-inline-end:0!important}
+#setPanel .set-head h2{margin:0!important}
+#setPanel .set-head p{display:none!important}
+#setPanel .set-head .v66-settings-close,
+#setPanel #settingsClose{display:none!important}
+#setPanel.editor .set-head h2,
+#setPanel.editor details.set-sec,
+#setPanel.editor details.set-sec>summary .set-ico{opacity:0;animation:none!important}
+#setPanel.editor.open .set-head h2{
+  animation:v112QuickReveal .38s ease-out .08s both!important;
+}
+#setPanel.editor.open details.set-sec{
+  animation:v112QuickReveal .42s cubic-bezier(.2,.72,.25,1) var(--v112-delay,.22s) both!important;
+}
+#setPanel.editor.open details.set-sec>summary .set-ico{
+  animation:v112QuickReveal .34s ease-out var(--v112-icon-delay,.34s) both!important;
+}
+#setPanel.editor.open details.set-sec[open]>.set-body{
+  animation:v112QuickBody .38s ease-out var(--v112-body-delay,.38s) both!important;
+}
+@keyframes v112QuickReveal{
+  from{opacity:0;transform:translateY(-6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes v112QuickBody{
+  from{opacity:0;clip-path:inset(0 0 35% 0)}
+  to{opacity:1;clip-path:inset(0 0 0 0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #setPanel.editor.open .set-head h2,
+  #setPanel.editor.open details.set-sec,
+  #setPanel.editor.open details.set-sec>summary .set-ico,
+  #setPanel.editor.open details.set-sec[open]>.set-body{animation-duration:.38s!important}
 }
 </style>
