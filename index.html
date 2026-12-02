@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 96 | 2026-12-02 | keep nested main-menu trigger above overlay and reliably toggle open/close -->
+<!-- cinema_build: 97 | 2026-12-02 | independent portal-based menu controls; preserve existing visuals -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -13749,44 +13749,7 @@ async function refreshAllSeries(button=$('series-refresh-top')){
  toast(sum);
  jobDone("series", sum, 2800);
 }
-$("series-refresh-top").onclick=()=>{ setQuickRefreshMenuOpen(false); refreshAllSeries($("series-refresh-top")); };
-$("quick-refresh-movies").onclick=()=>{ setQuickRefreshMenuOpen(false); refreshAllMovies(); };
-function setQuickRefreshMenuOpen(open){
-  const pop=$("quickRefreshPop");
-  const toggle=$("quickRefreshToggle");
-  if(!pop || !toggle) return;
-  if(open){
-    const rect=toggle.getBoundingClientRect();
-    const right=Math.max(8,window.innerWidth-rect.right);
-    pop.style.setProperty("position","fixed","important");
-    pop.style.setProperty("top",Math.max(rect.bottom+7,8)+"px","important");
-    pop.style.setProperty("right",right+"px","important");
-    pop.style.setProperty("left","auto","important");
-    pop.style.setProperty("bottom","auto","important");
-    pop.style.setProperty("width",Math.min(156,window.innerWidth-16)+"px","important");
-    pop.style.setProperty("z-index","2147483001","important");
-  }else{
-    pop.classList.remove("open");
-    ["position","top","right","left","bottom","width","z-index"].forEach(p=>pop.style.removeProperty(p));
-  }
-  pop.classList.toggle("open",!!open);
-  pop.setAttribute("aria-hidden",String(!open));
-  toggle.classList.toggle("is-menu-open",!!open);
-  toggle.setAttribute("aria-expanded",String(!!open));
-  toggle.setAttribute("aria-label",open?"بستن گزینه‌های بروزرسانی":"گزینه‌های بروزرسانی");
-}
-$("quickRefreshToggle").onclick=(event)=>{
-  event.preventDefault();
-  event.stopPropagation();
-  const pop=$("quickRefreshPop");
-  setQuickRefreshMenuOpen(!pop.classList.contains("open"));
-};
-document.addEventListener("click",event=>{
-  const pop=$("quickRefreshPop");
-  if(!pop || !pop.classList.contains("open")) return;
-  if(event.target.closest(".v66-refresh-wrap") || event.target.closest("#quickRefreshPop")) return;
-  setQuickRefreshMenuOpen(false);
-});
+/* v97: refresh menu click handling moved to the independent menu controller. */
 // سرچ قدیمی TVmaze روی کلیک حذف شد؛ سرچ جدید پایین‌تر نتایج را یکپارچه می‌کند.
 
 document.addEventListener("click", async e => {
@@ -13942,98 +13905,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script id="v96-independent-header-controls">
-(()=>{
- const burger=document.getElementById("burger");
- const drawer=document.getElementById("drawer");
- const overlay=document.getElementById("overlay");
- const closeButton=document.getElementById("closeX");
- const header=burger&&burger.closest("header");
- if(!burger||!drawer||!overlay||!header){console.error("CINEVA v95: required menu elements missing");return;}
- if(window.__cinevaHeaderControlsV95)return;
-
- let opened=false, saved=null;
- const drawerProps=["position","top","right","left","bottom","width","max-width","height","max-height","overflow-y","z-index","display","opacity","visibility","clip-path","-webkit-clip-path","transform","filter","pointer-events"];
- const overlayProps=["position","inset","z-index","display","opacity","visibility","pointer-events","background","-webkit-backdrop-filter","backdrop-filter"];
- const burgerProps=["position","top","right","bottom","left","z-index","width","height","min-width","transform","filter","-webkit-filter","backdrop-filter","-webkit-backdrop-filter","pointer-events"];
- const capture=(el,props)=>Object.fromEntries(props.map(p=>[p,el.style.getPropertyValue(p)]));
- const restore=(el,values)=>Object.entries(values||{}).forEach(([p,v])=>v?el.style.setProperty(p,v,"important"):el.style.removeProperty(p));
- const set=(el,values)=>Object.entries(values).forEach(([p,v])=>el.style.setProperty(p,v,"important"));
-
- function open(){
-  if(opened)return;
-  opened=true;
-  const rect=burger.getBoundingClientRect();
-  const width=Math.min(380,Math.max(260,window.innerWidth*.92));
-  const right=Math.max(8,Math.min(window.innerWidth-rect.right,window.innerWidth-width-8));
-  saved={burger:capture(burger,burgerProps),drawer:capture(drawer,drawerProps),overlay:capture(overlay,overlayProps)};
-  // burger is nested in header, so keep it explicitly above the full-screen overlay.
-  set(burger,{
-   position:"fixed",top:rect.top+"px",left:rect.left+"px",right:"auto",bottom:"auto",
-   "z-index":"2147483002",width:rect.width+"px",height:rect.height+"px",
-   "min-width":rect.width+"px",transform:"none",filter:"none","-webkit-filter":"none",
-   "backdrop-filter":"none","-webkit-backdrop-filter":"none","pointer-events":"auto"
-  });
-  set(overlay,{
-   position:"fixed",inset:"0","z-index":"2147482990",display:"block",
-   opacity:"1",visibility:"visible","pointer-events":"auto",
-   background:"rgba(3,9,13,.76)","-webkit-backdrop-filter":"blur(19px) saturate(.62)",
-   "backdrop-filter":"blur(19px) saturate(.62)"
-  });
-  set(drawer,{
-   position:"fixed",top:Math.max(8,rect.bottom+8)+"px",right:right+"px",left:"auto",bottom:"auto",
-   width:width+"px","max-width":"calc(100vw - 16px)",height:"auto",
-   "max-height":"calc(100dvh - "+Math.max(8,rect.bottom+18)+"px)",
-   "overflow-y":"auto","z-index":"2147483003",display:"flex",opacity:"1",
-   visibility:"visible","clip-path":"none","-webkit-clip-path":"none",
-   transform:"translateY(0) scale(1)",filter:"none","pointer-events":"auto"
-  });
-  document.documentElement.classList.add("drawer-scroll-locked");
-  document.body.classList.add("cineva-main-menu-open");
-  burger.classList.add("cineva-menu-trigger-open","menu-motion-active");
-  burger.setAttribute("aria-expanded","true");
-  burger.setAttribute("aria-label","بستن منوی اصلی");
-  drawer.classList.add("open","cineva-menu-visible");
-  overlay.classList.add("open","cineva-menu-visible");
- }
- function close(){
-  if(!opened)return;
-  opened=false;
-  drawer.classList.remove("open","cineva-menu-visible");
-  overlay.classList.remove("open","cineva-menu-visible");
-  burger.classList.remove("cineva-menu-trigger-open","menu-motion-active");
-  burger.setAttribute("aria-expanded","false");
-  burger.setAttribute("aria-label","باز کردن منوی اصلی");
-  document.documentElement.classList.remove("drawer-scroll-locked");
-  document.body.classList.remove("cineva-main-menu-open");
-  if(saved){
-   restore(burger,saved.burger);
-   restore(drawer,saved.drawer);
-   restore(overlay,saved.overlay);
-  }
-  saved=null;
- }
- // Directly bind the main-menu button. It does not depend on another menu or
- // on a delegated handler that can be interrupted by unrelated click logic.
- burger.addEventListener("click",e=>{
-  e.preventDefault();
-  e.stopPropagation();
-  opened?close():open();
- },{capture:true});
- if(closeButton)closeButton.addEventListener("click",e=>{
-  e.preventDefault();e.stopPropagation();close();
- },{capture:true});
- overlay.addEventListener("click",e=>{
-  if(e.target===overlay){e.preventDefault();e.stopPropagation();close();}
- },{capture:true});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&opened)close();},true);
- window.addEventListener("resize",()=>{if(opened)close();},{passive:true});
- window.__cinevaMainMenu={open,close,get isOpen(){return opened;}};
- window.__cinevaHeaderControlsV95=true;
- burger.setAttribute("aria-expanded","false");
- burger.setAttribute("aria-label","باز کردن منو");
-})();
-</script>
+<script src="./menu-controls.js?v=97"></script>
 
 
 <style id="af6-collection-page-styles">body{--af6-glass:rgba(22,24,31,.72)}
