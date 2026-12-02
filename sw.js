@@ -1,4 +1,4 @@
-const VERSION = '91';
+const VERSION = '92';
 const CACHE = `cinema-shell-v${VERSION}`;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './update.json'];
 self.addEventListener('install', event => {

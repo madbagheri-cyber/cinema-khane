@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 82 | 2026-12-02 | lock background scroll under main drawer and add subtle teal tint to movie/series picker -->
+<!-- cinema_build: 92 | 2026-12-02 | rebuild refresh picker and main drawer as independent controls -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -3773,6 +3773,62 @@ header,.v66-topbar,.v66-quick-tools,.v66-refresh-wrap{overflow:visible!important
  #header-update-btn .site-update-symbol{width:17px!important;height:17px!important}
 }
 </style>
+
+<style id="v92-independent-menu-controls">
+.v66-refresh-wrap{position:relative!important;z-index:auto!important;overflow:visible!important}
+#quickRefreshPop.v66-refresh-pop{
+ position:fixed!important;z-index:2147483001!important;width:156px!important;max-width:calc(100vw - 16px)!important;
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transform:translateY(-5px) scale(.97)!important;transform-origin:top right!important;
+ transition:opacity .2s ease,transform .2s ease,visibility .2s ease!important;
+}
+#quickRefreshPop.v66-refresh-pop.open{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translateY(0) scale(1)!important}
+#quickRefreshToggle{transition:color .22s ease,background .22s ease,box-shadow .22s ease!important}
+#quickRefreshToggle.is-menu-open{
+ color:#65e8df!important;background:rgba(38,205,196,.18)!important;border-color:rgba(75,230,220,.72)!important;
+ box-shadow:0 0 0 3px rgba(48,210,200,.09),0 0 18px rgba(48,210,200,.2)!important;
+}
+#quickRefreshToggle svg{transform-box:fill-box!important;transform-origin:50% 50%!important}
+#quickRefreshToggle.is-menu-open svg{animation:v92RefreshSpin .95s linear infinite!important}
+@keyframes v92RefreshSpin{to{transform:rotate(360deg)}}
+#overlay.overlay{z-index:2147482990!important}
+#drawer.drawer{z-index:2147482995!important}
+body>#burger[aria-expanded="true"]{
+ position:fixed!important;z-index:2147483002!important;display:grid!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#burger.menu-motion-active{
+ color:#65e8df!important;border-color:rgba(75,230,220,.72)!important;
+ box-shadow:0 0 0 3px rgba(48,210,200,.09),0 0 18px rgba(48,210,200,.18)!important;
+}
+#burger .burger-menu-lines path{transform-box:fill-box!important;transform-origin:center!important}
+#burger.menu-motion-active .burger-menu-lines .line-top,
+#burger.menu-motion-active .burger-menu-lines .line-bottom{animation:cinemaBurgerOuterSlide .62s ease-in-out infinite alternate!important}
+#burger.menu-motion-active .burger-menu-lines .line-middle{animation:cinemaBurgerMiddleSlide .62s ease-in-out infinite alternate!important}
+#burger.menu-motion-active .burger-menu-lines .line-bottom{animation-delay:.12s!important}
+#header-update-btn.v66-update-icon{
+ display:grid!important;visibility:visible!important;opacity:.82!important;pointer-events:auto!important;position:relative!important;
+ width:24px!important;height:24px!important;min-width:24px!important;flex:0 0 24px!important;place-items:center!important;
+}
+#header-update-btn .site-update-symbol{
+ display:block!important;width:19px!important;height:19px!important;stroke:currentColor!important;
+ transform-box:fill-box!important;transform-origin:50% 50%!important;
+}
+#header-update-btn.is-checking .site-update-symbol{animation:v92RefreshSpin 1.15s linear infinite!important}
+#header-update-btn.is-current{opacity:.68!important}
+#header-update-btn.is-new{opacity:1!important;color:#65e8df!important}
+#header-update-btn.is-error{opacity:.95!important}
+@media(max-width:480px){
+ #header-update-btn.v66-update-icon{width:22px!important;height:22px!important;min-width:22px!important;flex-basis:22px!important}
+ #header-update-btn .site-update-symbol{width:18px!important;height:18px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #quickRefreshToggle.is-menu-open svg,#header-update-btn.is-checking .site-update-symbol{animation-duration:3.5s!important}
+ #burger.menu-motion-active .burger-menu-lines path{animation-duration:1.8s!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -5325,63 +5381,93 @@ const qend = () => { if (!qdrag) return; qdrag.row.classList.remove("dragging");
 document.addEventListener("pointerup", qend); document.addEventListener("pointercancel", qend);
 document.addEventListener("click", e => { const q = e.target.closest("[data-qopen]"); if (q) openDetail(Number(q.dataset.qopen)); });
 
-/* ================= منوی اصلی مستقل از بروزرسانی ================= */
-const drawer = $("drawer"), overlay = $("overlay"), burger = $("burger");
+/* ================= منوی اصلی مستقل و بازنویسی‌شده v92 ================= */
+const drawer = $("drawer");
+const overlay = $("overlay");
+const burger = $("burger");
 let drawerLockedScrollY = 0;
-let burgerHomeParent = null, burgerHomeNext = null, burgerHomeStyle = null;
-const openDrawer = () => {
- if(!drawer||!overlay||!burger||drawer.classList.contains("open"))return;
- drawerLockedScrollY = window.scrollY || window.pageYOffset || 0;
- const r=burger.getBoundingClientRect();
- /* Move only the burger trigger to the viewport layer. No refresh-menu state or handlers are involved. */
- if(burger.parentNode!==document.body){
-  burgerHomeParent=burger.parentNode;
-  burgerHomeNext=burger.nextSibling;
-  burgerHomeStyle=burger.getAttribute("style");
-  document.body.appendChild(burger);
- }
- burger.style.setProperty("position","fixed","important");
- burger.style.setProperty("top",r.top+"px","important");
- burger.style.setProperty("left",r.left+"px","important");
- burger.style.setProperty("right","auto","important");
- burger.style.setProperty("bottom","auto","important");
- burger.style.setProperty("z-index","2147483000","important");
- burger.style.setProperty("pointer-events","auto","important");
- document.documentElement.classList.add("drawer-scroll-locked");
- const menuWidth=Math.min(380,window.innerWidth*.92);
- const right=Math.max(8,Math.min(window.innerWidth-r.right,window.innerWidth-menuWidth-8));
- drawer.style.top=Math.max(8,r.bottom+7)+"px";
- drawer.style.right=right+"px";
- drawer.style.left="auto";
- drawer.style.bottom="auto";
- drawer.style.height="auto";
- drawer.style.maxHeight="calc(100dvh - "+Math.max(8,r.bottom+19)+"px)";
- burger.setAttribute("aria-expanded","true");
- drawer.classList.add("open");
- overlay.classList.add("open");
- burger.classList.add("menu-motion-active");
-};
-const closeDrawer = () => {
- if(!drawer||!overlay||!burger)return;
- drawer.classList.remove("open");
- overlay.classList.remove("open");
- burger.classList.remove("menu-motion-active");
- burger.setAttribute("aria-expanded","false");
- document.documentElement.classList.remove("drawer-scroll-locked");
- drawer.style.top="";drawer.style.right="";drawer.style.left="";drawer.style.bottom="";drawer.style.height="";drawer.style.maxHeight="";
- if(burgerHomeParent){
-  burgerHomeParent.insertBefore(burger,burgerHomeNext&&burgerHomeNext.parentNode===burgerHomeParent?burgerHomeNext:null);
-  burgerHomeParent=null;burgerHomeNext=null;
-  if(burgerHomeStyle===null)burger.removeAttribute("style");else burger.setAttribute("style",burgerHomeStyle);
-  burgerHomeStyle=null;
- }
- window.scrollTo(0,drawerLockedScrollY);
-};
+let burgerPlaceholder = null;
+let burgerOriginalStyle = null;
+let drawerIsOpen = false;
+
+function openDrawer(){
+  if(drawerIsOpen || !drawer || !overlay || !burger) return;
+  drawerIsOpen = true;
+  drawerLockedScrollY = window.scrollY || window.pageYOffset || 0;
+  const rect = burger.getBoundingClientRect();
+
+  /* حفظ جای دقیق دکمه با placeholder؛ بدون وابستگی به منوی بروزرسانی */
+  if(burger.parentNode !== document.body){
+    burgerPlaceholder = document.createComment("CINEVA burger original position");
+    burger.parentNode.insertBefore(burgerPlaceholder, burger);
+    burgerOriginalStyle = burger.getAttribute("style");
+    document.body.appendChild(burger);
+  }
+  burger.style.setProperty("position","fixed","important");
+  burger.style.setProperty("top",rect.top+"px","important");
+  burger.style.setProperty("left",rect.left+"px","important");
+  burger.style.setProperty("right","auto","important");
+  burger.style.setProperty("bottom","auto","important");
+  burger.style.setProperty("z-index","2147483002","important");
+  burger.style.setProperty("pointer-events","auto","important");
+  burger.style.setProperty("visibility","visible","important");
+  burger.style.setProperty("opacity","1","important");
+
+  const menuWidth = Math.min(380, window.innerWidth * .92);
+  const right = Math.max(8, Math.min(window.innerWidth - rect.right, window.innerWidth - menuWidth - 8));
+  drawer.style.setProperty("position","fixed","important");
+  drawer.style.setProperty("top",Math.max(8,rect.bottom+8)+"px","important");
+  drawer.style.setProperty("right",right+"px","important");
+  drawer.style.setProperty("left","auto","important");
+  drawer.style.setProperty("bottom","auto","important");
+  drawer.style.setProperty("height","auto","important");
+  drawer.style.setProperty("max-height","calc(100dvh - "+Math.max(8,rect.bottom+20)+"px)","important");
+
+  document.documentElement.classList.add("drawer-scroll-locked");
+  burger.setAttribute("aria-expanded","true");
+  burger.setAttribute("aria-label","بستن منوی اصلی");
+  drawer.classList.add("open");
+  overlay.classList.add("open");
+  burger.classList.add("menu-motion-active");
+}
+
+function closeDrawer(){
+  if(!drawerIsOpen || !drawer || !overlay || !burger) return;
+  drawerIsOpen = false;
+  drawer.classList.remove("open");
+  overlay.classList.remove("open");
+  burger.classList.remove("menu-motion-active");
+  burger.setAttribute("aria-expanded","false");
+  burger.setAttribute("aria-label","باز کردن منوی اصلی");
+  document.documentElement.classList.remove("drawer-scroll-locked");
+  ["top","right","left","bottom","height","max-height","position"].forEach(p=>drawer.style.removeProperty(p));
+
+  if(burgerPlaceholder && burgerPlaceholder.parentNode){
+    burgerPlaceholder.parentNode.replaceChild(burger,burgerPlaceholder);
+  }
+  burgerPlaceholder = null;
+  if(burgerOriginalStyle === null) burger.removeAttribute("style");
+  else burger.setAttribute("style",burgerOriginalStyle);
+  burgerOriginalStyle = null;
+  window.scrollTo(0,drawerLockedScrollY);
+}
+
 burger.setAttribute("aria-expanded","false");
-burger.onclick = () => drawer.classList.contains("open") ? closeDrawer() : openDrawer();
+burger.onclick = (event)=>{
+  event.preventDefault();
+  event.stopPropagation();
+  if(drawerIsOpen) closeDrawer();
+  else openDrawer();
+};
 $("closeX").onclick = closeDrawer;
 overlay.onclick = closeDrawer;
-window.addEventListener("resize",()=>{if(drawer.classList.contains("open"))closeDrawer();},{passive:true});
+window.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && drawerIsOpen) closeDrawer();
+});
+window.addEventListener("resize",()=>{
+  if(drawerIsOpen) closeDrawer();
+  if($("quickRefreshPop")?.classList.contains("open")) setQuickRefreshMenuOpen(true);
+},{passive:true});
 
 function navPush(label, fn){
   window.__navStack = window.__navStack || [];
@@ -12744,7 +12830,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 91;
+const APP_VERSION = 92;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -13712,50 +13798,41 @@ async function refreshAllSeries(button=$('series-refresh-top')){
 $("series-refresh-top").onclick=()=>{ setQuickRefreshMenuOpen(false); refreshAllSeries($("series-refresh-top")); };
 $("quick-refresh-movies").onclick=()=>{ setQuickRefreshMenuOpen(false); refreshAllMovies(); };
 function setQuickRefreshMenuOpen(open){
- const pop=$("quickRefreshPop"),toggle=$("quickRefreshToggle"),wrap=toggle?.parentElement;
- if(!pop||!toggle||!wrap)return;
- const isOpen=pop.classList.contains("open");
- if(!open&&!isOpen)return;
- if(open){
-  const r=toggle.getBoundingClientRect();
-  const header=document.querySelector("header");
-  const headerBottom=header?header.getBoundingClientRect().bottom:r.bottom;
-  const width=Math.min(156,window.innerWidth-16);
-  const right=Math.max(8,window.innerWidth-r.right);
-  /* Keep the popup in its own refresh wrapper: no DOM reparenting or shared body state. */
-  pop.style.setProperty("position","fixed","important");
-  pop.style.setProperty("top",Math.max(r.bottom+7,headerBottom+7)+"px","important");
-  pop.style.setProperty("right",right+"px","important");
-  pop.style.setProperty("left","auto","important");
-  pop.style.setProperty("bottom","auto","important");
-  pop.style.setProperty("width",width+"px","important");
-  pop.style.setProperty("z-index","2147483101","important");
- }else{
-  pop.classList.remove("open");
-  pop.setAttribute("aria-hidden","true");
-  ["position","top","right","left","bottom","width","z-index"].forEach(k=>pop.style.removeProperty(k));
- }
- pop.classList.toggle("open",!!open);
- pop.setAttribute("aria-hidden",String(!open));
- toggle.classList.toggle("is-menu-open",!!open);
- toggle.setAttribute("aria-expanded",String(!!open));
+  const pop=$("quickRefreshPop");
+  const toggle=$("quickRefreshToggle");
+  if(!pop || !toggle) return;
+  if(open){
+    const rect=toggle.getBoundingClientRect();
+    const right=Math.max(8,window.innerWidth-rect.right);
+    pop.style.setProperty("position","fixed","important");
+    pop.style.setProperty("top",Math.max(rect.bottom+7,8)+"px","important");
+    pop.style.setProperty("right",right+"px","important");
+    pop.style.setProperty("left","auto","important");
+    pop.style.setProperty("bottom","auto","important");
+    pop.style.setProperty("width",Math.min(156,window.innerWidth-16)+"px","important");
+    pop.style.setProperty("z-index","2147483001","important");
+  }else{
+    pop.classList.remove("open");
+    ["position","top","right","left","bottom","width","z-index"].forEach(p=>pop.style.removeProperty(p));
+  }
+  pop.classList.toggle("open",!!open);
+  pop.setAttribute("aria-hidden",String(!open));
+  toggle.classList.toggle("is-menu-open",!!open);
+  toggle.setAttribute("aria-expanded",String(!!open));
+  toggle.setAttribute("aria-label",open?"بستن گزینه‌های بروزرسانی":"گزینه‌های بروزرسانی");
 }
-$("quickRefreshToggle").onclick=(e)=>{
- e.stopPropagation();
- const pop=$("quickRefreshPop");
- setQuickRefreshMenuOpen(!pop?.classList.contains("open"));
+$("quickRefreshToggle").onclick=(event)=>{
+  event.preventDefault();
+  event.stopPropagation();
+  const pop=$("quickRefreshPop");
+  setQuickRefreshMenuOpen(!pop.classList.contains("open"));
 };
-document.addEventListener("click",e=>{
- const pop=$("quickRefreshPop");
- if(!pop?.classList.contains("open"))return;
- if(!e.target.closest(".v66-refresh-wrap")&&!e.target.closest("#quickRefreshPop"))setQuickRefreshMenuOpen(false);
+document.addEventListener("click",event=>{
+  const pop=$("quickRefreshPop");
+  if(!pop || !pop.classList.contains("open")) return;
+  if(event.target.closest(".v66-refresh-wrap") || event.target.closest("#quickRefreshPop")) return;
+  setQuickRefreshMenuOpen(false);
 });
-window.addEventListener("resize",()=>{
- if($("quickRefreshPop")?.classList.contains("open"))setQuickRefreshMenuOpen(true);
-},{passive:true});
-
-
-
 // سرچ قدیمی TVmaze روی کلیک حذف شد؛ سرچ جدید پایین‌تر نتایج را یکپارچه می‌کند.
 
 document.addEventListener("click", async e => {
