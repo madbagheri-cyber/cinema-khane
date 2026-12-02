@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 102 | 2026-12-02 | one-shot directional hamburger line animation -->
+<!-- cinema_build: 103 | 2026-12-02 | continuous hamburger motion until drawer fully closes -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -12884,7 +12884,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 102;
+const APP_VERSION = 103;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -14007,7 +14007,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script src="./menu-controls.js?v=102"></script>
+<script src="./menu-controls.js?v=103"></script>
 
 
 <style id="af6-collection-page-styles">body{--af6-glass:rgba(22,24,31,.72)}
@@ -14126,6 +14126,26 @@ window.addEventListener("hashchange", fromHash);
 }
 </style>
 
+
+<style id="v103-continuous-main-menu-motion">
+/* v103: keep directional hamburger motion running throughout the open state and closing transition */
+#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-top,
+#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-bottom{
+  transform-box:fill-box!important;transform-origin:center!important;
+  animation:cinevaBurgerOuterV103 .64s ease-in-out infinite alternate!important;
+  animation-play-state:running!important;will-change:transform;
+}
+#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-middle{
+  transform-box:fill-box!important;transform-origin:center!important;
+  animation:cinevaBurgerMiddleV103 .64s ease-in-out infinite alternate!important;
+  animation-play-state:running!important;will-change:transform;
+}
+@keyframes cinevaBurgerOuterV103{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+@keyframes cinevaBurgerMiddleV103{from{transform:translateX(6px)}to{transform:translateX(-6px)}}
+@media(prefers-reduced-motion:reduce){
+ #burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path{animation-duration:.9s!important}
+}
+</style>
 </body>
 
 
