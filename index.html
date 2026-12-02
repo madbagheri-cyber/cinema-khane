@@ -16310,7 +16310,7 @@ header{position:sticky!important;z-index:80!important}
  function inside(which,target){
   if(!(target instanceof Element))return false;
   if(which==="menu")return !!target.closest("#drawer");
-  if(which==="settings")return !!target.closest("#setPanel .set-box");
+  if(which==="settings")return !!target.closest("#setPanel .set-box") || !!target.closest("#settingsBtn");
   if(which==="add")return !!target.closest("#addModal .box");
   if(which==="refresh")return !!target.closest("#contentRefreshPanel .content-refresh-card");
   return false;
@@ -16625,3 +16625,10 @@ body.cineva-global-locked #overlay.overlay{
 
 </body>
 </html>
+
+
+<!-- v153-settings-trigger-pointerdown-exception -->
+<style id="v153-settings-trigger-pointerdown-exception">
+/* نسخه ۱۵۳: لمس آیکون تنظیمات نباید توسط قفل عمومی به‌عنوان کلیک بیرون تشخیص داده شود. */
+#settingsBtn{touch-action:manipulation!important}
+</style>
