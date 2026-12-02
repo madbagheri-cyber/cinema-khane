@@ -1,10 +1,10 @@
-/* CINÉVA v102 — independent main menu controller with directional reveal and animated trigger */
+/* CINÉVA v103 — independent main menu controller with directional reveal and animated trigger */
 (()=>{
  "use strict";
  const $=id=>document.getElementById(id);
  const burger=$("burger"),drawer=$("drawer"),overlay=$("overlay"),closeButton=$("closeX");
  if(!burger||!drawer||!overlay){console.error("CINEVA v102: main menu elements missing");return;}
- if(window.__cinevaMenuControlsV102)return;
+ if(window.__cinevaMenuControlsV103)return;
  const saveAttr=(el,name)=>el.hasAttribute(name)?el.getAttribute(name):null;
  const restoreAttr=(el,name,value)=>value===null?el.removeAttribute(name):el.setAttribute(name,value);
  const saveStyle=el=>el.hasAttribute("style")?el.getAttribute("style"):null;
@@ -73,6 +73,7 @@
  }
  function finishClose(){
   clearTimeout(closeTimer);
+  burger.classList.remove("cineva-menu-trigger-open","menu-motion-active");
   drawer.classList.remove("open","cineva-menu-visible","cineva-menu-opening","cineva-menu-closing");
   overlay.classList.remove("open","cineva-menu-visible");
   document.documentElement.classList.remove("drawer-scroll-locked");
@@ -93,7 +94,6 @@
   drawer.classList.remove("cineva-menu-opening","cineva-menu-visible");
   drawer.classList.add("cineva-menu-closing");
   overlay.classList.remove("cineva-menu-visible");
-  burger.classList.remove("cineva-menu-trigger-open","menu-motion-active");
   burger.setAttribute("aria-expanded","false");
   burger.setAttribute("aria-label","باز کردن منوی اصلی");
   closeTimer=setTimeout(finishClose,370);
@@ -109,6 +109,6 @@
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&isOpen)closeMain();},true);
  window.addEventListener("resize",()=>{if(isOpen)finishClose();},{passive:true});
  window.__cinevaMainMenu={open:openMain,close:closeMain,get isOpen(){return isOpen;}};
- window.__cinevaMenuControlsV100={openMain,closeMain,get mainOpen(){return isOpen;}};
+ window.__cinevaMenuControlsV103={openMain,closeMain,get mainOpen(){return isOpen;}};
  burger.setAttribute("aria-expanded","false");
 })();
