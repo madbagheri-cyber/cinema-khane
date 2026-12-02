@@ -11673,7 +11673,7 @@ const v113SettingsIconKey="cineva:settings-icon";
 const v113SettingsIconMarkup={
   gear:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="5"/></svg>',
   sliders:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="7" cy="18" r="2" fill="var(--bg)"/></svg>',
-  orbit:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9" ry="4.5"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg>',
+  orbit:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9" ry="4.5"/><g class="v113-orbiting-dot"><circle cx="20" cy="12" r="1.5" fill="currentColor"/></g></svg>',
   spark:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-2.8L12 2Z"/><path d="m19 2 .7 2.3L22 5l-2.3.7L19 8l-.7-2.3L16 5l2.3-.7L19 2Z"/></svg>'
 };
 function v113ApplySettingsIcon(animate=v111SettingsPanel?.classList.contains("open")){
@@ -11712,9 +11712,8 @@ function v111PlaceSettingsPanel(){
   v111SettingsBox.style.setProperty("max-width","248px","important");
   v111SettingsBox.style.setProperty("pointer-events","auto","important");
   v111SettingsPanel.querySelectorAll("details.set-sec").forEach((section,index)=>{
-    section.style.setProperty("--v112-delay",(0.22+index*0.48)+"s");
-    section.style.setProperty("--v112-icon-delay",(0.34+index*0.48)+"s");
-    section.style.setProperty("--v112-body-delay",(0.38+index*0.48)+"s");
+    section.style.setProperty("--v113-delay",(0.12+index*0.16)+"s");
+    section.style.setProperty("--v113-icon-delay",(0.20+index*0.16)+"s");
   });
 }
 function v111OpenSettings(){
@@ -15011,6 +15010,11 @@ body.light #setPanel.editor .set-box{background:linear-gradient(160deg,#fff,#eef
 
 <style id="v113-settings-first-open-and-animated-icon">
 /* V113: ترتیب مرحله‌ای فقط هنگام ورود اولیه پنل؛ باز و بسته‌کردن هر بخش بدون مکث */
+#setPanel.editor.open details.set-sec[open]>.set-body,
+#setPanel.editor details.set-sec>.set-body{
+  opacity:1!important;transform:none!important;clip-path:none!important;animation:none!important;
+}
+
 #setPanel .set-head{padding-inline:0!important;padding-inline-end:0!important}
 #setPanel .set-head h2{margin:0!important}
 #setPanel .set-head p{display:none!important}
@@ -15049,12 +15053,12 @@ body.light #setPanel.editor .set-box{background:linear-gradient(160deg,#fff,#eef
 #settingsBtn.v113-icon-sliders svg circle:nth-of-type(2){animation-delay:.2s}
 #settingsBtn.v113-icon-sliders svg circle:nth-of-type(3){animation-delay:.4s}
 #settingsBtn.v113-icon-orbit svg ellipse{animation:v113Orbit 2.2s linear infinite;transform-box:fill-box;transform-origin:center}
-#settingsBtn.v113-icon-orbit svg circle:last-child{animation:v113OrbitDot 2.2s linear infinite;transform-box:fill-box;transform-origin:center}
+#settingsBtn.v113-icon-orbit svg .v113-orbiting-dot{animation:v113OrbitDot 2.2s linear infinite;transform-box:view-box;transform-origin:12px 12px}
 #settingsBtn.v113-icon-spark svg{animation:v113Spark 1.35s ease-in-out infinite}
 @keyframes v113GearSpin{to{transform:rotate(360deg)}}
 @keyframes v113SliderBounce{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 @keyframes v113Orbit{to{transform:rotate(360deg)}}
-@keyframes v113OrbitDot{to{transform:rotate(360deg) translateX(0)}}
+@keyframes v113OrbitDot{to{transform:rotate(360deg)}}
 @keyframes v113Spark{0%,100%{transform:scale(.92) rotate(-8deg)}50%{transform:scale(1.12) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){
   #settingsBtn[class*="v113-icon-"] svg{animation-duration:3.5s!important}
