@@ -1,9 +1,9 @@
-/* CINÉVA v146 — narrower drawer positioned just below header */
+/* CINÉVA v147 — drawer starts directly beneath header */
 (()=>{
  "use strict";
  const $=id=>document.getElementById(id);
  const burger=$("burger"),drawer=$("drawer"),overlay=$("overlay"),closeButton=$("closeX");
- if(!burger||!drawer||!overlay){console.error("CINEVA v146: main menu elements missing");return;}
+ if(!burger||!drawer||!overlay){console.error("CINEVA v147: main menu elements missing");return;}
  if(window.__cinevaMenuControlsV107)return;
  const saveStyle=el=>el.hasAttribute("style")?el.getAttribute("style"):null;
  const restoreStyle=(el,value)=>value===null?el.removeAttribute("style"):el.setAttribute("style",value);
@@ -21,9 +21,9 @@
   const available=Math.max(220,window.innerHeight-hh);
   const right=Math.max(14,Math.min(window.innerWidth-rect.right,window.innerWidth-width-14));
   Object.entries({
-   position:"fixed",top:(hh+12)+"px",right:right+"px",left:"auto",bottom:"auto",
+   position:"fixed",top:hh+"px",right:right+"px",left:"auto",bottom:"auto",
    width:width+"px",maxWidth:"calc(100vw - 28px)",
-   height:"auto",maxHeight:"calc(100dvh - "+(hh+24)+"px)",minHeight:"0",
+   height:"auto",maxHeight:"calc(100dvh - "+(hh+12)+"px)",minHeight:"0",
    padding:window.innerWidth<=480?"16px 14px":"18px 16px",
    borderRadius:"20px",
    overflowY:"auto",overflowX:"hidden",zIndex:"2147483100",display:"flex",
