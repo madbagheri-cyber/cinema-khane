@@ -13056,8 +13056,25 @@ setInterval(() => checkBackupAlert(false), 60*60*1000);
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
 const APP_VERSION = 145;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
-let appUpdateBusy = false;
+let appUpdateBusy = false, appUpdateReloadTimer = null;
 function updateStatusEl(){ return $("app-update-status"); }
+function readServiceWorkerVersion(worker){
+  if(!worker||typeof MessageChannel==="undefined")return Promise.resolve(0);
+  return new Promise(resolve=>{
+    let finished=false;
+    const channel=new MessageChannel();
+    const done=value=>{
+      if(finished)return;finished=true;clearTimeout(timer);
+      try{channel.port1.close();}catch{}
+      resolve(Number(value)||0);
+    };
+    channel.port1.onmessage=event=>done(event.data?.version);
+    const timer=setTimeout(()=>done(0),1600);
+    try{worker.postMessage({type:"GET_VERSION"},[channel.port2]);}
+    catch{done(0);}
+  });
+}
+function targetUpdateVersion(){return Math.max(APP_VERSION,Number(appUpdateInfo?.version||APP_VERSION));}
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");
   if(!btn)return;
@@ -13070,9 +13087,9 @@ function setHeaderUpdateState(state,label){
   btn.hidden=false;
   btn.classList.add("is-"+state);
   const titles={
-    new:"نسخه جدید پیدا شد؛ برای دانلود کلیک کنید",
+    new:"نسخه جدید پیدا شد؛ برای دریافت و نصب کلیک کنید",
     downloading:"در حال دریافت فایل‌های نسخه جدید",
-    ready:"نسخه جدید دانلود شد؛ برای نصب کلیک کنید",
+    ready:"نسخه جدید آماده نصب است؛ برای اعمال کلیک کنید",
     error:"دریافت نسخه جدید با مشکل روبه‌رو شد"
   };
   const labels={new:"نسخه جدید",downloading:"در حال دانلود",ready:"آماده نصب",error:"خطای دریافت"};
@@ -13083,26 +13100,30 @@ function setHeaderUpdateState(state,label){
 function updateWorkerState(reg,worker){
   if(!worker)return;
   if(worker.state==="installing")setHeaderUpdateState("downloading");
-  worker.addEventListener("statechange",()=>{
-    if(worker.state==="installed"&&reg.waiting){
-      if(Number(appUpdateInfo?.version||0)>APP_VERSION)setHeaderUpdateState("ready");
-    }else if(worker.state==="redundant"&&Number(appUpdateInfo?.version||0)>APP_VERSION){
+  worker.addEventListener("statechange",async()=>{
+    if(worker.state==="installed"&&reg.waiting===worker){
+      const version=await readServiceWorkerVersion(worker);
+      setHeaderUpdateState(version===targetUpdateVersion()?"ready":"new");
+    }else if(worker.state==="redundant"){
       setHeaderUpdateState("new");
     }
   });
 }
 function attachUpdateRegistration(reg){
-  if(!reg||reg.__cinevaUpdateBound)return;
-  reg.__cinevaUpdateBound=true;
-  if(reg.waiting&&Number(appUpdateInfo?.version||0)>APP_VERSION)setHeaderUpdateState("ready");
-  if(reg.installing)updateWorkerState(reg,reg.installing);
-  reg.addEventListener("updatefound",()=>{
-    const worker=reg.installing;
-    if(worker&&Number(appUpdateInfo?.version||0)>APP_VERSION){
-      setHeaderUpdateState("downloading");
-      updateWorkerState(reg,worker);
-    }
-  });
+  if(!reg)return;
+  if(!reg.__cinevaUpdateBound){
+    reg.__cinevaUpdateBound=true;
+    if(reg.installing)updateWorkerState(reg,reg.installing);
+    reg.addEventListener("updatefound",()=>{
+      const worker=reg.installing;
+      if(worker){setHeaderUpdateState("downloading");updateWorkerState(reg,worker);}
+    });
+  }
+  if(reg.waiting){
+    readServiceWorkerVersion(reg.waiting).then(version=>{
+      if(reg.waiting)setHeaderUpdateState(version===targetUpdateVersion()?"ready":"new");
+    });
+  }
 }
 async function registerAppSW(){
   if(!("serviceWorker"in navigator))return null;
@@ -13114,6 +13135,7 @@ async function registerAppSW(){
       navigator.serviceWorker.__cinevaControllerBound=true;
       navigator.serviceWorker.addEventListener("controllerchange",()=>{
         if(appUpdateApproved){
+          clearTimeout(appUpdateReloadTimer);
           appUpdateApproved=false;
           try{location.reload();}catch{location.href="./";}
         }
@@ -13130,18 +13152,29 @@ async function checkAppUpdate(manual=false){
     const info=await res.json();
     appUpdateInfo=info;
     const remote=Number(info.version||0);
-    if(remote>APP_VERSION){
-      if(st)st.textContent=(info.name||("نسخه "+remote))+" · نسخه فعلی: "+APP_VERSION+" · برای دریافت، آیکون بالای صفحه را بزنید.";
-      const reg=appUpdateReg||("serviceWorker"in navigator?await navigator.serviceWorker.getRegistration():null);
-      if(reg){appUpdateReg=reg;attachUpdateRegistration(reg);}
-      if(reg?.waiting)setHeaderUpdateState("ready");
-      else if(reg?.installing)setHeaderUpdateState("downloading");
-      else setHeaderUpdateState("new");
-      if(manual)toast(reg?.waiting?"نسخه جدید دانلود شده و آماده نصب است":"نسخه جدید پیدا شد؛ برای دانلود روی آیکون بالای صفحه بزنید");
+    const reg=appUpdateReg||("serviceWorker"in navigator?await navigator.serviceWorker.getRegistration():null);
+    if(reg){
+      appUpdateReg=reg;attachUpdateRegistration(reg);
+      const activeVersion=await readServiceWorkerVersion(reg.active);
+      const waitingVersion=await readServiceWorkerVersion(reg.waiting);
+      const target=Math.max(APP_VERSION,remote);
+      const workerNeedsUpdate=activeVersion<APP_VERSION||(!!reg.waiting&&waitingVersion!==target);
+      if(remote>APP_VERSION||workerNeedsUpdate){
+        if(st)st.textContent=(info.name||("نسخه "+remote))+" · نسخه برنامه: "+APP_VERSION+" · نسخه کش: "+(activeVersion||"قدیمی/نامشخص");
+        if(reg.waiting&&waitingVersion===target)setHeaderUpdateState("ready");
+        else if(reg.installing)setHeaderUpdateState("downloading");
+        else setHeaderUpdateState("new");
+        if(manual)toast(reg.waiting&&waitingVersion===target?"نسخه جدید آماده نصب است":"نسخه جدید پیدا شد؛ برای دریافت و نصب روی آیکن بالا بزنید");
+        return info;
+      }
+    }else if(remote>APP_VERSION){
+      if(st)st.textContent=(info.name||("نسخه "+remote))+" · نسخه فعلی: "+APP_VERSION;
+      setHeaderUpdateState("new");
+      if(manual)toast("نسخه جدید پیدا شد؛ برای دریافت روی آیکن بالا بزنید");
       return info;
     }
     setHeaderUpdateState("hidden");
-    if(st)st.textContent="برنامه به‌روز است · نسخه "+APP_VERSION;
+    if(st)st.textContent="برنامه و فایل‌های کش به‌روز هستند · نسخه "+APP_VERSION;
     if(manual)toast("سینماخانه به‌روز است");
     return null;
   }catch(e){
@@ -13152,16 +13185,14 @@ async function checkAppUpdate(manual=false){
   }
 }
 function waitForUpdateInstall(reg,worker){
-  if(reg.waiting)return Promise.resolve(true);
-  if(!worker)worker=reg.installing;
-  if(!worker)return Promise.resolve(!!reg.waiting);
+  if(!worker)return Promise.resolve(false);
+  if(worker.state==="installed"&&reg.waiting===worker)return Promise.resolve(true);
   return new Promise(resolve=>{
     let finished=false;
     const done=ok=>{if(finished)return;finished=true;clearInterval(poll);clearTimeout(timer);resolve(!!ok);};
     const check=()=>{
-      if(reg.waiting){done(true);return;}
+      if(worker.state==="installed"&&reg.waiting===worker){done(true);return;}
       if(worker.state==="redundant"){done(false);return;}
-      if(worker.state==="installed"){setTimeout(()=>done(!!reg.waiting),250);}
     };
     const poll=setInterval(check,200);
     const timer=setTimeout(()=>done(false),120000);
@@ -13171,15 +13202,21 @@ function waitForUpdateInstall(reg,worker){
 }
 async function activateDownloadedUpdate(reg){
   if(!reg?.waiting)throw new Error("نسخه دانلودشده برای فعال‌سازی آماده نیست");
+  const version=await readServiceWorkerVersion(reg.waiting);
+  if(version!==targetUpdateVersion())throw new Error("نسخه فایل‌های کش با نسخه برنامه یکی نیست؛ از فعال‌سازی نسخه قدیمی جلوگیری شد");
   setHeaderUpdateState("ready");
   const st=updateStatusEl();
-  if(st)st.textContent="دانلود کامل شد؛ در حال فعال‌سازی نسخه جدید…";
-  await new Promise(resolve=>setTimeout(resolve,900));
+  if(st)st.textContent="دانلود نسخه "+version+" کامل شد؛ در حال فعال‌سازی…";
+  await new Promise(resolve=>setTimeout(resolve,450));
   appUpdateApproved=true;
   try{
     reg.waiting.postMessage({type:"SKIP_WAITING"});
-    toast("نسخه جدید دریافت شد؛ در حال اعمال تغییرات…");
-  }catch(e){appUpdateApproved=false;throw e;}
+    clearTimeout(appUpdateReloadTimer);
+    appUpdateReloadTimer=setTimeout(()=>{
+      if(appUpdateApproved){appUpdateApproved=false;try{location.reload();}catch{location.href="./";}}
+    },8000);
+    toast("نسخه "+version+" آماده اعمال است؛ صفحه پس از فعال‌سازی تازه می‌شود");
+  }catch(e){appUpdateApproved=false;clearTimeout(appUpdateReloadTimer);throw e;}
 }
 async function startUpdateDownload(){
   if(appUpdateBusy)return;
@@ -13189,39 +13226,39 @@ async function startUpdateDownload(){
     const reg=appUpdateReg||await registerAppSW();
     if(!reg)throw new Error("مرورگر از به‌روزرسانی امن پشتیبانی نمی‌کند");
     appUpdateReg=reg;attachUpdateRegistration(reg);
-    if(reg.waiting){await activateDownloadedUpdate(reg);return;}
-    const updateFound=new Promise(resolve=>{
-      if(reg.installing){resolve(reg.installing);return;}
-      reg.addEventListener("updatefound",()=>resolve(reg.installing||null),{once:true});
-    });
-    await reg.update();
-    if(reg.waiting){await activateDownloadedUpdate(reg);return;}
-    let worker=reg.installing||await Promise.race([updateFound,new Promise(resolve=>setTimeout(()=>resolve(null),15000))]);
-    if(reg.waiting){await activateDownloadedUpdate(reg);return;}
-    if(worker&&await waitForUpdateInstall(reg,worker)){
-      await activateDownloadedUpdate(reg);
-      return;
+    const target=targetUpdateVersion();
+    if(reg.waiting&&await readServiceWorkerVersion(reg.waiting)===target){
+      await activateDownloadedUpdate(reg);return;
     }
-    if(reg.waiting){await activateDownloadedUpdate(reg);return;}
-    throw new Error("مرورگر فایل جدید را برای نصب آماده نکرد؛ وضعیت ثبت Service Worker بررسی شود");
+    const beforeWaiting=reg.waiting;
+    let foundResolve;
+    const updateFound=new Promise(resolve=>{foundResolve=resolve;});
+    if(reg.installing)foundResolve(reg.installing);
+    else reg.addEventListener("updatefound",()=>foundResolve(reg.installing||null),{once:true});
+    await reg.update();
+    let worker=reg.installing||await Promise.race([updateFound,new Promise(resolve=>setTimeout(()=>resolve(null),18000))]);
+    if(worker&&!await waitForUpdateInstall(reg,worker))throw new Error("نصب فایل‌های جدید کامل نشد");
+    if(!reg.waiting||reg.waiting===beforeWaiting){
+      const latest=reg.waiting?await readServiceWorkerVersion(reg.waiting):0;
+      if(latest!==target)throw new Error("مرورگر هنوز فایل‌های نسخه "+target+" را دریافت نکرده است؛ نسخه قدیمی فعال نشد");
+    }
+    const waitingVersion=await readServiceWorkerVersion(reg.waiting);
+    if(waitingVersion!==target)throw new Error("نسخه آماده نصب با نسخه برنامه مطابقت ندارد");
+    await activateDownloadedUpdate(reg);
   }catch(e){
     console.warn("startUpdateDownload",e);
-    appUpdateApproved=false;setHeaderUpdateState("error");
-    toast("دریافت یا نصب نسخه جدید ناموفق بود؛ دوباره تلاش کن");
+    appUpdateApproved=false;clearTimeout(appUpdateReloadTimer);
+    setHeaderUpdateState("error");
+    toast("دریافت یا نصب نسخه جدید ناموفق بود؛ نسخه قبلی دست‌نخورده ماند");
   }finally{appUpdateBusy=false;}
 }
 async function installAppUpdate(){
-  const reg=appUpdateReg||("serviceWorker"in navigator?await navigator.serviceWorker.getRegistration():null);
-  if(!reg?.waiting){
-    setHeaderUpdateState("new");
-    toast("نسخه جدید هنوز آماده نصب نیست");
-    return;
-  }
-  appUpdateReg=reg;
-  appUpdateApproved=true;
-  const st=updateStatusEl();if(st)st.textContent="در حال نصب نسخه جدید؛ آرشیو شخصی شما حفظ می‌شود…";
-  try{reg.waiting.postMessage({type:"SKIP_WAITING"});}
-  catch(e){appUpdateApproved=false;toast("فعال‌سازی نسخه جدید ممکن نشد");}
+  try{
+    const reg=appUpdateReg||("serviceWorker"in navigator?await navigator.serviceWorker.getRegistration():null);
+    if(!reg?.waiting){setHeaderUpdateState("new");toast("نسخه جدید هنوز آماده نصب نیست");return;}
+    appUpdateReg=reg;
+    await activateDownloadedUpdate(reg);
+  }catch(e){console.warn("installAppUpdate",e);setHeaderUpdateState("error");toast("نسخه آماده نصب با نسخه برنامه مطابقت ندارد");}
 }
 function bindAppUpdateUI(){
   const btn=$("app-update-check");
@@ -13230,8 +13267,9 @@ function bindAppUpdateUI(){
   if(headerBtn&&!headerBtn.dataset.bound){
     headerBtn.dataset.bound="1";
     headerBtn.onclick=()=>{
-      if(headerBtn.classList.contains("is-new")||headerBtn.classList.contains("is-error"))startUpdateDownload();
-    };  }
+      if(headerBtn.classList.contains("is-new")||headerBtn.classList.contains("is-error")||headerBtn.classList.contains("is-ready"))startUpdateDownload();
+    };
+  }
   const ver=$("app-version-label");if(ver)ver.textContent="نسخه فعلی: "+APP_VERSION;
 }
 bindAppUpdateUI();
