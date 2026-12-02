@@ -3721,12 +3721,19 @@ body>#quickRefreshPop .v87-refresh-actions button svg{width:17px!important;heigh
 }
 </style>
 
-<style id="v89-stable-menu-layering">
-/* v89: keep the burger in its original header; lift the header above the blur layer. */
-header{z-index:2147483001!important}
+<style id="v90-independent-main-menu-layer">
+/* v90: main menu owns its own trigger/layers and does not depend on refresh popup. */
+html.drawer-scroll-locked{overflow:hidden!important;overscroll-behavior:none!important}
+body.drawer-scroll-locked{position:static!important;top:auto!important}
 #overlay.overlay{z-index:2147482990!important}
 #drawer.drawer{z-index:2147482995!important}
-/* The refresh popup is portalled to body and positioned by its own trigger. */
+body>#burger[aria-expanded="true"]{
+ position:fixed!important;z-index:2147483000!important;
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ filter:none!important;-webkit-filter:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Refresh picker remains a separate, compact portal. */
 body>#quickRefreshPop.v66-refresh-pop{
  position:fixed!important;z-index:2147483100!important;
  width:156px!important;max-width:calc(100vw - 16px)!important;min-width:0!important;
@@ -5286,16 +5293,29 @@ const qend = () => { if (!qdrag) return; qdrag.row.classList.remove("dragging");
 document.addEventListener("pointerup", qend); document.addEventListener("pointercancel", qend);
 document.addEventListener("click", e => { const q = e.target.closest("[data-qopen]"); if (q) openDetail(Number(q.dataset.qopen)); });
 
-/* ================= منوی اصلی — بازشدن سبک از زیر دکمه ================= */
+/* ================= منوی اصلی مستقل از بروزرسانی ================= */
 const drawer = $("drawer"), overlay = $("overlay"), burger = $("burger");
 let drawerLockedScrollY = 0;
+let burgerHomeParent = null, burgerHomeNext = null, burgerHomeStyle = null;
 const openDrawer = () => {
- if(!drawer||!overlay||!burger)return;
+ if(!drawer||!overlay||!burger||drawer.classList.contains("open"))return;
  drawerLockedScrollY = window.scrollY || window.pageYOffset || 0;
  const r=burger.getBoundingClientRect();
+ /* Move only the burger trigger to the viewport layer. No refresh-menu state or handlers are involved. */
+ if(burger.parentNode!==document.body){
+  burgerHomeParent=burger.parentNode;
+  burgerHomeNext=burger.nextSibling;
+  burgerHomeStyle=burger.getAttribute("style");
+  document.body.appendChild(burger);
+ }
+ burger.style.setProperty("position","fixed","important");
+ burger.style.setProperty("top",r.top+"px","important");
+ burger.style.setProperty("left",r.left+"px","important");
+ burger.style.setProperty("right","auto","important");
+ burger.style.setProperty("bottom","auto","important");
+ burger.style.setProperty("z-index","2147483000","important");
+ burger.style.setProperty("pointer-events","auto","important");
  document.documentElement.classList.add("drawer-scroll-locked");
- document.body.style.top = "-" + drawerLockedScrollY + "px";
- document.body.classList.add("drawer-scroll-locked");
  const menuWidth=Math.min(380,window.innerWidth*.92);
  const right=Math.max(8,Math.min(window.innerWidth-r.right,window.innerWidth-menuWidth-8));
  drawer.style.top=Math.max(8,r.bottom+7)+"px";
@@ -5305,31 +5325,31 @@ const openDrawer = () => {
  drawer.style.height="auto";
  drawer.style.maxHeight="calc(100dvh - "+Math.max(8,r.bottom+19)+"px)";
  burger.setAttribute("aria-expanded","true");
- drawer.classList.add("open"); overlay.classList.add("open"); burger.classList.add("menu-motion-active");
+ drawer.classList.add("open");
+ overlay.classList.add("open");
+ burger.classList.add("menu-motion-active");
 };
 const closeDrawer = () => {
  if(!drawer||!overlay||!burger)return;
- drawer.classList.remove("open"); overlay.classList.remove("open"); burger.classList.remove("menu-motion-active");
+ drawer.classList.remove("open");
+ overlay.classList.remove("open");
+ burger.classList.remove("menu-motion-active");
  burger.setAttribute("aria-expanded","false");
  document.documentElement.classList.remove("drawer-scroll-locked");
- document.body.classList.remove("drawer-scroll-locked");
- document.body.style.top = "";
- window.scrollTo(0, drawerLockedScrollY);
  drawer.style.top="";drawer.style.right="";drawer.style.left="";drawer.style.bottom="";drawer.style.height="";drawer.style.maxHeight="";
+ if(burgerHomeParent){
+  burgerHomeParent.insertBefore(burger,burgerHomeNext&&burgerHomeNext.parentNode===burgerHomeParent?burgerHomeNext:null);
+  burgerHomeParent=null;burgerHomeNext=null;
+  if(burgerHomeStyle===null)burger.removeAttribute("style");else burger.setAttribute("style",burgerHomeStyle);
+  burgerHomeStyle=null;
+ }
+ window.scrollTo(0,drawerLockedScrollY);
 };
 burger.setAttribute("aria-expanded","false");
 burger.onclick = () => drawer.classList.contains("open") ? closeDrawer() : openDrawer();
 $("closeX").onclick = closeDrawer;
 overlay.onclick = closeDrawer;
 window.addEventListener("resize",()=>{if(drawer.classList.contains("open"))closeDrawer();},{passive:true});
-
-document.querySelectorAll(".nav-item[data-tab]").forEach(b => b.onclick = () => {
-  tab = b.dataset.tab;
-  sort = tab === "watchlist" ? "prio" : (sort === "prio" ? "added" : sort);
-  document.querySelectorAll(".nav-item[data-tab]").forEach(x => x.classList.toggle("active", x === b));
-  render(); closeDrawer();
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeDrawer(); closeAll(); } });
 
 function navPush(label, fn){
   window.__navStack = window.__navStack || [];
@@ -12692,7 +12712,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 89;
+const APP_VERSION = 90;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
