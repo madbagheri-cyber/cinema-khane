@@ -4100,7 +4100,7 @@ body>#burger[aria-expanded="true"]{
     <details class="set-sec" open>
       <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6M14 7h6M4 17h10M18 17h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></span>آپدیت برنامه</summary>
       <div class="set-body">
-        <p class="set-lead">نسخه جدید از سرور بررسی و نصب می‌شود. آرشیو و داده‌های شما پاک نمی‌شود.</p>
+        <p class="set-lead">نسخه برنامه را بررسی و در صورت انتشار، نصب کنید. اطلاعات آرشیو محفوظ می‌ماند.</p>
         <small id="app-version-label" class="hint" style="display:block;margin-bottom:8px;font-weight:800">نسخه فعلی: —</small>
         <div class="actions">
           <button type="button" class="btn btn-primary btn-mini" id="app-update-check">بررسی و نصب آپدیت</button>
@@ -4112,7 +4112,7 @@ body>#burger[aria-expanded="true"]{
     <details class="set-sec">
       <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>اطلاعات و تکمیل آرشیو</summary>
       <div class="set-body">
-        <p class="set-lead">فیلدهای ناقص عنوان‌ها از منابع آنلاین تکمیل می‌شوند. مقادیری که خودتان ویرایش کرده‌اید جایگزین نمی‌شوند. نام عوامل فقط به انگلیسی نگهداری می‌شود.</p>
+        <p class="set-lead">اطلاعات ناقص فیلم‌ها و سریال‌ها را تکمیل کنید. ویرایش‌های دستی شما حفظ می‌شوند.</p>
         <div class="actions">
           <button type="button" class="btn btn-primary btn-mini" id="update-all-movies">تکمیل اطلاعات فیلم‌ها</button>
           <button type="button" class="btn btn-ghost btn-mini" id="series-refresh-settings">بروزرسانی سریال‌ها</button>
@@ -4121,7 +4121,7 @@ body>#burger[aria-expanded="true"]{
         <label class="set-row"><input type="checkbox" id="op-shots"><span>دریافت خودکار شات هنگام افزودن عنوان</span></label>
         <label class="set-row"><input type="checkbox" id="op-coll"><span>افزودن خودکار سایر قسمت‌های مجموعه به صف تماشا</span></label>
         <details class="set-sub"><summary>کلیدهای اختیاری منابع</summary>
-          <p class="set-lead" style="margin-top:8px">بدون کلید نیز منابع رایگان فعال‌اند. با کلید، پوشش امتیاز و متادیتا بیشتر می‌شود.</p>
+          <p class="set-lead" style="margin-top:8px">اتصال کلیدها اختیاری است و پوشش اطلاعات را افزایش می‌دهد.</p>
           <div class="field" style="margin:6px 0"><label>TMDB</label><input id="tm-key" placeholder="API Key" dir="ltr"></div>
           <div class="field" style="margin:6px 0"><label>OMDb</label><input id="omdb-key" placeholder="API Key" dir="ltr"></div>
           <div class="field" style="margin:6px 0"><label>Trakt Client-ID</label><input id="trakt-key" placeholder="Client ID" dir="ltr"></div>
@@ -4133,11 +4133,11 @@ body>#burger[aria-expanded="true"]{
     <details class="set-sec">
       <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>پشتیبان‌گیری</summary>
       <div class="set-body">
-        <p class="set-lead">پشتیبان اصلی روی پوشهٔ دستگاه و در صورت تمایل در تلگرام یا Google Drive نگهداری می‌شود.</p>
+        <p class="set-lead">از آرشیو خود در دستگاه یا فضای ابری نسخهٔ پشتیبان تهیه کنید.</p>
 
         <div class="set-group">
           <h4>۱) پوشهٔ دستگاه</h4>
-          <p class="g-hint">حداکثر سه فایل با نام تاریخ و ساعت در پوشه‌ای که انتخاب می‌کنید نگهداری می‌شود.</p>
+          <p class="g-hint">سه نسخهٔ اخیر با تاریخ و ساعت در پوشهٔ انتخابی ذخیره می‌شوند.</p>
           <div class="note" id="bk-folder-box"></div>
           <div class="actions" style="margin-top:10px">
             <button type="button" class="btn btn-primary btn-mini" id="bk-folder-btn">انتخاب پوشه</button>
@@ -4156,7 +4156,7 @@ body>#burger[aria-expanded="true"]{
 
         <div class="set-group">
           <h4>۲) بایگانی تلگرام</h4>
-          <p class="g-hint">پس از افزودن عنوان، پیشنهاد ارسال نسخهٔ پشتیبان نمایش داده می‌شود. ارسال دستی نیز از همین بخش ممکن است.</p>
+          <p class="g-hint">می‌توانید پس از افزودن عنوان، نسخهٔ پشتیبان را به کانال یا گروه ارسال کنید.</p>
           <label class="set-row"><input type="checkbox" id="tg-on"><span>پیشنهاد ارسال پس از افزودن عنوان</span></label>
           <div class="field" style="margin:6px 0"><label>توکن ربات</label><input id="tg-token" dir="ltr" placeholder="123456:ABC…" autocomplete="off"></div>
           <div class="field" style="margin:6px 0"><label>شناسه کانال یا گروه</label><input id="tg-chat" dir="ltr" placeholder="-100… یا @name"></div>
@@ -4168,7 +4168,7 @@ body>#burger[aria-expanded="true"]{
 
         <div class="set-group">
           <h4>۳) Google Drive</h4>
-          <p class="g-hint">ذخیره در حساب گوگل؛ نیازمند Client ID و اتصال امن (https).</p>
+          <p class="g-hint">برای ذخیره و بازیابی در Google Drive، Client ID و اتصال امن لازم است.</p>
           <div class="field" style="margin:8px 0 6px"><input id="gd-client" placeholder="Client ID گوگل" dir="ltr"></div>
           <div class="actions">
             <button type="button" class="btn btn-ghost btn-mini" id="gd-connect">اتصال</button>
@@ -4187,11 +4187,11 @@ body>#burger[aria-expanded="true"]{
     <details class="set-sec">
       <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>هشدارها و یادآوری</summary>
       <div class="set-body">
-        <p class="set-lead">یادآوری پخش قسمت/فیلم و هشدار قدیمی شدن نسخهٔ پشتیبان را از اینجا مدیریت کنید.</p>
+        <p class="set-lead">اعلان انتشار آثار و یادآوری تهیهٔ نسخهٔ پشتیبان را مدیریت کنید.</p>
 
         <div class="set-group">
           <h4>یادآوری قسمت و فیلم جدید</h4>
-          <p class="g-hint">اگر تاریخ پخش امروز یا فردا باشد، یا فصل/قسمت جدیدی پیدا شود، اعلان نشان داده می‌شود.</p>
+          <p class="g-hint">برای تاریخ پخش و انتشار قسمت‌های جدید اعلان دریافت کنید.</p>
           <label class="set-row"><input type="checkbox" id="alert-notify"><span>فعال‌سازی یادآوری پخش و قسمت جدید</span></label>
           <div class="actions" style="margin-top:8px">
             <button type="button" class="btn btn-ghost btn-mini" id="alert-notify-perm">اجازهٔ اعلان سیستم</button>
@@ -4201,7 +4201,7 @@ body>#burger[aria-expanded="true"]{
 
         <div class="set-group">
           <h4>هشدار بکاپ قدیمی</h4>
-          <p class="g-hint">اگر تا چند روز نسخهٔ پشتیبان نگیرید، هنگام باز کردن برنامه هشدار می‌گیرید.</p>
+          <p class="g-hint">در صورت تأخیر در تهیهٔ نسخهٔ پشتیبان، هشدار دریافت کنید.</p>
           <label class="set-row"><input type="checkbox" id="alert-backup"><span>هشدار اگر مدتی بکاپ نگرفته‌ام</span></label>
           <div class="field" style="margin:8px 0 0">
             <label>حداکثر فاصله بدون بکاپ (روز)</label>
@@ -4221,7 +4221,7 @@ body>#burger[aria-expanded="true"]{
     <details class="set-sec">
       <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M17 3h4v4"/></svg></span>ظاهر و نمایش</summary>
       <div class="set-body">
-        <p class="set-lead">حالت رنگی و تراکم کارت‌ها را متناسب با اندازهٔ صفحه انتخاب کنید.</p>
+        <p class="set-lead">پوسته، اندازهٔ کارت‌ها و میزان انیمیشن را تنظیم کنید.</p>
         <h4 style="margin:0 0 6px;font-size:.84rem">پوسته</h4>
         <div class="set-theme-row">
           <button type="button" id="theme-dark" data-theme-set="dark">تیره</button>
@@ -4236,7 +4236,7 @@ body>#burger[aria-expanded="true"]{
         <div class="actions" style="margin-top:12px">
           <button type="button" class="btn btn-ghost btn-mini" id="resetBtn">بازگشت به داده‌های نمونه</button>
         </div>
-        <p class="set-lead" style="margin-top:10px">بازگشت به نمونه، آرشیو فعلی را جایگزین می‌کند؛ پیش از آن یک نسخهٔ محلی ذخیره می‌شود.</p>
+        <p class="set-lead" style="margin-top:10px">با این گزینه، داده‌های نمونه جایگزین آرشیو فعلی می‌شوند؛ ابتدا نسخه‌ای محلی ذخیره خواهد شد.</p>
       </div>
     </details>
   </div>
@@ -11678,8 +11678,8 @@ function v111PlaceSettingsPanel(){
   v111SettingsBox.style.setProperty("max-width","248px","important");
   v111SettingsBox.style.setProperty("pointer-events","auto","important");
   v111SettingsPanel.querySelectorAll("details.set-sec").forEach((section,index)=>{
-    section.style.setProperty("--v114-delay",(0.10+index*0.16)+"s");
-    section.style.setProperty("--v114-icon-delay",(0.16+index*0.16)+"s");
+    section.style.setProperty("--v114-delay",(0.08+index*0.095)+"s");
+    section.style.setProperty("--v114-icon-delay",(0.13+index*0.095)+"s");
   });
 }
 function v111OpenSettings(){
@@ -12920,7 +12920,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 115;
+const APP_VERSION = 116;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -14395,6 +14395,71 @@ window.addEventListener("hashchange", fromHash);
 @media(prefers-reduced-motion:reduce){
   #settingsBtn.v114-settings-active svg path,
   #settingsBtn.v114-settings-active svg circle{animation:none!important}
+}
+</style>
+
+
+<style id="v116-settings-refined">
+/* نسخه ۱۱۶: حذف کامل کنترل بستن و نشانگر فلش؛ ورود نرم و مرحله‌ای */
+#setPanel .set-head{padding-inline:0!important;padding-inline-end:0!important;position:relative!important}
+#setPanel .set-head button,
+#setPanel .set-head .v66-settings-close,
+#setPanel #settingsClose,
+#setPanel .set-head [aria-label*="بستن"],
+#setPanel .set-head [title*="بستن"],
+#setPanel .set-head [aria-label*="Close"],
+#setPanel .set-head [title*="Close"]{display:none!important;visibility:hidden!important}
+#setPanel .set-head::before,
+#setPanel .set-head::after{content:none!important;display:none!important}
+#setPanel.editor .set-box{
+  transform-origin:top left!important;
+  transition:opacity .26s ease,transform .34s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease!important;
+}
+#setPanel.editor:not(.open) .set-box{opacity:0!important;transform:translateY(-9px) scale(.985)!important}
+#setPanel.editor.open .set-box{opacity:1!important;transform:translateY(0) scale(1)!important}
+#setPanel.editor.v114-settings-opening details.set-sec{
+  animation:v116SectionIn .42s cubic-bezier(.18,.78,.22,1) var(--v114-delay,.08s) both!important;
+}
+#setPanel.editor.v114-settings-opening details.set-sec>summary .set-ico{
+  animation:v116IconIn .38s cubic-bezier(.18,.78,.22,1) var(--v114-icon-delay,.13s) both!important;
+}
+#setPanel.editor.v114-settings-opening .set-head h2{
+  animation:v116HeadingIn .4s ease-out .03s both!important;
+}
+@keyframes v116SectionIn{
+  0%{opacity:0;transform:translateY(12px) scale(.985);filter:blur(2px)}
+  65%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes v116IconIn{
+  0%{opacity:0;transform:translateY(5px) scale(.78) rotate(-8deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+@keyframes v116HeadingIn{
+  from{opacity:0;transform:translateY(-5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+/* فلش حذف شد؛ وضعیت بازبودن با خط ظریف مشخص می‌شود */
+#setPanel.editor details.set-sec>summary::after{content:none!important;display:none!important}
+#setPanel.editor details.set-sec>summary{
+  position:relative!important;padding-inline-end:11px!important;
+}
+#setPanel.editor details.set-sec[open]>summary{
+  box-shadow:inset 3px 0 0 rgba(82,218,208,.72)!important;
+  color:#83e5de!important;
+}
+#setPanel.editor details.set-sec:not([open])>summary{
+  box-shadow:inset 0 0 0 transparent!important;
+}
+#setPanel.editor .set-lead,
+#setPanel.editor .set-group>.g-hint{
+  font-size:.68rem!important;line-height:1.75!important;letter-spacing:0!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #setPanel.editor .set-box,
+  #setPanel.editor.v114-settings-opening details.set-sec,
+  #setPanel.editor.v114-settings-opening details.set-sec>summary .set-ico,
+  #setPanel.editor.v114-settings-opening .set-head h2{animation:none!important;transition:none!important;filter:none!important;transform:none!important;opacity:1!important}
 }
 </style>
 
