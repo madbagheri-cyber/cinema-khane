@@ -10367,7 +10367,7 @@ window.fillOpts = () => { $("op-shots").checked = prefs.autoShots !== false; $("
 $("op-shots").onchange = e => { prefs.autoShots = e.target.checked; savePrefs(); };
 $("op-coll").onchange = e => { prefs.autoCollection = e.target.checked; savePrefs(); };
 if ($("op-sim")) $("op-sim").onchange = e => { prefs.similar = false; savePrefs(); };
-$("series-refresh-settings").onclick = () => { $("setPanel").classList.remove("open"); refreshAllSeries(); };
+$("series-refresh-settings").onclick = () => refreshAllSeries($("series-refresh-settings"));
 window.fillOpts();
 
 
@@ -14028,7 +14028,7 @@ async function refreshAllMovies(){
   if (!list.length){ toast('فیلمی در آرشیو نیست'); return; }
   movieUpdateBusy = true;
   if (btn) btn.disabled = true;
-  try{ $("setPanel")?.classList.remove("open"); }catch{}
+  /* پنجره تنظیمات هنگام اجرای تکمیل اطلاعات باز می‌ماند. */
   let filled = 0, shots = 0, stillLeft = 0, fail = 0, namesLeft = 0, skippedShots = 0;
   jobStart("movies", "🎬 تکمیل اطلاعات فیلم‌ها", `شروع · ${list.length.toLocaleString("fa-IR")} فیلم`);
   if (status) status.textContent = `در حال تکمیل ${list.length.toLocaleString("fa-IR")} فیلم…`;
@@ -14091,7 +14091,7 @@ async function refreshAllSeries(button=$('series-refresh-top')){
  const list=data.filter(x=>isSeries(x));if(!list.length){toast('سریالی در آرشیو نیست');return;}
  if(seriesRefreshBusy)return toast("بروزرسانی سریال‌ها در حال اجراست");
  seriesRefreshBusy=true;if(button){button.disabled=true;button.classList.add('refreshing');}
- try{ $("setPanel")?.classList.remove("open"); }catch{}
+ /* پنجره تنظیمات هنگام اجرای بروزرسانی سریال‌ها باز می‌ماند. */
  let ok=0,fail=0,addedEpisodes=0,datesFixed=0,shotsAdded=0,namesLeft=0;
  jobStart("series", "📺 بروزرسانی سریال‌ها", `شروع · ${list.length.toLocaleString("fa-IR")} سریال`);
  toast(`در حال بروزرسانی کامل ${list.length} سریال…`);
@@ -14280,9 +14280,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-theme-set]");
   if (!t) return;
   const mode = t.dataset.themeSet;
-  if (mode === "light") document.body.classList.add("light");
-  else document.body.classList.remove("light");
-  try{ localStorage.setItem(KEY+":theme", document.body.classList.contains("light") ? "light" : "dark"); }catch{}
+  settings.theme = mode === "light" ? "light" : "dark";
+  saveSettings();
   try{ applyTheme(); }catch{}
   try{ paintSetAppearance(); }catch{}
 });
@@ -16629,6 +16628,53 @@ body.cineva-global-locked #overlay.overlay{
 </style>
 
 
+
+
+
+<!-- v155-settings-sections-functional -->
+<style id="v155-settings-sections-functional">
+/* نسخه ۱۵۵: کلیک داخل کادر تنظیمات در تمام کنترل‌ها فعال می‌ماند. */
+#setPanel.editor{pointer-events:none!important}
+#setPanel.editor.open .set-box{pointer-events:auto!important;touch-action:pan-y!important}
+#setPanel.editor.open .set-box *{pointer-events:auto}
+#setPanel.editor.open .set-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+</style>
+<script id="v155-settings-sections-functional">
+(()=> {
+ "use strict";
+ const panel=document.getElementById("setPanel");
+ const box=panel?.querySelector(".set-box");
+ const trigger=document.getElementById("settingsBtn");
+ if(!panel||!box||panel.dataset.v155Functional)return;
+ panel.dataset.v155Functional="1";
+ const isInside=(event)=>{
+  const path=typeof event.composedPath==="function"?event.composedPath():[];
+  return path.includes(box)||path.includes(trigger)||
+   (event.target instanceof Element&&!!event.target.closest("#setPanel .set-box,#settingsBtn"));
+ };
+ /* تنها لمس بیرون کادر باعث بسته شدن پنجره می‌شود. */
+ window.addEventListener("pointerdown",event=>{
+  if(!panel.classList.contains("open")||isInside(event))return;
+  panel.classList.remove("open","v114-settings-opening");
+  trigger?.classList.remove("v114-settings-active");
+  if(typeof window.v67SyncSettingsLock==="function")window.v67SyncSettingsLock();
+ },true);
+ /* اگر کلیک داخل پنجره به‌صورت delegated به سند برسد، مسیر واقعی آن حفظ می‌شود. */
+ document.addEventListener("click",event=>{
+  if(!panel.classList.contains("open"))return;
+  if(isInside(event))return;
+  panel.classList.remove("open","v114-settings-opening");
+  trigger?.classList.remove("v114-settings-active");
+  if(typeof window.v67SyncSettingsLock==="function")window.v67SyncSettingsLock();
+ },true);
+})();
+</script>
+
+<!-- v153-settings-trigger-pointerdown-exception -->
+<style id="v153-settings-trigger-pointerdown-exception">
+/* نسخه ۱۵۳: لمس آیکون تنظیمات نباید توسط قفل عمومی به‌عنوان کلیک بیرون تشخیص داده شود. */
+#settingsBtn{touch-action:manipulation!important}
+</style>
 <!-- v154-settings-interaction-boundary -->
 <style id="v154-settings-interaction-boundary">
 /* نسخه ۱۵۴: فقط کادر واقعی تنظیمات تعاملی است؛ فضای بیرون کلیک را به صفحه می‌رساند. */
@@ -16660,13 +16706,8 @@ body.cineva-global-locked #overlay.overlay{
  },{capture:true,passive:true});
 })();
 </script>
-
 </body>
 </html>
 
 
-<!-- v153-settings-trigger-pointerdown-exception -->
-<style id="v153-settings-trigger-pointerdown-exception">
-/* نسخه ۱۵۳: لمس آیکون تنظیمات نباید توسط قفل عمومی به‌عنوان کلیک بیرون تشخیص داده شود. */
-#settingsBtn{touch-action:manipulation!important}
-</style>
+
