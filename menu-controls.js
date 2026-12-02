@@ -67,7 +67,7 @@
   burger.classList.add("cineva-menu-trigger-open","menu-motion-active");
   burger.setAttribute("aria-expanded","true");
   burger.setAttribute("aria-label","بستن منوی اصلی");
-  drawer.classList.add("open","cineva-menu-visible","cineva-menu-opening");
+  drawer.classList.add("open","cineva-menu-opening");
   overlay.classList.add("open","cineva-menu-visible");
  }
  function finishClose(){
