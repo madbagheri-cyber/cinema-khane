@@ -3,7 +3,7 @@
  "use strict";
  const $=id=>document.getElementById(id);
  const burger=$("burger"),drawer=$("drawer"),overlay=$("overlay"),closeButton=$("closeX");
- if(!burger||!drawer||!overlay){console.error("CINEVA v144: main menu elements missing");return;}
+ if(!burger||!drawer||!overlay){console.error("CINEVA v145: main menu elements missing");return;}
  if(window.__cinevaMenuControlsV107)return;
  const saveStyle=el=>el.hasAttribute("style")?el.getAttribute("style"):null;
  const restoreStyle=(el,value)=>value===null?el.removeAttribute("style"):el.setAttribute("style",value);
