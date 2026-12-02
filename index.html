@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 105 | 2026-12-02 | continuous hamburger motion until drawer fully closes -->
+<!-- cinema_build: 107 | 2026-12-02 | continuous hamburger motion until drawer fully closes -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -12884,7 +12884,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 106;
+const APP_VERSION = 107;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -14007,7 +14007,7 @@ render();
 fromHash();
 window.addEventListener("hashchange", fromHash);
 </script>
-<script src="./menu-controls.js?v=106"></script>
+<script src="./menu-controls.js?v=107"></script>
 
 
 <style id="af6-collection-page-styles">body{--af6-glass:rgba(22,24,31,.72)}
@@ -14111,7 +14111,8 @@ window.addEventListener("hashchange", fromHash);
   transition:opacity .22s ease,visibility .22s ease!important;
 }
 #burger.menu-motion-active .burger-menu-lines path{
-  animation:none!important;transform:none!important;will-change:auto!important;
+  /* فقط transform:none!important باعث خنثی‌شدن حرکت خطوط می‌شد؛ حذف شد. */
+  will-change:transform!important;
 }
 @media(max-width:480px){
   #drawer.drawer{
@@ -14127,18 +14128,38 @@ window.addEventListener("hashchange", fromHash);
 </style>
 
 
-<style id="v106-single-engine-main-menu-motion">
-/* v106: the main-menu icon is animated only by the controller's Web Animations API.
-   Disable legacy CSS keyframes so they cannot compete for the SVG transform. */
-#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-top,
-#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-middle,
-#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-bottom{
-  animation:none!important;
+<style id="v107-continuous-main-menu-motion">
+/* v107: CSS keyframes are the sole motion engine; they remain active for the full open state. */
+#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path{
   transform-box:fill-box!important;
   transform-origin:center!important;
-  will-change:transform;
+  will-change:transform!important;
+}
+#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-top,
+#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-bottom{
+  animation:cinevaBurgerOuterV107 .62s ease-in-out infinite alternate!important;
+}
+#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-middle{
+  animation:cinevaBurgerMiddleV107 .62s ease-in-out infinite alternate!important;
+}
+#burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path.line-bottom{
+  animation-delay:.12s!important;
 }
 #burger.cineva-menu-trigger-open{color:#65e8df!important}
+@keyframes cinevaBurgerOuterV107{
+  from{transform:translateX(-6px)}
+  to{transform:translateX(6px)}
+}
+@keyframes cinevaBurgerMiddleV107{
+  from{transform:translateX(6px)}
+  to{transform:translateX(-6px)}
+}
+@media(prefers-reduced-motion:reduce){
+  /* حرکت طبق درخواست کاربر حذف نمی‌شود؛ فقط کمی آرام‌تر اجرا می‌شود. */
+  #burger.cineva-menu-trigger-open.menu-motion-active .burger-menu-lines path{
+    animation-duration:1.1s!important;
+  }
+}
 </style>
 </body>
 
