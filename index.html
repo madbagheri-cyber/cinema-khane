@@ -1,5 +1,7 @@
-cinema_build: 142 | 2026-12-02 | Swap add and refresh icons; refine compact pickerng="fa" dir="rtl">
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 <head>
+<!-- cinema_build: 143 | 2026-12-02 | Clean document structure; pin header and refine menu/settings lock -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
@@ -11821,6 +11823,8 @@ function v111PlaceSettingsPanel(){
 }
 function v111OpenSettings(){
   if(!v111SettingsPanel)return;
+  /* هر بار ورود به تنظیمات، تمام آکاردئون‌ها از نو بسته می‌شوند. */
+  v111SettingsPanel.querySelectorAll("details").forEach(section=>{section.open=false;});
   v111PlaceSettingsPanel();
   v111SettingsPanel.classList.add("open","v114-settings-opening");
   $("settingsBtn")?.classList.add("v114-settings-active");
@@ -14676,7 +14680,7 @@ window.addEventListener("hashchange", fromHash);
 @media(max-width:360px){.content-refresh-card{width:140px!important;height:72px!important}}
 </style>
 
-</body>
+
 
 
 
@@ -14843,7 +14847,7 @@ window.addEventListener("hashchange", fromHash);
 }
 </style>
 
-</html>
+
 
 <style id="af7-collection-layout-overrides">
 /* Version 7: compact personal list first, related suggestions below, no collection analytics */
@@ -16195,7 +16199,7 @@ header{position:sticky!important;z-index:80!important}
  if(window.__cinevaUniversalModalLock139)return;
  window.__cinevaUniversalModalLock139=true;
  const $=id=>document.getElementById(id);
- const html=document.documentElement,body=document.body;
+ const html=document.documentElement,body=document.body,siteHeader=document.querySelector("header");
  const drawer=$("drawer"),settings=$("setPanel"),add=$("addModal"),refresh=$("contentRefreshPanel");
  if(!drawer||!settings||!add||!body)return;
  let locked=false,scrollY=0,bodyStyle=null,syncQueued=false;
@@ -16209,6 +16213,7 @@ header{position:sticky!important;z-index:80!important}
   locked=true;scrollY=window.scrollY||window.pageYOffset||0;bodyStyle=saveBodyStyle();
   html.classList.add("cineva-global-locked");
   body.classList.add("cineva-global-locked");
+  if(siteHeader){siteHeader.classList.add("cineva-header-pinned");html.style.setProperty("--cineva-header-height",Math.ceil(siteHeader.getBoundingClientRect().height)+"px");}
   body.style.setProperty("--cineva-lock-top",(-scrollY)+"px");
   body.style.position="fixed";body.style.top=(-scrollY)+"px";
   body.style.left="0";body.style.right="0";body.style.width="100%";body.style.overflow="hidden";
@@ -16218,6 +16223,7 @@ header{position:sticky!important;z-index:80!important}
   locked=false;
   html.classList.remove("cineva-global-locked");
   body.classList.remove("cineva-global-locked");
+  siteHeader?.classList.remove("cineva-header-pinned");html.style.removeProperty("--cineva-header-height");
   body.style.removeProperty("--cineva-lock-top");
   if(bodyStyle){
    body.style.position=bodyStyle.position;body.style.top=bodyStyle.top;
@@ -16309,3 +16315,38 @@ header{position:sticky!important;z-index:80!important}
  window.__cinevaUniversalModalLock={sync,active,closeLayer,get locked(){return locked;}};
 })();
 </script>
+
+
+<style id="v143-header-visible-menu-lock">
+/* نسخه ۱۴۳: سربرگ هنگام بازبودن هر پنل در بالای صفحه ثابت و قابل مشاهده می‌ماند؛ تعامل پس‌زمینه قفل است. */
+body.cineva-global-locked header.cineva-header-pinned{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;
+  width:100%!important;z-index:2147483200!important;
+  pointer-events:none!important;
+}
+body.cineva-global-locked #overlay.overlay{
+  position:fixed!important;top:var(--cineva-header-height,0px)!important;
+  right:0!important;bottom:0!important;left:0!important;
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  pointer-events:auto!important;opacity:1!important;visibility:visible!important;
+}
+body.cineva-global-locked #drawer.drawer{
+  top:var(--cineva-header-height,0px)!important;
+  height:calc(100dvh - var(--cineva-header-height,0px))!important;
+  max-height:calc(100dvh - var(--cineva-header-height,0px))!important;
+  z-index:2147482995!important;
+}
+body.cineva-global-locked #burger[aria-expanded="true"]{
+  z-index:2147483000!important;pointer-events:none!important;
+}
+@media(max-height:520px){
+ body.cineva-global-locked #drawer.drawer{
+  height:calc(100vh - var(--cineva-header-height,0px))!important;
+  max-height:calc(100vh - var(--cineva-header-height,0px))!important;
+ }
+}
+</style>
+
+</body>
+</html>
