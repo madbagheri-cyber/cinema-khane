@@ -1,4 +1,4 @@
-/* CINÉVA v144 — persistent main drawer, header-pinned trigger, scroll-position preserving lock */
+/* CINÉVA v145 — compact drawer sizing with header-aware position */
 (()=>{
  "use strict";
  const $=id=>document.getElementById(id);
@@ -17,14 +17,17 @@
   if(!isOpen)return;
   const hh=headerHeight();
   const rect=burger.getBoundingClientRect();
-  const width=Math.min(360,Math.max(180,window.innerWidth-24));
-  const right=Math.max(8,Math.min(window.innerWidth-rect.right,window.innerWidth-width-8));
+  const width=Math.min(340,Math.max(180,window.innerWidth-28));
+  const available=Math.max(220,window.innerHeight-hh);
+  const right=Math.max(14,Math.min(window.innerWidth-rect.right,window.innerWidth-width-14));
   Object.entries({
-   position:"fixed",top:hh+"px",right:right+"px",left:"auto",bottom:"auto",
-   width:width+"px",maxWidth:"calc(100vw - 16px)",
-   height:"calc(100dvh - "+hh+"px)",maxHeight:"calc(100dvh - "+hh+"px)",
+   position:"fixed",top:(hh+available/2)+"px",right:right+"px",left:"auto",bottom:"auto",
+   width:width+"px",maxWidth:"calc(100vw - 28px)",
+   height:"auto",maxHeight:"78dvh",minHeight:"0",
+   padding:window.innerWidth<=480?"16px 14px":"18px 16px",
+   borderRadius:"20px",
    overflowY:"auto",overflowX:"hidden",zIndex:"2147483100",display:"flex",
-   opacity:"1",visibility:"visible",filter:"none",pointerEvents:"auto",transform:"none"
+   opacity:"1",visibility:"visible",filter:"none",pointerEvents:"auto"
   }).forEach(([key,value])=>drawer.style.setProperty(key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase()),value,"important"));
   Object.entries({
    position:"fixed",top:hh+"px",right:"0",bottom:"0",left:"0",
@@ -35,6 +38,7 @@
   burger.style.setProperty("z-index","2147483205","important");
   burger.style.setProperty("pointer-events","auto","important");
  }
+
  function openMain(){
   if(isOpen||isClosing)return;
   isOpen=true;
