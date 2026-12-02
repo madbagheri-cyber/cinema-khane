@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CINÉVA — سینوا</title>
-<!-- cinema_build: 114 | 2026-12-02 | restore v112 base; animate original settings icon while open; entrance-only stagger -->
+<!-- cinema_build: 117 | 2026-12-02 | restore v112 base; animate original settings icon while open; entrance-only stagger -->
 <meta name="theme-color" content="#0c1017">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -4090,38 +4090,43 @@ body>#burger[aria-expanded="true"]{
   </div>
 </div>
 
-<!-- تنظیمات (پنجره‌ی شناور) -->
+<!-- تنظیمات -->
 <div class="editor" id="setPanel">
   <div class="box form set-box">
-    <div class="set-head">
-      <h2>تنظیمات</h2>
-    </div>
+    <div class="set-head"><h2>تنظیمات</h2></div>
 
     <details class="set-sec" open>
-      <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6M14 7h6M4 17h10M18 17h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></span>آپدیت برنامه</summary>
+      <summary>
+        <span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6M14 7h6M4 17h10M18 17h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></span>
+        <span>به‌روزرسانی</span>
+        <span class="set-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
       <div class="set-body">
-        <p class="set-lead">نسخه برنامه را بررسی و در صورت انتشار، نصب کنید. اطلاعات آرشیو محفوظ می‌ماند.</p>
+        <p class="set-lead">نسخه تازه را بررسی و نصب کنید؛ آرشیو شما محفوظ می‌ماند.</p>
         <small id="app-version-label" class="hint" style="display:block;margin-bottom:8px;font-weight:800">نسخه فعلی: —</small>
-        <div class="actions">
-          <button type="button" class="btn btn-primary btn-mini" id="app-update-check">بررسی و نصب آپدیت</button>
-        </div>
+        <div class="actions"><button type="button" class="btn btn-primary btn-mini" id="app-update-check">بررسی به‌روزرسانی</button></div>
         <small id="app-update-status" class="hint" style="display:block;margin-top:8px;line-height:1.8"></small>
       </div>
     </details>
 
     <details class="set-sec">
-      <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>اطلاعات و تکمیل آرشیو</summary>
+      <summary>
+        <span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
+        <span>تکمیل اطلاعات</span>
+        <span class="set-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
       <div class="set-body">
-        <p class="set-lead">اطلاعات ناقص فیلم‌ها و سریال‌ها را تکمیل کنید. ویرایش‌های دستی شما حفظ می‌شوند.</p>
+        <p class="set-lead">اطلاعات آثار را کامل کنید؛ ویرایش‌های دستی حفظ می‌شوند.</p>
         <div class="actions">
-          <button type="button" class="btn btn-primary btn-mini" id="update-all-movies">تکمیل اطلاعات فیلم‌ها</button>
-          <button type="button" class="btn btn-ghost btn-mini" id="series-refresh-settings">بروزرسانی سریال‌ها</button>
+          <button type="button" class="btn btn-primary btn-mini" id="update-all-movies">تکمیل فیلم‌ها</button>
+          <button type="button" class="btn btn-ghost btn-mini" id="series-refresh-settings">تازه‌سازی سریال‌ها</button>
         </div>
         <small id="movie-update-status" class="hint" style="display:block;margin-top:8px;line-height:1.85"></small>
-        <label class="set-row"><input type="checkbox" id="op-shots"><span>دریافت خودکار شات هنگام افزودن عنوان</span></label>
-        <label class="set-row"><input type="checkbox" id="op-coll"><span>افزودن خودکار سایر قسمت‌های مجموعه به صف تماشا</span></label>
-        <details class="set-sub"><summary>کلیدهای اختیاری منابع</summary>
-          <p class="set-lead" style="margin-top:8px">اتصال کلیدها اختیاری است و پوشش اطلاعات را افزایش می‌دهد.</p>
+        <label class="set-row"><input type="checkbox" id="op-shots"><span>دریافت خودکار شات هنگام افزودن</span></label>
+        <label class="set-row"><input type="checkbox" id="op-coll"><span>افزودن آثار هم‌مجموعه به صف تماشا</span></label>
+        <details class="set-sub">
+          <summary>کلیدهای منابع (اختیاری)</summary>
+          <p class="set-lead" style="margin-top:8px">برای پوشش بیشتر، کلید منبع را وارد کنید.</p>
           <div class="field" style="margin:6px 0"><label>TMDB</label><input id="tm-key" placeholder="API Key" dir="ltr"></div>
           <div class="field" style="margin:6px 0"><label>OMDb</label><input id="omdb-key" placeholder="API Key" dir="ltr"></div>
           <div class="field" style="margin:6px 0"><label>Trakt Client-ID</label><input id="trakt-key" placeholder="Client ID" dir="ltr"></div>
@@ -4131,112 +4136,102 @@ body>#burger[aria-expanded="true"]{
     </details>
 
     <details class="set-sec">
-      <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>پشتیبان‌گیری</summary>
+      <summary>
+        <span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
+        <span>پشتیبان‌گیری</span>
+        <span class="set-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
       <div class="set-body">
-        <p class="set-lead">از آرشیو خود در دستگاه یا فضای ابری نسخهٔ پشتیبان تهیه کنید.</p>
-
+        <p class="set-lead">یک نسخه از آرشیو را روی دستگاه یا فضای ابری نگه دارید.</p>
         <div class="set-group">
-          <h4>۱) پوشهٔ دستگاه</h4>
-          <p class="g-hint">سه نسخهٔ اخیر با تاریخ و ساعت در پوشهٔ انتخابی ذخیره می‌شوند.</p>
+          <h4>ذخیره در دستگاه</h4>
+          <p class="g-hint">سه نسخه آخر در پوشه انتخابی نگهداری می‌شود.</p>
           <div class="note" id="bk-folder-box"></div>
           <div class="actions" style="margin-top:10px">
             <button type="button" class="btn btn-primary btn-mini" id="bk-folder-btn">انتخاب پوشه</button>
-            <button type="button" class="btn btn-ghost btn-mini" id="bk-folder-now">ذخیرهٔ فوری</button>
-            <button type="button" class="btn btn-ghost btn-mini" id="bk-folder-files">فایل‌های پوشه / بازیابی</button>
+            <button type="button" class="btn btn-ghost btn-mini" id="bk-folder-now">ذخیره اکنون</button>
+            <button type="button" class="btn btn-ghost btn-mini" id="bk-folder-files">بازیابی فایل‌ها</button>
           </div>
         </div>
-
-        <!-- عناصر مخفی برای سازگاری کدهای قدیمی -->
         <div hidden>
           <div id="bk-box"></div>
           <button id="backupBtn"></button><button id="shareFileBtn"></button><button id="restoreBtn"></button>
-          <textarea id="restore-txt"></textarea><button id="restoreTxtBtn"></button>
-          <div id="snap-list"></div>
+          <textarea id="restore-txt"></textarea><button id="restoreTxtBtn"></button><div id="snap-list"></div>
         </div>
-
         <div class="set-group">
-          <h4>۲) بایگانی تلگرام</h4>
-          <p class="g-hint">می‌توانید پس از افزودن عنوان، نسخهٔ پشتیبان را به کانال یا گروه ارسال کنید.</p>
+          <h4>ارسال به تلگرام</h4>
+          <p class="g-hint">نسخه پشتیبان را به کانال یا گروه بفرستید.</p>
           <label class="set-row"><input type="checkbox" id="tg-on"><span>پیشنهاد ارسال پس از افزودن عنوان</span></label>
           <div class="field" style="margin:6px 0"><label>توکن ربات</label><input id="tg-token" dir="ltr" placeholder="123456:ABC…" autocomplete="off"></div>
           <div class="field" style="margin:6px 0"><label>شناسه کانال یا گروه</label><input id="tg-chat" dir="ltr" placeholder="-100… یا @name"></div>
-          <div class="actions" style="margin-top:8px">
-            <button type="button" class="btn btn-primary btn-mini" id="tg-send-now">ارسال نسخهٔ پشتیبان</button>
-          </div>
+          <div class="actions" style="margin-top:8px"><button type="button" class="btn btn-primary btn-mini" id="tg-send-now">ارسال پشتیبان</button></div>
           <small id="tg-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
         </div>
-
         <div class="set-group">
-          <h4>۳) Google Drive</h4>
-          <p class="g-hint">برای ذخیره و بازیابی در Google Drive، Client ID و اتصال امن لازم است.</p>
-          <div class="field" style="margin:8px 0 6px"><input id="gd-client" placeholder="Client ID گوگل" dir="ltr"></div>
+          <h4>Google Drive</h4>
+          <p class="g-hint">برای اتصال، Client ID گوگل را وارد کنید.</p>
+          <div class="field" style="margin:8px 0 6px"><input id="gd-client" placeholder="Google Client ID" dir="ltr"></div>
           <div class="actions">
             <button type="button" class="btn btn-ghost btn-mini" id="gd-connect">اتصال</button>
             <button type="button" class="btn btn-ghost btn-mini" id="gd-restore">بازیابی</button>
-            <button type="button" class="btn btn-ghost btn-mini" id="gd-off">قطع</button>
+            <button type="button" class="btn btn-ghost btn-mini" id="gd-off">قطع اتصال</button>
           </div>
           <small id="gd-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
         </div>
-
-        <div hidden>
-          <input id="cl-token"><button id="cl-connect"></button><button id="cl-restore"></button><button id="cl-off"></button><small id="cl-status"></small>
-        </div>
+        <div hidden><input id="cl-token"><button id="cl-connect"></button><button id="cl-restore"></button><button id="cl-off"></button><small id="cl-status"></small></div>
       </div>
     </details>
 
     <details class="set-sec">
-      <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>هشدارها و یادآوری</summary>
+      <summary>
+        <span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+        <span>هشدارها</span>
+        <span class="set-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
       <div class="set-body">
-        <p class="set-lead">اعلان انتشار آثار و یادآوری تهیهٔ نسخهٔ پشتیبان را مدیریت کنید.</p>
-
+        <p class="set-lead">اعلان انتشار آثار و یادآوری پشتیبان‌گیری را مدیریت کنید.</p>
         <div class="set-group">
-          <h4>یادآوری قسمت و فیلم جدید</h4>
-          <p class="g-hint">برای تاریخ پخش و انتشار قسمت‌های جدید اعلان دریافت کنید.</p>
-          <label class="set-row"><input type="checkbox" id="alert-notify"><span>فعال‌سازی یادآوری پخش و قسمت جدید</span></label>
-          <div class="actions" style="margin-top:8px">
-            <button type="button" class="btn btn-ghost btn-mini" id="alert-notify-perm">اجازهٔ اعلان سیستم</button>
-          </div>
+          <h4>انتشار قسمت جدید</h4>
+          <p class="g-hint">برای پخش قسمت‌های تازه اعلان دریافت کنید.</p>
+          <label class="set-row"><input type="checkbox" id="alert-notify"><span>یادآوری قسمت‌های جدید</span></label>
+          <div class="actions" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-mini" id="alert-notify-perm">اجازه اعلان سیستم</button></div>
           <small id="alert-notify-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
         </div>
-
         <div class="set-group">
-          <h4>هشدار بکاپ قدیمی</h4>
-          <p class="g-hint">در صورت تأخیر در تهیهٔ نسخهٔ پشتیبان، هشدار دریافت کنید.</p>
-          <label class="set-row"><input type="checkbox" id="alert-backup"><span>هشدار اگر مدتی بکاپ نگرفته‌ام</span></label>
+          <h4>یادآوری پشتیبان‌گیری</h4>
+          <p class="g-hint">در صورت قدیمی‌شدن نسخه پشتیبان هشدار می‌گیرید.</p>
+          <label class="set-row"><input type="checkbox" id="alert-backup"><span>هشدار تأخیر در پشتیبان‌گیری</span></label>
           <div class="field" style="margin:8px 0 0">
-            <label>حداکثر فاصله بدون بکاپ (روز)</label>
+            <label>فاصله یادآوری</label>
             <select id="alert-backup-days">
-              <option value="3">۳ روز</option>
-              <option value="7">۷ روز</option>
-              <option value="14">۱۴ روز</option>
-              <option value="30">۳۰ روز</option>
+              <option value="3">۳ روز</option><option value="7">۷ روز</option>
+              <option value="14">۱۴ روز</option><option value="30">۳۰ روز</option>
             </select>
           </div>
           <small id="alert-backup-status" class="hint" style="display:block;margin-top:6px;line-height:1.8"></small>
         </div>
-
       </div>
     </details>
 
     <details class="set-sec">
-      <summary><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M17 3h4v4"/></svg></span>ظاهر و نمایش</summary>
+      <summary>
+        <span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M17 3h4v4"/></svg></span>
+        <span>ظاهر و نمایش</span>
+        <span class="set-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
       <div class="set-body">
-        <p class="set-lead">پوسته، اندازهٔ کارت‌ها و میزان انیمیشن را تنظیم کنید.</p>
-        <h4 style="margin:0 0 6px;font-size:.84rem">پوسته</h4>
+        <p class="set-lead">پوسته، اندازه کارت‌ها و انیمیشن را تنظیم کنید.</p>
+        <h4 style="margin:0 0 6px;font-size:.8rem">پوسته</h4>
         <div class="set-theme-row">
           <button type="button" id="theme-dark" data-theme-set="dark">تیره</button>
           <button type="button" id="theme-light" data-theme-set="light">روشن</button>
         </div>
-        <div class="actions" style="margin-bottom:8px">
-          <button type="button" class="btn btn-ghost btn-mini" id="theme">سوییچ سریع پوسته</button>
-        </div>
-        <h4 style="margin:12px 0 6px;font-size:.84rem">اندازهٔ کارت‌ها در فهرست</h4>
-        <div id="set-density" class="density-switch" role="group" aria-label="اندازه نمایش" style="margin:0 0 12px"></div>
+        <div class="actions" style="margin-bottom:8px"><button type="button" class="btn btn-ghost btn-mini" id="theme">تغییر پوسته</button></div>
+        <h4 style="margin:12px 0 6px;font-size:.8rem">اندازه کارت‌ها</h4>
+        <div id="set-density" class="density-switch" role="group" aria-label="اندازه کارت‌ها" style="margin:0 0 12px"></div>
         <label class="set-row"><input type="checkbox" id="op-reduce-motion"><span>کاهش انیمیشن‌ها</span></label>
-        <div class="actions" style="margin-top:12px">
-          <button type="button" class="btn btn-ghost btn-mini" id="resetBtn">بازگشت به داده‌های نمونه</button>
-        </div>
-        <p class="set-lead" style="margin-top:10px">با این گزینه، داده‌های نمونه جایگزین آرشیو فعلی می‌شوند؛ ابتدا نسخه‌ای محلی ذخیره خواهد شد.</p>
+        <div class="actions" style="margin-top:12px"><button type="button" class="btn btn-ghost btn-mini" id="resetBtn">بازنشانی داده‌های نمونه</button></div>
+        <p class="set-lead" style="margin-top:8px">این کار آرشیو فعلی را جایگزین می‌کند؛ ابتدا نسخه پشتیبان ذخیره می‌شود.</p>
       </div>
     </details>
   </div>
@@ -5560,7 +5555,7 @@ function closeAll(){
   ["modal","editor","addModal","peopleModal","bulkModal","setPanel","pickModal","shotMgrModal"].forEach(id => { const el=$(id); if(el) el.classList.remove("open"); });
   $("cine").classList.remove("open"); cineStop();
 }
-["modal","editor","addModal","peopleModal","bulkModal","setPanel","pickModal","shotMgrModal"].forEach(id=>{const host=$(id),box=host?.querySelector(".box");if(!host||!box||box.querySelector(".modal-close-x"))return;const x=document.createElement("button");x.type="button";x.className="modal-close-x";x.setAttribute("aria-label","بستن پنجره");x.title="بستن پنجره";x.textContent="×";/* closing is delegated once by the capture handler below; duplicate per-button handlers caused double-close */box.prepend(x);});
+["modal","editor","addModal","peopleModal","bulkModal","pickModal","shotMgrModal"].forEach(id=>{const host=$(id),box=host?.querySelector(".box");if(!host||!box||box.querySelector(".modal-close-x"))return;const x=document.createElement("button");x.type="button";x.className="modal-close-x";x.setAttribute("aria-label","بستن پنجره");x.title="بستن پنجره";x.textContent="×";/* closing is delegated once by the capture handler below; duplicate per-button handlers caused double-close */box.prepend(x);});
 /* هر ضربدر در سایت = یک مرحله عقب */
 if (!window.__smartCloseBound){
   window.__smartCloseBound = true;
@@ -11677,9 +11672,14 @@ function v111PlaceSettingsPanel(){
   v111SettingsBox.style.setProperty("width","min(248px, calc(100vw - 20px))","important");
   v111SettingsBox.style.setProperty("max-width","248px","important");
   v111SettingsBox.style.setProperty("pointer-events","auto","important");
-  v111SettingsPanel.querySelectorAll("details.set-sec").forEach((section,index)=>{
-    section.style.setProperty("--v114-delay",(0.08+index*0.095)+"s");
-    section.style.setProperty("--v114-icon-delay",(0.13+index*0.095)+"s");
+  const settingsSections=[...v111SettingsPanel.querySelectorAll("details.set-sec")];
+  settingsSections.forEach((section,index)=>{
+    section.style.setProperty("--v114-delay",(0.10+index*0.24)+"s");
+    section.style.setProperty("--v114-icon-delay",(0.16+index*0.24)+"s");
+    if(!section.dataset.v117Accordion){
+      section.addEventListener("toggle",()=>{if(section.open)settingsSections.forEach(other=>{if(other!==section)other.open=false;});});
+      section.dataset.v117Accordion="1";
+    }
   });
 }
 function v111OpenSettings(){
@@ -11689,7 +11689,7 @@ function v111OpenSettings(){
   $("settingsBtn")?.classList.add("v114-settings-active");
   window.clearTimeout(v111SettingsPanel._v114EntranceTimer);
   const entranceSections=v111SettingsPanel.querySelectorAll("details.set-sec").length;
-  const entranceDuration=850+entranceSections*170;
+  const entranceDuration=1050+entranceSections*250;
   v111SettingsPanel._v114EntranceTimer=window.setTimeout(()=>v111SettingsPanel.classList.remove("v114-settings-opening"),entranceDuration);
   v67SyncSettingsLock();
   fillSettings();
@@ -12920,7 +12920,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم آپدیت برنامه (PWA) ---------- */
-const APP_VERSION = 116;
+const APP_VERSION = 117;
 function updateStatusEl(){ return $("app-update-status"); }
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");if(!btn)return;
@@ -15182,3 +15182,82 @@ body.light #setPanel.editor .set-box{background:linear-gradient(160deg,#fff,#eef
 }
 </style>
 <!-- CINÉVA v114: restored v112 settings panel with first-open-only reveal and animated original icon -->
+
+
+
+<style id="v117-settings-redesign">
+/* نسخه ۱۱۷: حذف ریشه‌ای ضربدر، آکاردئون تک‌بخشی و رابط فشرده با آیکون SVG */
+#setPanel .modal-close-x{display:none!important}
+#setPanel.editor .set-box{
+  width:min(340px,calc(100vw - 18px))!important;
+  max-width:340px!important;
+  max-height:min(86vh,760px)!important;
+  overflow-y:auto!important;
+  padding:13px 12px 12px!important;
+  border:1px solid rgba(75,218,210,.27)!important;
+  border-radius:17px!important;
+  background:linear-gradient(155deg,#111820 0%,#090d13 78%,#100d13 100%)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.52),0 0 0 1px rgba(255,255,255,.025) inset!important;
+  scrollbar-width:thin;scrollbar-color:rgba(80,210,202,.3) transparent;
+}
+#setPanel.editor .set-head{
+  min-height:32px!important;margin:0 0 9px!important;padding:0 2px 8px!important;
+  border-bottom:1px solid rgba(75,218,210,.18)!important;
+}
+#setPanel.editor .set-head h2{font-size:.92rem!important;color:#eaf8f7!important}
+#setPanel.editor details.set-sec{
+  margin:6px 0!important;border:1px solid rgba(130,157,166,.14)!important;
+  border-radius:11px!important;background:linear-gradient(135deg,rgba(24,34,42,.94),rgba(14,19,26,.98))!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.13)!important;
+}
+#setPanel.editor details.set-sec>summary{
+  min-height:42px!important;padding:7px 9px!important;gap:8px!important;
+  font-size:.75rem!important;line-height:1.45!important;color:#e4eeee!important;
+}
+#setPanel.editor details.set-sec>summary .set-ico{
+  width:27px!important;height:27px!important;flex:0 0 27px!important;border-radius:8px!important;
+  color:#61ded5!important;background:rgba(69,205,198,.10)!important;border:1px solid rgba(69,205,198,.17)!important;
+}
+#setPanel.editor details.set-sec>summary .set-ico svg{width:16px!important;height:16px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#setPanel.editor details.set-sec>summary .set-chevron{
+  display:grid!important;place-items:center!important;margin-inline-start:auto!important;
+  width:22px!important;height:22px!important;flex:0 0 22px!important;border-radius:7px!important;
+  color:#65dcd4!important;background:rgba(69,205,198,.07)!important;transition:transform .24s ease,background .24s ease!important;
+}
+#setPanel.editor details.set-sec>summary .set-chevron svg{width:14px!important;height:14px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#setPanel.editor details.set-sec[open]>summary .set-chevron{transform:rotate(180deg)!important;background:rgba(69,205,198,.15)!important}
+#setPanel.editor details.set-sec>summary::after{content:none!important;display:none!important}
+#setPanel.editor details.set-sec[open]>summary{border-bottom:1px solid rgba(75,218,210,.12)!important;color:#83e5de!important}
+#setPanel.editor .set-body{padding:8px 9px 10px!important;border:0!important;color:#b9c9cc!important}
+#setPanel.editor .set-lead,#setPanel.editor .set-body p{margin:0 0 8px!important;color:#aebfc2!important;font-size:.67rem!important;line-height:1.75!important}
+#setPanel.editor .set-group{margin:8px 0!important;padding:9px!important;border-radius:10px!important;border:1px solid rgba(128,153,161,.13)!important;background:rgba(0,0,0,.12)!important}
+#setPanel.editor .set-group h4{font-size:.73rem!important;margin:0 0 5px!important;color:#d9e9e9!important}
+#setPanel.editor .set-group .g-hint{font-size:.64rem!important;line-height:1.7!important;margin:0 0 7px!important;color:#91a7aa!important}
+#setPanel.editor .set-row{gap:7px!important;padding:7px 0!important;font-size:.67rem!important;line-height:1.6!important;color:#d5e0e1!important}
+#setPanel.editor .set-row input{width:16px!important;height:16px!important;accent-color:#55d9d1!important}
+#setPanel.editor .actions{gap:6px!important;margin:7px 0!important}
+#setPanel.editor .actions .btn{flex:0 1 auto!important;min-width:0!important;width:auto!important;padding:7px 10px!important;border-radius:9px!important;font-size:.66rem!important;line-height:1.5!important}
+#setPanel.editor .btn-primary{color:#061416!important;background:linear-gradient(135deg,#70e8df,#35bdb7)!important;border:1px solid rgba(112,232,223,.55)!important;box-shadow:0 4px 12px rgba(47,190,183,.13)!important}
+#setPanel.editor .btn-ghost{color:#bfe9e6!important;background:rgba(69,205,198,.07)!important;border:1px solid rgba(69,205,198,.20)!important}
+#setPanel.editor .hint{color:#93a9ad!important;font-size:.63rem!important;line-height:1.7!important}
+#setPanel.editor .field{margin-bottom:8px!important}
+#setPanel.editor .field label{font-size:.66rem!important;margin-bottom:4px!important}
+#setPanel.editor .field input,#setPanel.editor .field select{padding:8px 9px!important;font-size:.7rem!important;border-radius:9px!important}
+#setPanel.editor .set-sub{margin-top:8px!important;padding:7px!important;border:1px solid rgba(128,153,161,.13)!important;border-radius:9px!important;background:rgba(0,0,0,.12)!important}
+#setPanel.editor .set-sub>summary{font-size:.66rem!important;color:#b9e8e4!important;font-weight:800!important}
+#setPanel.editor .set-theme-row{gap:6px!important;margin:6px 0 8px!important}
+#setPanel.editor .set-theme-row button{padding:8px!important;border-radius:9px!important;font-size:.7rem!important}
+#setPanel.editor #set-density{margin-bottom:8px!important}
+#setPanel.editor .set-sec[open]{border-color:rgba(75,218,210,.27)!important}
+#setPanel.editor .set-box button:focus-visible,#setPanel.editor .set-box summary:focus-visible{outline:2px solid #59dcd4!important;outline-offset:2px!important}
+/* ورود بخش‌ها با فاصلهٔ مشخص؛ آیکون‌ها همگی SVG هستند */
+#setPanel.editor.v114-settings-opening details.set-sec{animation:v117SectionIn .52s cubic-bezier(.18,.78,.22,1) var(--v114-delay,.10s) both!important}
+#setPanel.editor.v114-settings-opening details.set-sec>summary .set-ico{animation:v117IconIn .42s cubic-bezier(.18,.78,.22,1) var(--v114-icon-delay,.16s) both!important}
+#setPanel.editor.v114-settings-opening details.set-sec>summary .set-chevron{animation:v117IconIn .42s ease-out var(--v114-icon-delay,.16s) both!important}
+@keyframes v117SectionIn{0%{opacity:0;transform:translateY(14px) scale(.98);filter:blur(2px)}70%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes v117IconIn{from{opacity:0;transform:translateY(5px) scale(.78)}to{opacity:1;transform:translateY(0) scale(1)}}
+#settingsBtn{color:#aab8bf!important;transition:color .2s ease,filter .2s ease!important}
+#settingsBtn.v114-settings-active{color:#5ce2d9!important;filter:drop-shadow(0 0 6px rgba(76,220,211,.28))!important}
+@media(max-width:480px){#setPanel.editor .set-box{width:min(340px,calc(100vw - 14px))!important;max-height:84vh!important;padding:11px 10px!important}#setPanel.editor details.set-sec>summary{min-height:40px!important}}
+@media(prefers-reduced-motion:reduce){#setPanel.editor.v114-settings-opening details.set-sec,#setPanel.editor.v114-settings-opening details.set-sec>summary .set-ico,#setPanel.editor.v114-settings-opening details.set-sec>summary .set-chevron{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+</style>
