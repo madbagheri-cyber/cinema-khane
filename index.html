@@ -3997,8 +3997,7 @@ body>#burger[aria-expanded="true"]{
     </div>
   </div>
 </header>
-<div class="overlay" id="overlay"></div>
-<aside class="drawer" id="drawer">
+<div class="overlay" id="overlay"></div><aside class="drawer" id="drawer">
   <div class="drawer-head">
     <div class="drawer-brand-wrap">
       <div class="drawer-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg></div>
@@ -7997,8 +7996,7 @@ function archiveIdentityInfo(key, members=[]){
     'جان ویک':{en:'John Wick',type:'فرنچایز فیلم / جهان داستانی',scope:'فیلم‌های اصلی و آثار اسپین‌آف رسمی جهان جان ویک، از جمله سریال‌ها و آثار وابسته.',note:'آثار صرفاً با بازیگر مشترک یا ژانر مشابه کنار گذاشته می‌شوند.'}
   };
   let info=known[n];  if(!info){
-    const rules=(typeof ARCHIVE_RULES!=='undefined'?ARCHIVE_RULES:[]).find(r=>r.name===n);
-    const isCompany=/studio|company|کمپانی|استودیو/i.test(n);
+    const rules=(typeof ARCHIVE_RULES!=='undefined'?ARCHIVE_RULES:[]).find(r=>r.name===n);    const isCompany=/studio|company|کمپانی|استودیو/i.test(n);
     const isPerson=members.length&&members.every(m=>/character|person|شخصیت/i.test(String(m.archiveType||m.collectionType||'')));
     info={en:'نام انگلیسی در صورت تطبیق دقیق منبع تکمیل می‌شود',type:isCompany?'کمپانی / استودیو':isPerson?'آرشیو شخصیت':'مجموعه / فرنچایز (نیازمند بررسی محدوده)',scope:isCompany?'تمام آثار همان کمپانی/استودیو با تفکیک فرنچایزها و جهان‌های داستانی؛ بازیگر مشترک به‌تنهایی ملاک نیست.':rules?'آثار منطبق با عنوان مجموعه و روابط رسمی/داستانی آن؛ نتایج مشابه صرف حذف می‌شوند.':'آثار مستقیم، دنباله، پیش‌درآمد، اسپین‌آف و ارتباط‌های تأییدشده؛ اگر نام چندمعنایی باشد، محدوده با احتیاط بررسی می‌شود.',note:'نام انگلیسی و نوع آرشیو در صورت نبود داده قطعی، حدس زده نمی‌شوند؛ جستجو با نام‌های جایگزین و تطبیق عنوان/سال انجام می‌شود.'};
   }
@@ -11997,8 +11995,7 @@ function detectIssues(m){
 }
 function hasHardIssues(m){  return detectIssues(m).some(x => !x.soft);
 }
-function incompleteList(){
-  // Optional/soft fields (e.g. precise release date) must not keep an otherwise complete title in this list.
+function incompleteList(){  // Optional/soft fields (e.g. precise release date) must not keep an otherwise complete title in this list.
   return data.filter(m => hasHardIssues(m))
     .map(m => ({ m, issues: detectIssues(m) }))
     .sort((a,b) => b.issues.filter(x=>!x.soft).length - a.issues.filter(x=>!x.soft).length || b.issues.length - a.issues.length);
@@ -12949,7 +12946,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 130;
+const APP_VERSION = 131;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -13002,7 +12999,7 @@ function attachUpdateRegistration(reg){
 async function registerAppSW(){
   if(!("serviceWorker"in navigator))return null;
   try{
-    const reg=await navigator.serviceWorker.register("./sw.js");
+    const reg=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
     appUpdateReg=reg;
     attachUpdateRegistration(reg);
     if(!navigator.serviceWorker.__cinevaControllerBound){
@@ -13048,19 +13045,20 @@ async function checkAppUpdate(manual=false){
 }
 function waitForUpdateInstall(reg,worker){
   if(reg.waiting)return Promise.resolve(true);
-  if(!worker)return Promise.resolve(false);
-  return new Promise((resolve,reject)=>{
+  if(!worker)worker=reg.installing;
+  if(!worker)return Promise.resolve(!!reg.waiting);
+  return new Promise(resolve=>{
     let finished=false;
-    const timer=setTimeout(()=>done(false,new Error("زمان دریافت نسخه جدید تمام شد")),120000);
-    const done=(ok,err)=>{
-      if(finished)return;finished=true;clearTimeout(timer);
-      if(ok)resolve(true);else reject(err||new Error("دریافت نسخه جدید کامل نشد"));
+    const done=ok=>{if(finished)return;finished=true;clearInterval(poll);clearTimeout(timer);resolve(!!ok);};
+    const check=()=>{
+      if(reg.waiting){done(true);return;}
+      if(worker.state==="redundant"){done(false);return;}
+      if(worker.state==="installed"){setTimeout(()=>done(!!reg.waiting),250);}
     };
-    worker.addEventListener("statechange",()=>{
-      if(worker.state==="installed"&&reg.waiting)done(true);
-      else if(worker.state==="redundant")done(false,new Error("مرورگر دریافت نسخه جدید را متوقف کرد"));
-    });
-    if(reg.waiting)done(true);
+    const poll=setInterval(check,200);
+    const timer=setTimeout(()=>done(false),120000);
+    worker.addEventListener("statechange",check);
+    check();
   });
 }
 async function activateDownloadedUpdate(reg){
@@ -13084,21 +13082,24 @@ async function startUpdateDownload(){
     if(!reg)throw new Error("مرورگر از به‌روزرسانی امن پشتیبانی نمی‌کند");
     appUpdateReg=reg;attachUpdateRegistration(reg);
     if(reg.waiting){await activateDownloadedUpdate(reg);return;}
-    let foundWorker=reg.installing||null;
-    const found=new Promise(resolve=>{
-      if(foundWorker){resolve(foundWorker);return;}
+    const updateFound=new Promise(resolve=>{
+      if(reg.installing){resolve(reg.installing);return;}
       reg.addEventListener("updatefound",()=>resolve(reg.installing||null),{once:true});
     });
     await reg.update();
     if(reg.waiting){await activateDownloadedUpdate(reg);return;}
-    if(!foundWorker)foundWorker=await Promise.race([found,new Promise(resolve=>setTimeout(()=>resolve(null),12000))]);
+    let worker=reg.installing||await Promise.race([updateFound,new Promise(resolve=>setTimeout(()=>resolve(null),15000))]);
     if(reg.waiting){await activateDownloadedUpdate(reg);return;}
-    if(foundWorker&&await waitForUpdateInstall(reg,foundWorker))await activateDownloadedUpdate(reg);
-    else{setHeaderUpdateState("new");toast("دریافت نسخه جدید هنوز کامل نشده؛ دوباره تلاش کن");}
+    if(worker&&await waitForUpdateInstall(reg,worker)){
+      await activateDownloadedUpdate(reg);
+      return;
+    }
+    if(reg.waiting){await activateDownloadedUpdate(reg);return;}
+    throw new Error("مرورگر فایل جدید را برای نصب آماده نکرد؛ وضعیت ثبت Service Worker بررسی شود");
   }catch(e){
     console.warn("startUpdateDownload",e);
     appUpdateApproved=false;setHeaderUpdateState("error");
-    toast("دریافت یا نصب نسخه جدید ناموفق بود؛ نسخه فعلی بدون تغییر باقی ماند");
+    toast("دریافت یا نصب نسخه جدید ناموفق بود؛ دوباره تلاش کن");
   }finally{appUpdateBusy=false;}
 }
 async function installAppUpdate(){
