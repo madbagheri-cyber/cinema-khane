@@ -12,13 +12,13 @@
 <meta name="apple-mobile-web-app-title" content="سینوا">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.webmanifest?v=264">
+<link rel="manifest" href="./manifest.webmanifest?v=265">
 <link rel="icon" type="image/webp" href="./assets/cineva-logo.webp?v=264">
 <link rel="apple-touch-icon" href="./assets/cineva-logo.webp?v=264">
-<link rel="preload" as="image" href="./assets/cineva-banner.webp" type="image/webp">
+<link rel="preload" as="video" href="./assets/cineva-intro.mp4" type="video/mp4" fetchpriority="high">
 <style id="cineva-startup-splash-v261">
 #cinevaStartupSplash{position:fixed;inset:0;z-index:2147483647;display:block;overflow:hidden;background:#030812;opacity:1;visibility:visible;pointer-events:auto;transition:opacity .55s ease,visibility .55s ease}
-#cinevaStartupSplash video{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#030812}
+#cinevaStartupSplash video{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#030812;opacity:0;transition:opacity .12s linear}#cinevaStartupSplash.is-playing video{opacity:1}
 #cinevaStartupSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#cinevaStartupSplash{transition:none}}
 </style>
@@ -222,10 +222,22 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 </head>
 <body>
 <div id="cinevaStartupSplash" role="group" aria-label="معرفی سینوا">
-  <video id="cinevaIntroVideo" autoplay muted playsinline preload="auto" poster="./assets/cineva-banner.webp">
+  <video id="cinevaIntroVideo" autoplay muted playsinline webkit-playsinline preload="auto" fetchpriority="high">
     <source src="./assets/cineva-intro.mp4" type="video/mp4">
   </video>
 </div>
+<script id="cineva-intro-early-start-v265">
+(()=>{
+  const splash=document.getElementById("cinevaStartupSplash");
+  const video=document.getElementById("cinevaIntroVideo");
+  if(!splash||!video)return;
+  const state=window.__cinevaIntroState={started:performance.now(),playing:false,ended:false,failed:false};
+  video.addEventListener("playing",()=>{state.playing=true;splash.classList.add("is-playing");},{once:true});
+  video.addEventListener("ended",()=>{state.ended=true;},{once:true});
+  video.addEventListener("error",()=>{state.failed=true;},{once:true});
+  try{const p=video.play();if(p&&typeof p.catch==="function")p.catch(()=>{state.failed=true;});}catch{state.failed=true;}
+})();
+</script>
 <script>window.__cinevaSplashStartedAt=performance.now();</script>
 
 <div class="overlay" id="overlay" aria-hidden="true"></div><aside class="drawer" id="drawer" aria-label="پنل ناوبری سینوا">
@@ -851,7 +863,7 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 <div id="jobStack" aria-live="polite"></div>
 
 <script type="module" src="./js/sinova-week-nav.js?v=240-recessed-heavy-ball"></script>
-<script src="./js/cinema-app.js?v=264-pwa-identity"></script>
+<script src="./js/cinema-app.js?v=265-intro-smooth-start"></script>
 <script src="./menu-controls.js?v=58"></script>
 <script src="./js/cineva-neon-handle-v54.js?v=59"></script>
 <script src="./js/menu-selection-motion-v38.js?v=38"></script>
@@ -1064,43 +1076,31 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 
 
 
-<script id="cineva-startup-splash-controller-v264">
+<script id="cineva-startup-splash-controller-v265">
 (()=>{
   const splash=document.getElementById("cinevaStartupSplash");
   if(!splash)return;
   const video=document.getElementById("cinevaIntroVideo");
-  const started=Number(window.__cinevaSplashStartedAt)||performance.now();
-  let released=false, watchdog=0;
-  const release=()=>{
-    if(released)return;
+  const state=window.__cinevaIntroState||{playing:false,ended:false,failed:true};
+  let released=false, pageReady=document.readyState==="complete", fallback=0, hardStop=0;
+  const finish=()=>{
+    if(released||!pageReady||(!state.ended&&!state.failed))return;
     released=true;
-    if(watchdog)clearTimeout(watchdog);
+    clearTimeout(fallback);clearTimeout(hardStop);
     try{video?.pause();}catch{}
-    const wait=Math.max(0,1800-(performance.now()-started));
-    window.setTimeout(()=>{
-      splash.classList.add("is-hidden");
-      window.setTimeout(()=>splash.remove(),600);
-    },wait);
+    splash.classList.add("is-hidden");
+    window.setTimeout(()=>splash.remove(),600);
   };
-  if(!video){release();return;}
-  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  if(reduced){release();return;}
-  video.addEventListener("ended",release,{once:true});
-  video.addEventListener("error",release,{once:true});
-  video.addEventListener("loadedmetadata",()=>{
-    if(Number.isFinite(video.duration)&&video.duration>0){
-      const limit=Math.min(Math.max(video.duration*1000+2500,7000),45000);
-      if(watchdog)clearTimeout(watchdog);
-      watchdog=window.setTimeout(release,limit);
-    }
-  },{once:true});
-  watchdog=window.setTimeout(release,12000);
-  const start=()=>{
-    const result=video.play();
-    if(result&&typeof result.catch==="function")result.catch(release);
+  const failIfNotStarted=()=>{
+    if(!state.playing){state.failed=true;finish();}
   };
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
-  else start();
+  if(!video){state.failed=true;finish();return;}
+  video.addEventListener("ended",()=>{state.ended=true;finish();},{once:true});
+  video.addEventListener("error",()=>{state.failed=true;finish();},{once:true});
+  if(state.ended||state.failed)finish();
+  if(!pageReady)window.addEventListener("load",()=>{pageReady=true;finish();},{once:true});
+  fallback=window.setTimeout(failIfNotStarted,9000);
+  hardStop=window.setTimeout(()=>{state.failed=true;finish();},45000);
   window.addEventListener("pagehide",()=>{try{video.pause();}catch{}},{once:true});
 })();
 </script>
