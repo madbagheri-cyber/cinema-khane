@@ -129,19 +129,8 @@ let meta = {}; try{ meta = JSON.parse(localStorage.getItem(KEY+":meta") || "{}")
 const saveMeta = () => { try{ localStorage.setItem(KEY+":meta", JSON.stringify(meta)); }catch{} };
 try{ navigator.storage?.persist?.(); }catch{}
 Object.keys(photos).forEach(k => photos[k] = https(photos[k]));
-/* آیکون و manifest داخل خود فایل ساخته می‌شود (بدون فایل جدا) */
-try{
-  const mkIcon = n => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
-    x.fillStyle = "#0c1017"; x.fillRect(0,0,n,n); x.fillStyle = "#ffc12b"; x.beginPath(); (x.roundRect || x.rect).call(x, n/6, n/6, n*2/3, n*2/3, n/8); x.fill();
-    x.fillStyle = "#0c1017"; x.beginPath(); x.moveTo(n*.42,n*.34); x.lineTo(n*.42,n*.66); x.lineTo(n*.68,n*.5); x.fill(); return c.toDataURL("image/png"); };
-  const i192 = mkIcon(192), i512 = mkIcon(512);
-  const man = { name:"CINÉVA — سینوا", short_name:"CINÉVA", lang:"fa", dir:"rtl", start_url:location.href.split("#")[0], display:"standalone",
-    background_color:"#0c1017", theme_color:"#0c1017",
-    icons:[{ src:i192, sizes:"192x192", type:"image/png", purpose:"any" },{ src:i512, sizes:"512x512", type:"image/png", purpose:"any" }] };
-  const useBlob = () => { const l1 = document.createElement("link"); l1.rel = "manifest"; l1.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type:"application/manifest+json" })); document.head.appendChild(l1); };
-  useBlob();
-  const l2 = document.createElement("link"); l2.rel = "apple-touch-icon"; l2.href = i192; document.head.appendChild(l2);
-}catch{}
+/* PWA identity and icons are defined only by ./manifest.webmanifest.
+   Do not inject a second Blob manifest here: it overrides the approved app name and logo. */
 let settings = JSON.parse(localStorage.getItem(KEY + ":settings") || "null") || { theme:"dark" };
 const pack = withImg => { const o = { app:"cinephile", v:2, savedAt:new Date().toISOString(), data, photos, settings:{ theme:settings.theme }, sched };
   if (withImg){ o.images = {}; [...data.map(m => m.poster), ...Object.values(photos)].forEach(k => { if (k && imgMem.has(k)) o.images[k] = imgMem.get(k); }); }
