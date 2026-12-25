@@ -1,0 +1,15 @@
+/* CINÉVA 266 — interactive scattered stills. */
+.cineva-shot-stack{isolation:isolate;position:relative}
+.cineva-stack-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+.cineva-stack-heading b{font-size:.94rem;font-weight:850;color:#f0e8dc}.cineva-stack-heading span{font-size:.72rem;color:#c2b7a6;white-space:nowrap}
+.cineva-photo-pile{position:relative;display:grid;place-items:center;min-height:clamp(290px,78vw,440px);overflow:hidden;isolation:isolate;border-radius:18px;background:radial-gradient(ellipse at 50% 42%,rgba(53,66,79,.42),rgba(8,12,18,.12) 68%,transparent 100%);touch-action:pan-y}
+.cineva-pile-cards{position:relative;width:min(78%,330px);height:clamp(245px,68vw,370px);perspective:900px}
+.cineva-pile-card{position:absolute;inset:0;padding:9px;border-radius:13px;background:linear-gradient(145deg,#fffdf7,#d8d1c5);box-shadow:0 17px 35px rgba(0,0,0,.38),0 3px 8px rgba(0,0,0,.3);transform:translate3d(calc((var(--pile-depth) - 1.5)*7px),calc((var(--pile-depth) - 1.5)*-5px),0) rotate(calc((var(--pile-depth) - 1.5)*-3.1deg));transform-origin:50% 62%;transition:transform .32s cubic-bezier(.2,.75,.2,1),opacity .28s ease;will-change:transform,opacity;user-select:none;-webkit-user-select:none}
+.cineva-pile-card:nth-child(2){filter:brightness(.94)}.cineva-pile-card:nth-child(3){filter:brightness(.88)}
+.cineva-pile-card img{display:block;width:100%;height:100%;object-fit:contain;background:#10151c;border-radius:6px;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.cineva-pile-card.is-top{z-index:5;cursor:grab;touch-action:pan-y}.cineva-pile-card.is-top.is-dragging{z-index:8;cursor:grabbing;transition:none;touch-action:none}.cineva-pile-card.is-top.is-leaving{transition:transform .25s cubic-bezier(.2,.7,.2,1),opacity .25s ease;pointer-events:none}
+.cineva-pile-open{position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);border:0;border-radius:6px;background:transparent;cursor:zoom-in;touch-action:pan-y}
+.cineva-pile-hint{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);font-size:.7rem;color:#aab4c1;white-space:nowrap;pointer-events:none;opacity:.78}
+.cineva-stack-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.cineva-stack-empty{min-height:160px;display:grid;place-items:center;color:#aeb8c4;text-align:center}
+@media(min-width:700px){.cineva-photo-pile{min-height:390px}.cineva-pile-cards{width:300px;height:340px}}
+@media(prefers-reduced-motion:reduce){.cineva-pile-card{transition:none!important}.cineva-pile-card.is-top.is-leaving{transition:none!important}}
