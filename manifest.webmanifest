@@ -1,14 +1,21 @@
 {
-  "name": "سینماخانه",
-  "short_name": "سینماخانه",
-  "description": "آرشیو شخصی فیلم و سریال",
+  "name": "CINÉVA — سینماخانه",
+  "short_name": "CINÉVA",
+  "description": "آرشیو هوشمند فیلم و سریال",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#10131b",
-  "theme_color": "#10131b",
+  "background_color": "#030812",
+  "theme_color": "#070b13",
   "lang": "fa",
   "dir": "rtl",
-  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
