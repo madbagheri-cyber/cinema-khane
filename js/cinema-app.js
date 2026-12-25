@@ -10625,7 +10625,29 @@ $("bk-folder-now").onclick = async () => {
   toast(ok ? "در پوشه ذخیره شد ✓" : "نوشتن در پوشه ممکن نشد — دوباره پوشه را انتخاب کن");
   try{ fillSettings(); }catch{}
 };
-$("bk-folder-files").onclick = () => folderBackupFilesOpen();
+function openPhoneBackupRestorePicker(){
+  // Must run synchronously inside the user's tap so Android opens the native document picker.
+  const input=document.createElement("input");
+  input.type="file";
+  input.accept="*/*";
+  input.setAttribute("aria-label","انتخاب فایل پشتیبان از گوشی یا تلگرام");
+  input.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;z-index:2147483647";
+  let finished=false;
+  const cleanup=()=>{if(finished)return;finished=true;try{input.remove();}catch{}};
+  input.addEventListener("change",()=>{
+    const file=input.files&&input.files[0];
+    cleanup();
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{const value=String(reader.result||"");if(!value.trim()){toast("فایل انتخاب‌شده خالی است");return;}restoreText(value);};
+    reader.onerror=()=>toast("خواندن فایل ناموفق بود؛ فایل را از تلگرام در حافظه گوشی ذخیره و دوباره انتخاب کن");
+    try{reader.readAsText(file,"UTF-8");}catch(error){toast("بازکردن فایل انتخابی ممکن نشد");}
+  },{once:true});
+  input.addEventListener("cancel",cleanup,{once:true});
+  document.body.appendChild(input);
+  try{input.click();}catch(error){cleanup();toast("بازکردن انتخاب‌گر فایل گوشی ممکن نشد");}
+}
+$("bk-folder-files").onclick = () => openPhoneBackupRestorePicker();
 $("backupBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(pack(true), null, 2)], { type:"application/json" });
   const a = document.createElement("a");
