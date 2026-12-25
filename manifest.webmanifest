@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "سینوا",
   "short_name": "سینوا",
   "description": "آرشیو هوشمند فیلم و سریال",
@@ -12,7 +13,7 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "assets/cineva-logo.webp",
+      "src": "assets/cineva-logo.webp?v=262",
       "sizes": "1024x1024",
       "type": "image/webp",
       "purpose": "any"
