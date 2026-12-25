@@ -1654,50 +1654,17 @@ function openEpisodePage(mediaId,season,episode){
 function closeEpisodePage(){const page=document.getElementById("cinevaEpisodePage241");if(page){page.classList.remove("is-open");document.body.classList.remove("cineva-episode-page-open");}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("cinevaEpisodePage241")?.classList.contains("is-open")){closeEpisodePage();e.stopPropagation();}},true);
 
-let cinevaBookStates = new WeakMap();
-const CINEVA_BOOK_LAYOUTS = ['full','editorial','compact','portrait','offset'];
-function cinevaBookRandomLayouts(items){
- let previous='';
- return items.map(()=>{const choices=CINEVA_BOOK_LAYOUTS.filter(x=>x!==previous);const picked=choices[Math.floor(Math.random()*choices.length)]||'editorial';previous=picked;return picked;});
-}
-function cinevaBookPreload(state,url){
- if(!url)return Promise.resolve(null);
- if(state.preloads.has(url))return state.preloads.get(url);
- const promise=new Promise(resolve=>{const probe=new Image();let settled=false;const finish=()=>{if(settled)return;settled=true;resolve(probe.naturalWidth?probe:null);};probe.onload=finish;probe.onerror=()=>{if(settled)return;settled=true;resolve(null);};probe.src=imgSrc(url);if(probe.complete)finish();});
- state.preloads.set(url,promise);return promise;
-}
-function cinevaBookWarm(state,start){[state.items[start],state.items[start+1]].filter(Boolean).forEach(url=>cinevaBookPreload(state,url));}
-function cinevaBookPrime(root){
- const host=root?.matches?.('.cineva-real-book')?root:root?.querySelector?.('.cineva-real-book');if(!host||!host.querySelector('.cineva-book-data'))return null;
- let state=cinevaBookStates.get(host);if(state)return state;
- try{state={items:JSON.parse(host.querySelector('.cineva-book-data')?.textContent||'[]'),layouts:JSON.parse(host.querySelector('.cineva-book-layout-data')?.textContent||'[]'),index:0,busy:false,preloads:new Map()};}catch{return null;}
- cinevaBookStates.set(host,state);cinevaBookWarm(state,2);return state;
-}
-function cinevaBookSetPage(host,state,side,index){
- const page=host.querySelector(side==='left'?'[data-book-left]':'[data-book-right]');if(!page)return;
- const img=page.querySelector('[data-book-image]'),frame=page.querySelector('.cineva-book-photo-frame'),url=state.items[index]||'';
- if(img){img.hidden=!url;if(url){img.src=imgSrc(url);img.alt=`نمای سینمایی ${index+1}`;}else{img.removeAttribute('src');img.alt='';}}
- if(frame)frame.classList.toggle('is-empty',!url);
- page.classList.remove(...CINEVA_BOOK_LAYOUTS.map(x=>`cineva-book-layout-${x}`));page.classList.add(`cineva-book-layout-${state.layouts[index]||'editorial'}`);
- page.querySelector('[data-book-page-number]')?.replaceChildren(document.createTextNode((index+1).toLocaleString('fa-IR')));
-}
-function cinevaBookTurn(stage,direction,side){
- const host=stage?.closest('.cineva-real-book');if(!host)return;
- const state=cinevaBookPrime(host);if(!state||state.busy||!state.items.length)return;
- const total=state.items.length,next=Math.max(0,Math.min(total-1,state.index+(direction>0?2:-2)));if(next===state.index)return;
- const page=host.querySelector(side==='left'?'[data-book-left]':'[data-book-right]'),img=page?.querySelector('[data-book-image]'),sheet=page?.querySelector('.cineva-book-turn-sheet');if(!page||!img||!sheet)return;
- state.busy=true;
- Promise.all([cinevaBookPreload(state,state.items[next]),cinevaBookPreload(state,state.items[next+1])]).then(()=>{
-  if(!host.isConnected){state.busy=false;return;}
-  let completed=false,fallback=0;
-  const finish=()=>{if(completed)return;completed=true;if(fallback)window.clearTimeout(fallback);state.index=next;cinevaBookSetPage(host,state,'left',next);cinevaBookSetPage(host,state,'right',next+1);sheet.removeEventListener('animationend',finish);sheet.className='cineva-book-turn-sheet';state.busy=false;cinevaBookWarm(state,next+2);};
-  const current=img.currentSrc||img.src;sheet.style.backgroundImage=current?`url("${String(current).replace(/"/g,'%22')}")`:'none';sheet.className='cineva-book-turn-sheet';sheet.addEventListener('animationend',finish,{once:true});
-  requestAnimationFrame(()=>sheet.classList.add(side==='left'?'turn-next-left':'turn-prev-right'));fallback=window.setTimeout(finish,560);
- }).catch(()=>{state.busy=false;});
-}
-/* v250: keep one active action card; never scan every episode card on a tap. */
-let activeEpisodeActionCard = null;
-const episodeActionCloseTimers = new WeakMap();
+/* CINÉVA 266 — lightweight draggable stills stack. */
+const cinevaPileStates=new WeakMap();
+function cinevaPilePrime(root){const host=root?.matches?.('.cineva-shot-stack')?root:root?.querySelector?.('.cineva-shot-stack');if(!host||!host.querySelector('.cineva-stack-data'))return null;let state=cinevaPileStates.get(host);if(state)return state;try{state={items:JSON.parse(host.querySelector('.cineva-stack-data').textContent||'[]'),index:0,busy:false,drag:null};}catch{return null;}cinevaPileStates.set(host,state);return state;}
+function cinevaPileRender(host,state){const layer=host.querySelector('[data-pile-cards]');if(!layer)return;const total=state.items.length;if(!total){layer.replaceChildren();return;}const frag=document.createDocumentFragment(),count=Math.min(3,total-1);for(let depth=count;depth>=0;depth--){const index=(state.index+(count-depth))%total,url=state.items[index],card=document.createElement('div');card.className='cineva-pile-card'+(depth===count?' is-top':'');card.dataset.pileIndex=String(index);card.style.setProperty('--pile-depth',String(depth));const img=document.createElement('img');img.alt='شات '+(index+1).toLocaleString('fa-IR');img.draggable=false;img.decoding='async';img.loading=depth>=2?'lazy':'eager';img.src=imgSrc(url);card.appendChild(img);if(depth===count){const open=document.createElement('button');open.type='button';open.className='cineva-pile-open';open.dataset.pileOpen=String(index);open.setAttribute('aria-label','نمایش تمام‌صفحه عکس');card.appendChild(open);}frag.appendChild(card);}layer.replaceChildren(frag);const label=host.querySelector('[data-stack-count]');if(label)label.textContent=total.toLocaleString('fa-IR')+' عکس';}
+function cinevaPileAdvance(host,state,direction){const drag=state.drag;if(!drag)return;state.busy=true;const card=drag.card;card.classList.add('is-leaving');const distance=(direction||1)*(Math.max(host.clientWidth,240)+card.offsetWidth);card.style.transform='translate3d('+distance+'px,'+(drag.y*.2)+'px,0) rotate('+((direction||1)*12)+'deg)';card.style.opacity='0';let finished=false;const finish=()=>{if(finished)return;finished=true;if(!host.isConnected)return;state.index=(state.index+1)%state.items.length;state.drag=null;cinevaPileRender(host,state);state.busy=false;};card.addEventListener('transitionend',finish,{once:true});window.setTimeout(finish,330);}
+function cinevaPileRestore(state){const drag=state.drag;if(!drag)return;drag.card.classList.remove('is-dragging');drag.card.style.transform='';drag.card.style.opacity='';state.drag=null;}
+document.addEventListener('pointerdown',e=>{const card=e.target.closest('.cineva-pile-card.is-top');if(!card||e.target.closest('[data-pile-open]'))return;const host=card.closest('.cineva-shot-stack');if(!host)return;const state=cinevaPilePrime(host);if(!state||state.busy)return;if(e.pointerType==='mouse'&&e.button!==0)return;state.drag={card,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:0,y:0,axis:null};card.classList.add('is-dragging');try{card.setPointerCapture(e.pointerId);}catch{}},{passive:true});
+document.addEventListener('pointermove',e=>{const card=document.querySelector('.cineva-pile-card.is-dragging'),host=card?.closest('.cineva-shot-stack');if(!host)return;const state=cinevaPileStates.get(host),drag=state?.drag;if(!drag||drag.pointerId!==e.pointerId)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>5)drag.axis=Math.abs(dx)>Math.abs(dy)*1.15?'x':'y';if(drag.axis!=='x')return;e.preventDefault();drag.x=dx;drag.y=dy;const opacity=Math.max(.12,1-Math.abs(dx)/Math.max(host.clientWidth*.9,220));drag.card.style.transform='translate3d('+dx+'px,'+(dy*.18)+'px,0) rotate('+(dx*.035)+'deg)';drag.card.style.opacity=String(opacity);},{passive:false});
+function cinevaPilePointerEnd(e){const card=document.querySelector('.cineva-pile-card.is-dragging'),host=card?.closest('.cineva-shot-stack');if(!host)return;const state=cinevaPileStates.get(host),drag=state?.drag;if(!drag||drag.pointerId!==e.pointerId)return;if(drag.axis==='x'&&Math.abs(drag.x)>=Math.max(76,host.clientWidth*.24))cinevaPileAdvance(host,state,drag.x<0?-1:1);else cinevaPileRestore(state);}
+document.addEventListener('pointerup',cinevaPilePointerEnd,{passive:true});document.addEventListener('pointercancel',cinevaPilePointerEnd,{passive:true});
+
 function closeEpisodeActionCard(card){
  if(!card)return;
  const oldTimer=episodeActionCloseTimers.get(card);
@@ -1744,10 +1711,9 @@ document.addEventListener("click",e=>{
  const action=e.target.closest("[data-cineva-action]");
  if(action){e.preventDefault();const kind=action.dataset.cinevaAction,overlay=document.getElementById("cinevaActionOverlay");if(!overlay)return;const online=kind==="online";document.getElementById("cinevaActionTitle").textContent=online?"پخش آنلاین":"دانلود";document.getElementById("cinevaActionMessage").textContent=online?"گزینه‌های پخش آنلاین این اثر پس از تعیین منبع نمایش داده می‌شوند.":"گزینه‌های دانلود این اثر پس از تعیین منبع نمایش داده می‌شوند.";document.getElementById("cinevaActionIcon").innerHTML=online?'<svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>';overlay.classList.add("is-open");overlay.setAttribute("aria-hidden","false");return;}
  if(e.target.closest(".cineva-action-close")||e.target.id==="cinevaActionOverlay"){const o=document.getElementById("cinevaActionOverlay");o?.classList.remove("is-open");o?.setAttribute("aria-hidden","true");return;}
- const bookGallery=e.target.closest('[data-book-gallery]');if(bookGallery){const book=bookGallery.closest('.cineva-real-book'),owner=data.find(x=>x.id===Number(book?.dataset.bookOwner));if(owner){const list=(owner.shots||[]).filter(Boolean);if(list.length)openShot(list,Number(bookGallery.dataset.bookGallery)||0,owner.id);}return;}
- const bookPage=e.target.closest('[data-book-hit]');if(bookPage){const spread=bookPage.closest('.cineva-book-spread');cinevaBookTurn(spread,bookPage.dataset.bookHit==='left'?1:-1,bookPage.dataset.bookHit);return;}
+ const pileOpen=e.target.closest('[data-pile-open]');if(pileOpen){const pile=pileOpen.closest('.cineva-shot-stack'),owner=data.find(x=>x.id===Number(pile?.dataset.stackOwner));if(owner){const list=(owner.shots||[]).filter(Boolean);if(list.length)openShot(list,Number(pileOpen.dataset.pileOpen)||0,owner.id);}return;}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=document.getElementById("cinevaActionOverlay");if(o?.classList.contains("is-open")){o.classList.remove("is-open");o.setAttribute("aria-hidden","true");}}const hit=e.target.closest?.("[data-book-hit]");if(hit&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const spread=hit.closest(".cineva-book-spread");cinevaBookTurn(spread,hit.dataset.bookHit==="left"?1:-1,hit.dataset.bookHit);}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=document.getElementById("cinevaActionOverlay");if(o?.classList.contains("is-open")){o.classList.remove("is-open");o.setAttribute("aria-hidden","true");}}});
 
 function openDetail(id){
   /* خروج تمیز از قاب آرشیو قبل از نمایش جزئیات یک عنوان */
@@ -1813,7 +1779,7 @@ function openDetail(id){
   similarInit(m);
   try{ ensurePersonPhotos(m); }catch{}
   $("d-shots").innerHTML = shotsHTML(m);
-  cinevaBookPrime($("d-shots"));
+  cinevaPilePrime($("d-shots"));
   $("d-eps").innerHTML = isSeries(m) ? `<div class="note">${m.status === "watching" ? `الان این‌جایی: فصل <b>${m.season||1}</b> قسمت <b>${m.episode||1}</b> • ` : ""}${m.totalSeasons ? `فصل‌های موجود: <b>${m.totalSeasons}</b> • ` : ""}${m.totalEpisodes ? `قسمت‌های منتشرشده/ثبت‌شده: <b>${m.totalEpisodes}</b> • ` : ""}${m.nextAir ? `قسمت بعدی: <b>${esc(m.nextAir)}</b>${m.nextAirName?` — ${esc(m.nextAirName)}`:""}${m.nextAirSeason?` (فصل ${m.nextAirSeason}، قسمت ${m.nextAirEpisode})`: ""}` : `تاریخ قسمت بعد هنوز اعلام/دریافت نشده`}</div>` : "";
   if(isSeries(m)){
     ensureEpisodeMap(m);
@@ -5886,26 +5852,13 @@ async function imdbShotsFor(m){
   return out;
 }
 function shotsHTML(m){
- const sh=Array.isArray(m.shots)?m.shots.filter(Boolean):[],add=`<div class="shot-add" data-shot-add="${m.id}" title="افزودن شات"><span>＋</span></div>`,mgr=`<button type="button" class="chip click cineva-shot-manage" data-shot-mgr="${m.id}">مدیریت شات‌ها</button>`;
- if(!sh.length)return `<div class="shots-box cineva-real-book"><div class="cineva-book-empty">هنوز تصویری برای نمایش ثبت نشده است</div><div class="cineva-book-tools">${add}<button class="shots-get" data-get-shots="${m.id}">دریافت خودکار شات‌ها</button></div></div>`;
- const layouts=cinevaBookRandomLayouts(sh);
- const page=(side,url,index)=>`<div class="cineva-book-paper cineva-book-${side} cineva-book-layout-${layouts[index]||'editorial'}" data-book-${side}>
-  <div class="cineva-book-photo-frame ${url?'':'is-empty'}"><img decoding="async" loading="eager" ${url?`src="${esc(imgSrc(url))}"`:''} ${url?'':'hidden'} data-book-image alt="نمای سینمایی ${index+1}" draggable="false">${url?`<button type="button" class="cineva-book-gallery" data-book-gallery="${index}" aria-label="نمایش همه شات‌های این عنوان"></button>`:""}</div>
-  <span class="book-page-number" data-book-page-number>${(index+1).toLocaleString('fa-IR')}</span>
-  <span class="cineva-book-turn-sheet" aria-hidden="true"></span>
-  <div class="cineva-book-hit cineva-book-hit-${side}" data-book-hit="${side}" role="button" tabindex="0" aria-label="${side==='left'?'رفتن به صفحه بعد':'رفتن به صفحه قبل'}"></div>
- </div>`;
- return `<section class="shots-box cineva-real-book" data-book-owner="${m.id}" data-book-title="${esc(m.titleFa||m.title||'CINÉVA')}">
-  <header class="cineva-book-heading"><b>${esc(m.titleFa||m.title||'CINÉVA')}</b><span data-book-page-count>${sh.length.toLocaleString('fa-IR')} صفحه</span></header>
-  <div class="cineva-book-object"><div class="cineva-book-cover-edge"></div>
-   <div class="cineva-book-spread" role="group" aria-label="کتاب تصویری دوصفحه‌ای">
-    ${page('left',sh[0]||'',0)}${page('right',sh[1]||'',1)}<div class="cineva-book-spine" aria-hidden="true"></div>
-   </div>
-  </div>
-  <div class="cineva-book-tools">${add}${mgr}</div>
-  <script type="application/json" class="cineva-book-data">${JSON.stringify(sh).replace(/</g,'\\u003c')}</script>
-  <script type="application/json" class="cineva-book-layout-data">${JSON.stringify(layouts)}</script>
- </section>`;
+ const sh=Array.isArray(m.shots)?m.shots.filter(Boolean):[];
+ const add=`<div class="shot-add" data-shot-add="${m.id}" title="افزودن شات"><span>＋</span></div>`;
+ const mgr=`<button type="button" class="chip click cineva-shot-manage" data-shot-mgr="${m.id}">مدیریت شات‌ها</button>`;
+ if(!sh.length)return `<div class="shots-box cineva-shot-stack"><div class="cineva-stack-empty">هنوز تصویری برای نمایش ثبت نشده است</div><div class="cineva-stack-tools">${add}<button class="shots-get" data-get-shots="${m.id}">دریافت خودکار شات‌ها</button></div></div>`;
+ const visible=sh.slice(0,4);
+ const cards=visible.map((url,i)=>`<div class="cineva-pile-card ${i===0?'is-top':''}" data-pile-index="${i}" style="--pile-depth:${visible.length-1-i}"><img src="${esc(imgSrc(url))}" alt="شات ${i+1}" draggable="false" decoding="async" loading="${i<2?'eager':'lazy'}">${i===0?`<button type="button" class="cineva-pile-open" data-pile-open="0" aria-label="نمایش تمام‌صفحه عکس"></button>`:''}</div>`).join('');
+ return `<section class="shots-box cineva-shot-stack" data-stack-owner="${m.id}" data-stack-title="${esc(m.titleFa||m.title||'CINÉVA')}"><header class="cineva-stack-heading"><b>${esc(m.titleFa||m.title||'CINÉVA')}</b><span data-stack-count>${sh.length.toLocaleString('fa-IR')} عکس</span></header><div class="cineva-photo-pile" role="group" aria-label="عکس رویی را به چپ یا راست بکشید"><div class="cineva-pile-cards" data-pile-cards>${cards}</div><span class="cineva-pile-hint" aria-hidden="true">برای دیدن عکس بعدی بکشید ←</span></div><div class="cineva-stack-tools">${add}${mgr}</div><script type="application/json" class="cineva-stack-data">${JSON.stringify(sh).replace(/</g,'\\u003c')}</script></section>`;
 }
 
 let shotMgrId = null;
@@ -5983,7 +5936,7 @@ document.addEventListener("click", e => {
   }
 });
 
-function shotsDone(m){ persist(); const el = $("d-shots"); if (el && $("modal").classList.contains("open") && Number(detailId) === m.id){el.innerHTML = shotsHTML(m);cinevaBookPrime(el);} }
+function shotsDone(m){ persist(); const el = $("d-shots"); if (el && $("modal").classList.contains("open") && Number(detailId) === m.id){el.innerHTML = shotsHTML(m);cinevaPilePrime(el);} }
 function autoShots(m){ if (prefs.autoShots === false) return; addShotsFor(m,{force:false}).then(n => { if (n) shotsDone(m); else shotsDone(m); }).catch(()=>{}); }
 let shotList = [], shotIdx = 0, shotOwner = 0, shotCtx = null, eShots = [], eShotsRemoved = [];
 function showShot(i){ const v = $("shotView"); shotIdx = (i + shotList.length) % shotList.length; v.querySelector("img").src = imgSrc(shotList[shotIdx]); v.querySelector(".sv-c").textContent = `${(shotIdx+1).toLocaleString("fa-IR")} / ${shotList.length.toLocaleString("fa-IR")}`; }
@@ -6030,7 +5983,7 @@ document.addEventListener("click", async e => {
   const g = e.target.closest("[data-get-shots]");
   if (g){ const mm = data.find(x => x.id === Number(g.dataset.getShots)); if (!mm) return; g.disabled = true; g.textContent = "در حال دریافت…";
     const n = await addShotsFor(mm,{force:true}); shotsDone(mm);
-    if (!n && !(mm.shots||[]).length){ toast("شات معتبری پیدا نشد؛ با ＋ خودت می‌توانی اضافه کنی"); const el = $("d-shots"); if (el){el.innerHTML = shotsHTML(mm);cinevaBookPrime(el);} } }
+    if (!n && !(mm.shots||[]).length){ toast("شات معتبری پیدا نشد؛ با ＋ خودت می‌توانی اضافه کنی"); const el = $("d-shots"); if (el){el.innerHTML = shotsHTML(mm);cinevaPilePrime(el);} } }
 });
 /* ---------- هشدار تکراری ---------- */
 const dupNorm = v => normName(v||"").toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g," ").trim();
@@ -9427,7 +9380,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 265;
+const APP_VERSION = 266;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false, appUpdateReloadTimer = null;
 function updateStatusEl(){ return $("app-update-status"); }
