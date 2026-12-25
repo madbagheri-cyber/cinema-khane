@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280" role="img" aria-labelledby="title desc">
+<title id="title">CINÉVA — سینماخانه</title><desc id="desc">صفحه آغاز سینوا با نشان سینمایی طلایی و عنوان فارسی و انگلیسی</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#030812"/><stop offset=".55" stop-color="#081525"/><stop offset="1" stop-color="#02050b"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#17466a" stop-opacity=".7"/><stop offset="1" stop-color="#06101d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".25" stop-color="#ffd45b"/><stop offset=".58" stop-color="#d88a16"/><stop offset=".82" stop-color="#fff0a0"/><stop offset="1" stop-color="#a95c0b"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#cbd5e1"/><stop offset="1" stop-color="#8290a1"/></linearGradient>
+ <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#64bfff" stop-opacity=".22"/><stop offset="1" stop-color="#64bfff" stop-opacity="0"/></linearGradient>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="28"/></filter>
+ <pattern id="holes" width="34" height="34" patternUnits="userSpaceOnUse"><rect x="8" y="7" width="16" height="20" rx="4" fill="#07101c" opacity=".92"/></pattern>
+</defs>
+<rect width="720" height="1280" fill="url(#bg)"/>
+<ellipse cx="360" cy="480" rx="360" ry="420" fill="url(#halo)"/>
+<path d="M75 0 260 0 440 760 310 760Z" fill="url(#beam)"/><path d="M560 0 670 0 470 760 390 760Z" fill="url(#beam)" opacity=".55"/>
+<path d="M0 180 190 300 190 760 0 650Z" fill="#0b1c2b" stroke="#1b3c58" stroke-width="3"/>
+<path d="M720 180 530 300 530 760 720 650Z" fill="#0b1c2b" stroke="#1b3c58" stroke-width="3"/>
+<g opacity=".55"><rect x="28" y="245" width="135" height="250" rx="12" fill="#122b41"/><path d="M42 470 75 330l30 75 27-112 18 177Z" fill="#244761"/><circle cx="92" cy="310" r="31" fill="#31556c"/><rect x="557" y="245" width="135" height="250" rx="12" fill="#122b41"/><path d="M572 470 610 335l28 70 27-112 16 177Z" fill="#244761"/><circle cx="623" cy="310" r="31" fill="#31556c"/></g>
+<g fill="none" stroke="url(#gold)" stroke-width="12" opacity=".78"><path d="M-65 900 C65 850 65 1080 205 1080"/><path d="M550 -25 C650 55 630 135 760 195"/></g>
+<g fill="none" stroke="#f8d77a" stroke-width="3" opacity=".8"><path d="M-65 900 C65 850 65 1080 205 1080" stroke-dasharray="4 28"/><path d="M550 -25 C650 55 630 135 760 195" stroke-dasharray="4 28"/></g>
+<g filter="url(#glow)">
+ <path d="M360 170 392 215 438 204 424 251 458 281 409 289 392 335 360 301 328 335 311 289 262 281 296 251 282 204 328 215Z" fill="url(#gold)" stroke="#fff0ae" stroke-width="4"/>
+ <path d="M360 278 C475 278 532 370 532 470 C532 570 475 662 360 662 C245 662 188 570 188 470 C188 370 245 278 360 278" fill="none" stroke="url(#gold)" stroke-width="54" stroke-linecap="round"/>
+ <path d="M360 278 C475 278 532 370 532 470 C532 570 475 662 360 662" fill="none" stroke="#fff1b0" stroke-width="5" opacity=".75"/>
+ <path d="M328 392 438 470 328 548Z" fill="url(#gold)" stroke="#fff2b7" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g fill="#07101c" opacity=".95">
+ <rect x="190" y="385" width="24" height="28" rx="5" transform="rotate(-24 202 399)"/><rect x="174" y="455" width="24" height="28" rx="5" transform="rotate(-8 186 469)"/><rect x="187" y="526" width="24" height="28" rx="5" transform="rotate(18 199 540)"/>
+ <rect x="503" y="385" width="24" height="28" rx="5" transform="rotate(24 515 399)"/><rect x="519" y="455" width="24" height="28" rx="5" transform="rotate(8 531 469)"/><rect x="506" y="526" width="24" height="28" rx="5" transform="rotate(-18 518 540)"/>
+</g>
+<text x="360" y="770" fill="url(#silver)" font-family="Arial,sans-serif" font-size="86" font-weight="700" letter-spacing="7" text-anchor="middle">CINÉVA</text>
+<text x="360" y="862" fill="url(#gold)" font-family="Vazirmatn,Tahoma,sans-serif" font-size="66" font-weight="800" text-anchor="middle" direction="rtl">سینماخانه</text>
+<path d="M145 910H300M420 910H575" stroke="url(#gold)" stroke-width="3"/><circle cx="360" cy="910" r="24" fill="none" stroke="url(#gold)" stroke-width="5"/><circle cx="360" cy="910" r="7" fill="url(#gold)"/><g fill="url(#gold)"><circle cx="360" cy="888" r="3"/><circle cx="360" cy="932" r="3"/><circle cx="338" cy="910" r="3"/><circle cx="382" cy="910" r="3"/></g>
+<text x="360" y="980" fill="#e7edf5" font-family="Vazirmatn,Tahoma,sans-serif" font-size="29" text-anchor="middle" direction="rtl">آرشیو هوشمند فیلم و سریال</text>
+<g transform="translate(95 1020)">
+ <path d="M0 50 18 8 210 8 230 50Z" fill="#121c28" stroke="#b57a26" stroke-width="3"/><path d="M18 8 44 0 62 8 88 0 106 8 132 0 150 8 176 0 210 8" fill="none" stroke="#f2c65a" stroke-width="8"/>
+ <g fill="#f3bd4d"><circle cx="45" cy="28" r="5"/><circle cx="78" cy="27" r="5"/><circle cx="111" cy="28" r="5"/><circle cx="144" cy="27" r="5"/></g>
+ <path d="M330 8h170l-20 130H350Z" fill="#101a27" stroke="#c28a31" stroke-width="3"/><path d="M330 8 350 0h170l-20 8Z" fill="#d7a443"/><path d="M355 12 390 12 372 45 337 45Z M415 12 450 12 432 45 397 45Z M475 12 510 12 492 45 457 45Z" fill="#172334"/>
+ <g fill="#f6c75a"><circle cx="365" cy="72" r="6"/><circle cx="388" cy="59" r="7"/><circle cx="411" cy="76" r="5"/><circle cx="436" cy="63" r="7"/></g>
+</g>
+<path d="M0 1155 Q60 1110 120 1155 T240 1155 T360 1155 T480 1155 T600 1155 T720 1155 V1280 H0Z" fill="#080b12"/>
+<g fill="#3a1018" opacity=".85"><path d="M0 1190q40-65 80 0v90H0zM90 1190q40-65 80 0v90H90zM180 1190q40-65 80 0v90h-80zM270 1190q40-65 80 0v90h-80zM360 1190q40-65 80 0v90h-80zM450 1190q40-65 80 0v90h-80zM540 1190q40-65 80 0v90h-80zM630 1190q40-65 80 0v90h-80z"/></g>
+<rect x="170" y="1190" width="380" height="13" rx="7" fill="none" stroke="#d99a2b" stroke-width="3"/><rect x="174" y="1194" width="142" height="5" rx="3" fill="url(#gold)"/>
+<text x="360" y="1245" fill="#d9e1eb" font-family="Arial,sans-serif" font-size="15" letter-spacing="4" text-anchor="middle">ENJOY THE BEST MOVIES &amp; SERIES</text>
+</svg>
