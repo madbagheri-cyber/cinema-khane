@@ -1,0 +1,48 @@
+/* CINÉVA 254 — detail actions, edit-writing, favorite pulse and staged deletion. */
+#modal .dock-tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#modal .dock-tools:has(#d-cine[style*="display: none"]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#modal .dock-delete{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:11px;padding:10px 16px;margin-top:2px;border:1px solid rgba(255,105,112,.32);border-radius:15px;background:linear-gradient(100deg,rgba(126,34,47,.25),rgba(195,52,65,.16));color:#ffb1b5;font-family:inherit;font-size:.9rem;font-weight:800;line-height:1.3;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;}
+#modal .dock-delete svg{width:23px;height:23px;flex:0 0 23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#modal .dock-delete span{font-size:.9rem;font-weight:900}
+#modal .dock-delete i{font-size:.68rem;font-style:normal;opacity:.7;font-weight:600}
+#modal .dock-delete:hover{background:rgba(205,59,72,.25);border-color:rgba(255,105,112,.6)}
+#modal .dock-delete:active{transform:scale(.99)}
+body.light #modal .dock-delete{color:#a72e3c;background:linear-gradient(100deg,rgba(204,53,67,.10),rgba(204,53,67,.055));border-color:rgba(177,47,61,.22)}
+#modal #d-edit.is-writing{position:relative;overflow:hidden;pointer-events:none}
+#modal #d-edit.is-writing>svg{display:none}
+#modal #d-edit .edit-writing-pen{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;animation:editPenWrite .78s ease-in-out both}
+#modal #d-edit .edit-write-word{display:inline-block;clip-path:inset(0 100% 0 0);animation:editWordWrite .78s steps(12,end) both}
+@keyframes editWordWrite{to{clip-path:inset(0 0 0 0)}}
+@keyframes editPenWrite{0%{transform:translate(9px,5px) rotate(-22deg);opacity:0}15%{opacity:1}100%{transform:translate(-25px,-1px) rotate(0);opacity:1}}
+#modal #d-fav.heart-pulse svg{transform-origin:50% 55%;animation:favoriteHeartbeat .88s cubic-bezier(.2,.8,.3,1) both}
+#modal #d-fav.is-favorite svg{fill:#ff365f;stroke:#ff365f;filter:drop-shadow(0 0 7px rgba(255,54,95,.42))}
+@keyframes favoriteHeartbeat{0%{transform:scale(1)}14%{transform:scale(1.34)}28%{transform:scale(.94)}42%{transform:scale(1.24)}58%{transform:scale(1)}72%{transform:scale(1.12)}100%{transform:scale(1)}}
+.cineva-delete-confirm{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:18px;background:rgba(2,5,10,.68);backdrop-filter:blur(9px);animation:deleteOverlayIn .18s ease both}
+.cineva-delete-card{width:min(360px,calc(100vw - 34px));padding:23px 20px 18px;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:linear-gradient(155deg,#202a39,#0d131d);box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center;color:#f3f7fb;animation:deleteCardIn .25s cubic-bezier(.2,.8,.2,1) both}
+body.light .cineva-delete-card{background:linear-gradient(155deg,#fff,#edf3f8);color:#17232d;border-color:rgba(20,50,70,.14)}
+.cineva-delete-mark{width:48px;height:48px;margin:0 auto 11px;display:grid;place-items:center;border-radius:15px;background:rgba(237,75,88,.13);color:#ff7e88}
+.cineva-delete-mark svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cineva-delete-card h3{margin:0 0 9px;font-size:1.03rem;font-weight:900}
+.cineva-delete-card p{margin:0;color:inherit;opacity:.82;font-size:.86rem;line-height:1.9;overflow-wrap:anywhere}
+.cineva-delete-card p b{color:#ff929b}
+.cineva-delete-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:19px}
+.cineva-delete-actions button{min-height:43px;border-radius:12px;font-family:inherit;font-size:.83rem;font-weight:800;cursor:pointer}
+.cineva-delete-no{color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
+.cineva-delete-yes{color:white;background:linear-gradient(135deg,#e65c68,#b92e43);border:1px solid rgba(255,140,150,.3);box-shadow:0 6px 18px rgba(190,45,65,.22)}
+.cineva-delete-actions button:disabled{opacity:.55;pointer-events:none}
+.cineva-trash-animation{position:fixed;inset:0;z-index:12001;display:grid;place-items:center;background:rgba(2,5,10,.88);backdrop-filter:blur(12px)}
+.cineva-trash-stage{width:min(440px,92vw);height:min(520px,78vh);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+.cineva-trash-title{position:relative;z-index:2;max-width:90%;display:flex;flex-wrap:wrap;justify-content:center;gap:1px;color:#f5f8fc;font-size:clamp(1.1rem,4vw,1.65rem);font-weight:900;text-align:center;direction:rtl}
+.trash-letter{display:inline-block;will-change:transform,opacity;text-shadow:0 3px 16px rgba(255,255,255,.12)}
+.cineva-trash-can{position:relative;width:126px;height:145px;color:#ff818b;filter:drop-shadow(0 14px 28px rgba(0,0,0,.42))}
+.cineva-trash-can svg{width:100%;height:100%;overflow:visible}
+.cineva-trash-can .trash-lid{fill:none;stroke:#ff9aa1;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;transform-origin:20% 27%;transition:transform .58s cubic-bezier(.2,.75,.25,1)}
+.cineva-trash-can .trash-body{fill:rgba(214,64,79,.2);stroke:#ff818b;stroke-width:5;stroke-linejoin:round}
+.cineva-trash-can .trash-rib{fill:none;stroke:#ff818b;stroke-width:4;stroke-linecap:round;opacity:.8}
+.cineva-trash-animation.is-open .trash-lid{transform:rotate(-42deg) translate(-3px,-4px)}
+.cineva-trash-animation.is-closing .trash-lid{transform:rotate(0) translate(0,0)}
+.cineva-trash-caption{color:#d7e0e8;font-size:.78rem;font-weight:700;letter-spacing:.02em}
+@keyframes deleteOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes deleteCardIn{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){#modal .dock-delete{min-height:51px;padding:9px 12px}#modal .dock-delete i{font-size:.62rem}.cineva-trash-stage{height:65vh}}
+@media(prefers-reduced-motion:reduce){#modal #d-edit .edit-writing-pen,#modal #d-edit .edit-write-word,#modal #d-fav.heart-pulse svg,.cineva-delete-confirm,.cineva-delete-card{animation-duration:.01ms!important;transition-duration:.01ms!important}}

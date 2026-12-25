@@ -1,0 +1,12 @@
+/* CINÉVA v55 — full-width content with the existing dock floating above it. */
+html,body{width:100%;min-width:0;}
+main,body.cineva-dock-expanded main,body.cineva-inline-tool-active main{
+  width:100vw!important;max-width:100vw!important;
+  margin-left:0!important;margin-right:0!important;
+  box-sizing:border-box!important;
+  transition:none!important;
+}
+/* The drawer remains fixed at its existing coordinates and dimensions. */
+#drawer.drawer{position:fixed!important;z-index:2147483000!important;}
+/* Keep horizontal gesture initiation available across the whole drawer surface. */
+#drawer.drawer,#drawer.drawer *{touch-action:pan-y!important;}

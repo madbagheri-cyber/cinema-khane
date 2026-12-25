@@ -1,0 +1,45 @@
+/* CINÉVA 237 — fast, isolated disclosure + tactile home carousels */
+/* Large schedules scroll inside their own viewport; the document does not animate its height. */
+.cd-panel .cd-clip,
+.sc-agenda-panel .sc-agenda-clip{display:block!important;grid-template-rows:none!important;transition:none!important;min-width:0}
+.cd-panel .cd-inner,.sc-agenda-panel .sc-agenda-content{min-height:0;min-width:0;overflow:hidden}
+.cd-panel .cd-body{max-height:min(56vh,560px);overflow:auto;overscroll-behavior:contain}
+.sc-agenda-panel .sc-agenda-content{max-height:min(62vh,680px);overflow:auto;overscroll-behavior:contain;padding-bottom:10px}
+.cd-panel .cd-clip,.sc-agenda-panel .sc-agenda-clip{opacity:0;transform:translateY(-3px);transition:opacity .12s ease,transform .12s ease!important}
+.cd-panel.is-open .cd-clip,.sc-agenda-panel.is-open .sc-agenda-clip{opacity:1;transform:none}
+.cd-panel .cd-item,.sc-agenda-panel .ag-row{transition:none!important;transition-delay:0ms!important;transform:none!important;opacity:1!important;will-change:auto!important;contain:layout paint}
+.sc-command .sc-agenda-panel.is-opening .ag-row,.sc-command .sc-agenda-panel.is-closing .ag-row{opacity:1!important;transform:none!important;transition:none!important}
+.sc-command .sc-agenda-panel.is-opening .ag-date-group,.sc-command .sc-agenda-panel.is-closing .ag-date-group{will-change:auto!important}
+.sc-command .sc-agenda-panel.is-closing .sc-agenda-clip{opacity:0;transform:translateY(-3px)}
+.cd-panel.is-closing .cd-clip{opacity:0;transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){.cd-panel .cd-clip,.sc-agenda-panel .sc-agenda-clip{transition:none!important}}
+
+main.cineva-home-view #dash .dash-grid-v237{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important}
+main.cineva-home-view #dash .dash-grid-v237>.dash-section{grid-column:auto;min-width:0;height:auto}
+main.cineva-home-view #dash .dash-grid-v237>.home-watched-count{grid-column:1/-1;color:#aab5bf;font-size:.78rem;text-align:end;padding:0 4px}
+main.cineva-home-view #dash .home-carousel-section h5{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+main.cineva-home-view #dash .home-section-count{margin-inline-start:auto;color:#8da5ac;font-size:.7rem;font-weight:750;white-space:nowrap}
+main.cineva-home-view #dash .home-carousel{min-width:0;overflow:hidden}
+main.cineva-home-view #dash .home-carousel-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-inline:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0;direction:rtl}
+main.cineva-home-view #dash .home-carousel-track::-webkit-scrollbar{display:none}
+main.cineva-home-view #dash .home-carousel-page{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:9px;padding:2px 1px 5px}
+main.cineva-home-view #dash .home-film-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.075);border-radius:14px;background:rgba(5,8,12,.46);cursor:pointer;outline:none;display:flex;flex-direction:column;transition:border-color .16s ease,background .16s ease}
+main.cineva-home-view #dash .home-film-card:focus-visible{border-color:#25c5c0;box-shadow:0 0 0 2px rgba(37,197,192,.25)}
+main.cineva-home-view #dash .home-film-poster{position:relative;min-height:118px;aspect-ratio:4/5;background-size:cover;background-position:center;background-color:#252932;overflow:hidden}
+main.cineva-home-view #dash .home-film-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),transparent 72%)}
+main.cineva-home-view #dash .home-film-action{position:absolute;inset-inline:9px;bottom:8px;color:#fff;font-size:.72rem;font-weight:900;letter-spacing:.01em;text-shadow:0 1px 5px #000}
+main.cineva-home-view #dash .home-film-info{display:flex;flex-direction:column;gap:3px;padding:8px 9px 9px;min-width:0}
+main.cineva-home-view #dash .home-film-info>b{color:#f3f5f7;font-size:.76rem;line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main.cineva-home-view #dash .home-film-info>span{color:#aab5bf;font-size:.66rem;line-height:1.6}
+main.cineva-home-view #dash .home-film-progress{height:3px;margin-top:3px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+main.cineva-home-view #dash .home-film-progress>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#641d38,#25c5c0)}
+main.cineva-home-view #dash .home-carousel-position{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:7px;color:#87939e;font-size:.62rem;font-variant-numeric:tabular-nums}
+main.cineva-home-view #dash .home-carousel-position>i{width:34px;height:1px;background:linear-gradient(90deg,#641d38,#25c5c0)}
+main.cineva-home-view #dash .home-carousel-empty{padding:16px 10px;color:#aab5bf;font-size:.8rem;line-height:1.9;border:1px dashed rgba(255,255,255,.12);border-radius:13px}
+@media(max-width:760px){
+ main.cineva-home-view #dash .dash-grid-v237{grid-template-columns:minmax(0,1fr);gap:12px!important}
+ main.cineva-home-view #dash .home-film-poster{min-height:112px}
+ main.cineva-home-view #dash .home-film-info>b{font-size:.73rem}
+}
+@media(max-width:360px){main.cineva-home-view #dash .home-carousel-page{gap:7px}main.cineva-home-view #dash .home-film-info{padding:7px}}
+@media(prefers-reduced-motion:reduce){main.cineva-home-view #dash .home-carousel-track{scroll-behavior:auto}main.cineva-home-view #dash .home-film-card{transition:none}}

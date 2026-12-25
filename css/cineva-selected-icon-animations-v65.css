@@ -1,0 +1,60 @@
+/* CINÉVA v65 — narrowly scoped selected-state icon animations.
+   No base icon styling is changed: all effects are active-state only. */
+#drawer .nav-item[data-tab="all"] .ico,
+#drawer .nav-item[data-tab="watched"] .ico,
+#drawer .nav-item[data-tab="watching"] .ico,
+#drawer .nav-item[data-tab="watchlist"] .ico,
+#drawer .nav-item[data-tab="fav"] .ico { position:relative!important; overflow:visible!important; transform-origin:center!important; }
+
+/* Home: the whole house gently breathes; clearly visible smoke rises above it. */
+#drawer .nav-item[data-tab="all"].active .ico svg { animation:cinevaHome65 1.55s ease-in-out infinite!important; transform-origin:50% 65%!important; }
+#drawer .nav-item[data-tab="all"] .ico:after {
+ content:""; position:absolute; z-index:4; pointer-events:none;
+ width:15px; height:19px; left:calc(50% - 7px); top:-13px; opacity:0;
+ border-radius:50%; filter:blur(.45px);
+ background:radial-gradient(ellipse at 42% 76%,rgba(255,255,255,.98) 0 18%,rgba(220,230,238,.92) 36%,rgba(188,204,216,.45) 58%,transparent 75%),radial-gradient(ellipse at 68% 34%,rgba(250,252,255,.9) 0 20%,rgba(205,218,228,.55) 45%,transparent 72%);
+}
+#drawer .nav-item[data-tab="all"].active .ico:after { animation:cinevaSmoke65 1.5s ease-out infinite!important; }
+@keyframes cinevaHome65 { 0%,100%{transform:scale(.94)} 50%{transform:scale(1.12)} }
+@keyframes cinevaSmoke65 { 0%{opacity:0;transform:translate(1px,5px) scale(.48)} 12%{opacity:1} 42%{opacity:.95;transform:translate(-3px,-5px) scale(1.05)} 72%{opacity:.62;transform:translate(3px,-14px) scale(1.35)} 100%{opacity:0;transform:translate(-2px,-24px) scale(1.62)} }
+
+/* Watched: the original check remains; its surrounding circle fills green. */
+#drawer .nav-item[data-tab="watched"].active .ico-watched svg circle {
+ fill:rgba(38,205,126,.96)!important; stroke:#35df91!important; stroke-width:1.6!important;
+ transform-box:fill-box!important; transform-origin:center!important;
+ animation:cinevaWatched65 1.5s ease-in-out infinite!important;
+}
+#drawer .nav-item[data-tab="watched"].active .ico-watched svg path { stroke:#f5fff9!important; stroke-width:2.1!important; }
+@keyframes cinevaWatched65 { 0%,100%{fill:rgba(38,205,126,0);transform:scale(.88)} 42%,62%{fill:rgba(38,205,126,.96);transform:scale(1.03)} }
+
+/* Currently watching: retain the play triangle, tint green and nudge it. */
+#drawer .nav-item[data-tab="watching"].active .ico-watching svg path {
+ fill:#35df91!important; stroke:#35df91!important; transform-box:fill-box!important; transform-origin:center!important;
+ animation:cinevaPlay65 1.05s ease-in-out infinite!important; filter:drop-shadow(0 0 3px rgba(53,223,145,.7));
+}
+@keyframes cinevaPlay65 { 0%,100%{transform:translateX(0) scale(1)} 50%{transform:translateX(2px) scale(1.08)} }
+
+/* Watch queue: three independent lines and three red moving dots. */
+#drawer .nav-item[data-tab="watchlist"].active .ico-list svg path:nth-of-type(1) { animation:cinevaQ1_65 1.3s ease-in-out infinite!important; }
+#drawer .nav-item[data-tab="watchlist"].active .ico-list svg path:nth-of-type(2) { animation:cinevaQ2_65 1.08s ease-in-out infinite!important; }
+#drawer .nav-item[data-tab="watchlist"].active .ico-list svg path:nth-of-type(3) { animation:cinevaQ3_65 1.48s ease-in-out infinite!important; }
+#drawer .nav-item[data-tab="watchlist"].active .ico-list svg path:nth-of-type(n+4) { stroke:#ff394d!important; animation:cinevaDot65 .86s ease-in-out infinite!important; }
+#drawer .nav-item[data-tab="watchlist"].active .ico-list svg path { transform-box:fill-box!important; transform-origin:center!important; }
+@keyframes cinevaQ1_65 { 0%,100%{transform:translate(0,0)} 42%{transform:translate(-1.6px,-.7px) rotate(-4deg)} 72%{transform:translate(1px,.5px) rotate(3deg)} }
+@keyframes cinevaQ2_65 { 0%,100%{transform:translate(0,0)} 34%{transform:translate(1.7px,.5px) rotate(4deg)} 68%{transform:translate(-1px,-.5px) rotate(-3deg)} }
+@keyframes cinevaQ3_65 { 0%,100%{transform:translate(0,0)} 46%{transform:translate(-1.4px,.6px) rotate(4deg)} 78%{transform:translate(1.5px,-.5px) rotate(-4deg)} }
+@keyframes cinevaDot65 { 0%,100%{transform:translateY(0);opacity:.85} 50%{transform:translateY(-1.3px);opacity:1;stroke:#ff243c} }
+
+/* Favorites: a strong double-beat pulse and red heart fill. */
+#drawer .nav-item[data-tab="fav"].active .ico-fav svg { animation:cinevaHeart65 1.08s ease-in-out infinite!important; transform-origin:50% 55%!important; }
+#drawer .nav-item[data-tab="fav"].active .ico-fav svg path { fill:rgba(255,48,70,.96)!important; stroke:#ff5265!important; filter:drop-shadow(0 0 4px rgba(255,48,70,.6)); }
+@keyframes cinevaHeart65 { 0%,100%{transform:scale(1)} 12%{transform:scale(1.18)} 24%{transform:scale(1.02)} 38%{transform:scale(1.23)} 55%{transform:scale(.98)} 72%{transform:scale(1.1)} }
+
+@media(prefers-reduced-motion:reduce) {
+ #drawer .nav-item[data-tab="all"].active .ico:after,
+ #drawer .nav-item[data-tab="all"].active .ico svg,
+ #drawer .nav-item[data-tab="watched"].active .ico-watched svg circle,
+ #drawer .nav-item[data-tab="watching"].active .ico-watching svg path,
+ #drawer .nav-item[data-tab="watchlist"].active .ico-list svg path,
+ #drawer .nav-item[data-tab="fav"].active .ico-fav svg { animation:none!important; }
+}

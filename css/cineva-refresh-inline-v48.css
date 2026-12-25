@@ -1,0 +1,135 @@
+/* CINÉVA v48 — single-track smooth refresh dock, sequential choices and coordinated icon motion. */
+#drawer .cineva-refresh-group{
+  --cineva-refresh-trigger-h:34px;
+  --cineva-refresh-options-h:56px;
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:var(--cineva-refresh-trigger-h) 0px!important;
+  align-content:start!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+  transform:none!important;
+  transition:grid-template-rows .74s cubic-bezier(.22,.72,.18,1)!important;
+  will-change:grid-template-rows;
+}
+#drawer .cineva-refresh-group.is-open{
+  grid-template-rows:var(--cineva-refresh-trigger-h) var(--cineva-refresh-options-h)!important;
+}
+#drawer .cineva-refresh-group #header-content-refresh-btn{
+  grid-row:1!important;
+  position:relative!important;
+  z-index:2!important;
+  flex:none!important;
+  width:100%!important;
+  height:var(--cineva-refresh-trigger-h)!important;
+  min-height:var(--cineva-refresh-trigger-h)!important;
+  margin:0!important;
+}
+#drawer #header-content-refresh-btn svg{
+  transform-origin:50% 50%!important;
+  backface-visibility:hidden!important;
+  will-change:transform;
+}
+#drawer .cineva-refresh-group.is-open:not(.is-closing) #header-content-refresh-btn svg{
+  animation:cinevaRefreshSpin 1.12s linear infinite!important;
+}
+#drawer .content-refresh-panel{
+  grid-row:2!important;
+  position:relative!important;
+  top:auto!important;right:auto!important;left:auto!important;
+  z-index:7!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;padding:0!important;
+  overflow:hidden!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  background:transparent!important;
+  transition:opacity .2s ease!important;
+}
+#drawer .cineva-refresh-group.is-open .content-refresh-panel{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+#drawer .content-refresh-card{
+  position:relative!important;inset:auto!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  direction:rtl!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  box-sizing:border-box!important;
+  margin:0!important;padding:0!important;
+  overflow:visible!important;isolation:isolate!important;
+  transform:none!important;opacity:1!important;pointer-events:auto!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+}
+#drawer .content-refresh-option{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  gap:6px!important;padding:3px 4px!important;
+  border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;
+  color:rgba(224,232,234,.82)!important;
+  font:700 .68rem/1.2 "Vazirmatn",sans-serif!important;text-align:center!important;cursor:pointer!important;
+  opacity:0!important;visibility:visible!important;transform:translateY(8px) scale(.97)!important;
+  transition:opacity .48s ease,transform .56s cubic-bezier(.2,.8,.2,1),color .3s ease!important;
+}
+#drawer .cineva-refresh-group.is-open:not(.is-closing) #content-refresh-movies{
+  opacity:1!important;transform:translateY(0) scale(1)!important;transition-delay:.10s!important;
+}
+#drawer .cineva-refresh-group.is-open:not(.is-closing) #content-refresh-series{
+  opacity:1!important;transform:translateY(0) scale(1)!important;transition-delay:.38s!important;
+}
+/* Closing is deliberately ordered: movie first, then series; JS waits for both fades. */
+#drawer .cineva-refresh-group.is-closing #content-refresh-movies{transition-delay:0s!important}
+#drawer .cineva-refresh-group.is-closing #content-refresh-series{transition-delay:.22s!important}
+#drawer .content-refresh-option:before{
+  content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:0!important;
+  border-radius:inherit!important;
+  background:linear-gradient(90deg,rgba(95,232,223,.34) 0%,rgba(95,232,223,.18) 55%,rgba(95,232,223,.08) 100%)!important;
+  transform:scaleX(0)!important;transform-origin:right center!important;opacity:.35!important;pointer-events:none!important;
+}
+#drawer .content-refresh-option.is-selected:before{animation:cinevaRefreshDockFill .85s cubic-bezier(.22,.7,.2,1) forwards!important}
+#drawer .content-refresh-option>*{position:relative!important;z-index:1!important}
+#drawer .content-refresh-option svg{
+  display:block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;
+  opacity:1!important;transform-origin:50% 50%!important;fill:none!important;stroke:#b0d7d4!important;
+  stroke-width:1.6!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+/* Each symbol has its own restrained entrance and idle motion. */
+#drawer .cineva-refresh-group.is-open:not(.is-closing) #content-refresh-movies svg{
+  animation:cinevaMovieIconIn .72s cubic-bezier(.2,.8,.2,1) .10s both,cinevaMovieIconFloat 3.1s ease-in-out .95s infinite!important;
+}
+#drawer .cineva-refresh-group.is-open:not(.is-closing) #content-refresh-series svg{
+  animation:cinevaSeriesIconIn .76s cubic-bezier(.2,.8,.2,1) .38s both,cinevaSeriesIconFloat 3.3s ease-in-out 1.2s infinite!important;
+}
+#drawer .content-refresh-option span{
+  display:block!important;max-width:none!important;width:auto!important;opacity:1!important;visibility:visible!important;
+  transform:none!important;color:inherit!important;white-space:nowrap!important;font-size:.68rem!important;
+}
+#drawer .content-refresh-option:hover,#drawer .content-refresh-option:focus-visible{color:#eafffc!important;outline:none!important}
+#drawer .cineva-refresh-group.is-open #header-content-refresh-btn{color:#b9f4ee!important;filter:drop-shadow(0 0 5px rgba(98,232,223,.25))!important}
+@keyframes cinevaRefreshSpin{to{transform:rotate(360deg)}}
+@keyframes cinevaMovieIconIn{0%{transform:rotate(-24deg) scale(.55);opacity:0}70%{transform:rotate(7deg) scale(1.13);opacity:1}100%{transform:rotate(0) scale(1);opacity:1}}
+@keyframes cinevaMovieIconFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-4deg)}}
+@keyframes cinevaSeriesIconIn{0%{transform:translateY(8px) scale(.55);opacity:0}65%{transform:translateY(-2px) scale(1.12);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes cinevaSeriesIconFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.06)}}
+@keyframes cinevaRefreshDockFill{0%{transform:scaleX(0);opacity:.35}60%{opacity:1}100%{transform:scaleX(1);opacity:1}}
+@media(max-height:700px){#drawer.drawer .cineva-refresh-group{--cineva-refresh-trigger-h:30px}}
+@media(max-height:590px){#drawer.drawer .cineva-refresh-group{--cineva-refresh-trigger-h:27px}}
+@media(prefers-reduced-motion:reduce){
+ #drawer .cineva-refresh-group,#drawer .content-refresh-panel,#drawer .content-refresh-option{transition:none!important}
+ #drawer #header-content-refresh-btn svg,#drawer .content-refresh-option svg{animation:none!important}
+ #drawer .content-refresh-option.is-selected:before{animation:none!important;transform:scaleX(1)!important}
+}

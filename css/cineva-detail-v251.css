@@ -1,0 +1,32 @@
+/* CINÉVA 251 — original tile colors, solid watched red, lower bare icons */
+.cineva-season-display .cineva-episode-card.actions-open .episode-code,
+.cineva-season-display .cineva-episode-card.actions-closing .episode-code{opacity:0!important;visibility:hidden!important;transition:opacity .2s ease,visibility .2s ease}
+/* Preserve the exact pre-action episode tile palette; never turn the tile black or replace it with a new color. */
+.cineva-season-display .cineva-episode-card.actions-open .episode-number-art,
+.cineva-season-display .cineva-episode-card.actions-closing .episode-number-art{background:linear-gradient(100deg,#113d35 0 31%,#182a34 31% 100%)!important;box-shadow:inset 0 0 0 1px rgba(132,235,201,.22),0 5px 12px rgba(0,0,0,.25)!important;filter:none!important}
+.cineva-season-display .cineva-episode-open:active .episode-number-art>b,
+.cineva-season-display .cineva-episode-card.actions-open .episode-number-art>b,
+.cineva-season-display .cineva-episode-card.actions-closing .episode-number-art>b{transform:none!important}
+/* A watched tile becomes one consistent red tone across its full surface. */
+.cineva-season-display .episode-number-art:after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:#b83249!important;opacity:0;transition:opacity .58s cubic-bezier(.2,.65,.25,1)}
+.cineva-season-display .cineva-episode-card.is-watched .episode-number-art:after{opacity:1}
+.cineva-season-display .cineva-episode-card.is-watched .episode-number-art>b{color:#fff;text-shadow:0 1px 8px rgba(70,0,12,.35)!important;transition:color .58s ease,text-shadow .58s ease}
+.cineva-season-display .episode-number-art>b{transition:color .58s ease,text-shadow .58s ease}
+/* Icon-only controls: no ring, button fill, border, outline, or shadow. */
+.cineva-season-display .episode-float-actions{position:absolute!important;z-index:9!important;inset:20px 0 0!important;display:block!important;overflow:hidden!important;opacity:0;visibility:hidden;pointer-events:none;transform:none!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:opacity .14s ease,visibility .14s ease}
+.cineva-season-display .cineva-episode-card.actions-open .episode-float-actions{opacity:1;visibility:visible;pointer-events:auto}
+.cineva-season-display .episode-float-actions button{appearance:none!important;-webkit-appearance:none!important;position:absolute!important;top:72%!important;display:grid!important;place-items:center!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#eafff6!important;box-shadow:none!important;outline:0!important;opacity:0;transform:translate(-50%,-50%) scale(.94);transition:none!important;-webkit-tap-highlight-color:transparent}
+.cineva-season-display .episode-float-actions .episode-action-play{left:25%!important;color:#8ce8ae!important}
+.cineva-season-display .episode-float-actions .episode-action-download{left:75%!important;color:#d5e9f8!important}
+.cineva-season-display .cineva-episode-card.actions-open .episode-float-actions button{animation:cineva251ActionReveal .22s ease-out forwards!important}
+.cineva-season-display .cineva-episode-card.actions-open .episode-float-actions button+button{animation-delay:.12s!important}
+.cineva-season-display .episode-float-actions svg{display:block!important;width:24px!important;height:24px!important;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;filter:none!important}
+.cineva-season-display .episode-action-play svg{fill:currentColor!important;stroke:none!important;animation:cineva248PlayColor 6.4s ease-in-out .5s infinite,cineva248PlayMotion 3.6s ease-in-out .5s infinite!important}
+.cineva-season-display .episode-action-download .download-arrow{transform-box:fill-box;transform-origin:center;animation:cineva248DownloadArrow 1.9s cubic-bezier(.4,0,.25,1) .8s infinite}
+.cineva-season-display .episode-action-download .download-tray{transform-box:fill-box;transform-origin:center;animation:cineva248DownloadTray 1.9s ease-in-out .8s infinite}
+.cineva-season-display .cineva-episode-card.actions-closing .episode-float-actions{opacity:0!important;visibility:visible!important;pointer-events:none!important;transition:opacity .16s ease!important}
+.cineva-season-display .cineva-episode-card.actions-closing .episode-float-actions button{animation:cineva251ActionHide .16s ease both!important}
+@keyframes cineva251ActionReveal{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes cineva251ActionHide{to{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
+@media(max-width:540px){.cineva-season-display .episode-float-actions svg{width:23px!important;height:23px!important}}
+@media(prefers-reduced-motion:reduce){.cineva-season-display .cineva-episode-card.actions-open .episode-float-actions button,.cineva-season-display .episode-action-play svg,.cineva-season-display .episode-action-download .download-arrow,.cineva-season-display .episode-action-download .download-tray,.cineva-season-display .episode-number-art:after{animation:none!important;transition:none!important}}

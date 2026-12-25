@@ -1,0 +1,30 @@
+/* CINÉVA v218 — focused weekly schedule interaction and motion */
+.sc-command .sc-feature{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sc-command .sc-feature-enter{animation:sc-feature-enter .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sc-feature-enter{from{opacity:.72;transform:translateY(7px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+.sc-command .sc-feature-position{display:inline-flex;align-items:center;justify-content:center;min-width:34px;margin-top:9px;padding:3px 8px;border:1px solid rgba(37,197,192,.22);border-radius:20px;background:rgba(37,197,192,.08);color:#25c5c0;font-size:.62rem;font-weight:800;direction:ltr}
+.sc-command .sc-week{--sc-week-gap:7px;position:relative;direction:ltr;isolation:isolate;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sc-week-gap);padding:3px;margin:0 0 17px}
+.sc-command .sc-week .wd-indicator{position:absolute;z-index:0;pointer-events:none;left:3px;top:3px;bottom:3px;width:calc((100% - 6px - (6 * var(--sc-week-gap)))/7);border:1px solid rgba(37,197,192,.9);border-radius:14px;background:linear-gradient(145deg,rgba(100,29,56,.92),rgba(47,22,38,.96) 58%,rgba(13,66,68,.9));box-shadow:0 8px 22px rgba(37,197,192,.12),inset 0 0 18px rgba(37,197,192,.08);transform:translateX(calc(var(--sc-active-index,0) * (100% + var(--sc-week-gap))));transition:transform .48s cubic-bezier(.22,1,.36,1),border-radius .3s ease}
+.sc-command .sc-week.is-moving .wd-indicator{animation:sc-week-stretch .48s cubic-bezier(.22,1,.36,1)}
+@keyframes sc-week-stretch{0%{scale:1 1}42%{scale:1.07 .96}72%{scale:.985 1.02}100%{scale:1 1}}
+.sc-command .sc-week .wd{z-index:1;direction:rtl;background:rgba(18,21,28,.76);border-color:rgba(255,255,255,.07);transition:border-color .25s,color .25s,transform .25s,background .25s; -webkit-tap-highlight-color:transparent}
+.sc-command .sc-week .wd.on{background:transparent;border-color:transparent;box-shadow:none;color:#fff;transform:translateY(-1px)}
+.sc-command .sc-week .wd.on small{color:#f0d7e1}
+.sc-command .sc-week .wd.on .dc{background:#25c5c0;color:#071214}
+.sc-command .sc-week .wd.today:not(.on){border-color:rgba(37,197,192,.48);box-shadow:inset 0 0 0 1px rgba(37,197,192,.1)}
+.sc-command .sc-agenda-content.sc-agenda-enter{animation:sc-agenda-enter .24s ease both}
+@keyframes sc-agenda-enter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.sc-command .sc-feature-poster{width:110px;height:156px;flex-basis:110px}
+@media(max-width:560px){
+ .sc-command .sc-week{--sc-week-gap:4px;padding:2px}
+ .sc-command .sc-week .wd-indicator{left:2px;top:2px;bottom:2px;width:calc((100% - 4px - (6 * var(--sc-week-gap)))/7);border-radius:12px}
+ .sc-command .sc-week .wd{background:rgba(18,21,28,.76)}
+ .sc-command .sc-week .wd.on{background:transparent}
+ .sc-command .sc-feature-poster{width:88px;height:126px;flex-basis:88px}
+}
+@media(prefers-reduced-motion:reduce){.sc-command .sc-feature-enter,.sc-command .sc-agenda-content.sc-agenda-enter,.sc-command .sc-week.is-moving .wd-indicator{animation:none!important}.sc-command .sc-week .wd-indicator{transition:none!important}}
+/* Keep Saturday at the RTL start of the week; position the moving frame from measured button geometry. */
+.sc-command .sc-week{direction:rtl}
+.sc-command .sc-week .wd-indicator{left:0;width:var(--sc-indicator-width,calc((100% - 6px - (6 * var(--sc-week-gap)))/7));transform:translateX(var(--sc-indicator-x,0px))}
+@media(max-width:560px){.sc-command .sc-week .wd-indicator{width:var(--sc-indicator-width,calc((100% - 4px - (6 * var(--sc-week-gap)))/7))}}
+.sc-command .sc-week .wd{background:transparent}

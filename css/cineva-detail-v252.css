@@ -1,0 +1,39 @@
+/* CINÉVA 252 — editorial photo layouts, physical book depth, smooth page turns. */
+.cineva-real-book{isolation:isolate}
+.cineva-book-heading{align-items:baseline;margin-bottom:13px}
+.cineva-book-heading b{font-size:.94rem;font-weight:850;letter-spacing:.01em;color:#f0e8dc}
+.cineva-book-heading span{font-size:.72rem;color:#c2b7a6;white-space:nowrap}
+.cineva-book-object{position:relative;padding:19px 15px 21px;border-radius:7px 8px 8px 7px;background:linear-gradient(100deg,#171a1f 0%,#3b3330 1.4%,#17191d 4%,#0b0e13 48%,#282326 50%,#0c1015 96%,#55463c 98.4%,#171a1e 100%);box-shadow:0 25px 48px rgba(0,0,0,.56),0 7px 13px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.15),inset 0 -3px rgba(0,0,0,.8)}
+.cineva-book-cover-edge{inset:5px 6px 7px;border-radius:4px;background:linear-gradient(90deg,#171a1f 0%,#5a4a40 1.2%,#211c1b 3.6%,#11151b 5%,#0d1117 95%,#5b4a40 97%,#1b1d22 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.11),inset 0 0 18px rgba(0,0,0,.55),0 5px 11px rgba(0,0,0,.48)}
+.cineva-book-cover-edge:after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:5px;border-radius:0 0 3px 3px;background:repeating-linear-gradient(180deg,#e5dece 0 1px,#b8ad9d 1px 2px);opacity:.9;box-shadow:0 2px 4px rgba(0,0,0,.45)}
+.cineva-book-spread{min-height:clamp(260px,72vw,490px);perspective:2400px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.48))}
+.cineva-book-paper{background:linear-gradient(100deg,#c9bead 0%,#f4eee2 8%,#f0e9dc 91%,#bfb29e 100%);box-shadow:inset 0 0 24px rgba(60,47,32,.13),inset 0 1px rgba(255,255,255,.94),inset 0 -1px rgba(87,67,46,.2)}
+.cineva-book-left{box-shadow:inset -17px 0 23px rgba(43,33,24,.2),inset 0 1px rgba(255,255,255,.9),inset 0 -1px rgba(87,67,46,.18)}
+.cineva-book-right{box-shadow:inset 17px 0 23px rgba(43,33,24,.2),inset 0 1px rgba(255,255,255,.9),inset 0 -1px rgba(87,67,46,.18)}
+.cineva-book-photo-frame{z-index:13;inset:23px 13px 48px;display:grid;place-items:center;overflow:hidden;background:#171b20;border:4px solid #e6ddce;box-shadow:0 5px 13px rgba(37,29,20,.29),0 0 0 1px rgba(67,52,35,.25),inset 0 0 0 1px rgba(255,255,255,.1);transition:inset .32s cubic-bezier(.2,.75,.25,1),transform .32s ease,box-shadow .32s ease}
+.cineva-book-photo-frame img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;background:#15191e;user-select:none;-webkit-user-drag:none}
+.cineva-book-photo-frame.is-empty{background:linear-gradient(145deg,#e5ddcf,#cfc4b2)}
+.cineva-book-gallery{position:absolute;inset:0;z-index:15;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;outline-offset:-4px;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.cineva-book-gallery:focus-visible{outline:2px solid #7db9d8}
+.cineva-book-layout-full .cineva-book-photo-frame{inset:17px 8px 43px;border-width:3px}
+.cineva-book-layout-editorial .cineva-book-photo-frame{inset:34px 19px 62px;transform:rotate(-.45deg)}
+.cineva-book-layout-compact .cineva-book-photo-frame{inset:63px 32px 91px;border-width:5px;transform:rotate(.7deg);box-shadow:0 8px 18px rgba(37,29,20,.3),0 0 0 1px rgba(67,52,35,.25)}
+.cineva-book-layout-portrait .cineva-book-photo-frame{inset:42px 47px 69px;border-width:4px;transform:rotate(-.7deg)}
+.cineva-book-layout-offset .cineva-book-photo-frame{inset:27px 29px 78px;border-width:6px;transform:rotate(.55deg)}
+.cineva-book-running-head,.cineva-book-caption{display:none!important}
+.book-page-number{z-index:3;color:#645746;font-size:.62rem}
+.cineva-book-spine{width:19px;background:linear-gradient(90deg,rgba(37,27,20,.55),rgba(255,255,255,.55) 25%,rgba(55,42,30,.28) 52%,rgba(255,255,255,.38) 76%,rgba(36,27,20,.5));box-shadow:0 0 13px rgba(0,0,0,.31),inset 0 0 2px rgba(255,255,255,.4)}
+.cineva-book-paper:after{opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(75,58,39,.055) 4px)}
+.cineva-book-hit{position:absolute;z-index:12;inset:0;display:block;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cineva-book-hit:focus-visible{outline:2px solid rgba(120,205,255,.8);outline-offset:-5px}
+.cineva-book-turn-sheet{z-index:14;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#eee8dc;transform-style:preserve-3d;will-change:transform,filter;box-shadow:0 0 0 rgba(0,0,0,0)}
+.cineva-book-turn-sheet.turn-next-left{opacity:1;transform-origin:right center;animation:cineva252TurnNext .46s cubic-bezier(.34,.02,.2,1) both}
+.cineva-book-turn-sheet.turn-prev-right{opacity:1;transform-origin:left center;animation:cineva252TurnPrev .46s cubic-bezier(.34,.02,.2,1) both}
+@keyframes cineva252TurnNext{0%{transform:rotateY(0);filter:brightness(1);box-shadow:0 0 0 rgba(0,0,0,0)}45%{filter:brightness(.72);box-shadow:15px 2px 24px rgba(0,0,0,.34)}100%{transform:rotateY(178deg);filter:brightness(.96);box-shadow:0 0 0 rgba(0,0,0,0)}}
+@keyframes cineva252TurnPrev{0%{transform:rotateY(0);filter:brightness(1);box-shadow:0 0 0 rgba(0,0,0,0)}45%{filter:brightness(.72);box-shadow:-15px 2px 24px rgba(0,0,0,.34)}100%{transform:rotateY(-178deg);filter:brightness(.96);box-shadow:0 0 0 rgba(0,0,0,0)}}
+/* Override the higher-specificity v248 button chrome: only the SVG icons remain visible. */
+.cineva-season-display .cineva-episode-card.actions-open .episode-float-actions button,.cineva-season-display .cineva-episode-card.actions-closing .episode-float-actions button{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;-webkit-appearance:none!important;appearance:none!important}
+.cineva-season-display .cineva-episode-card.actions-open .episode-float-actions button:before,.cineva-season-display .cineva-episode-card.actions-open .episode-float-actions button:after,.cineva-season-display .cineva-episode-card.actions-closing .episode-float-actions button:before,.cineva-season-display .cineva-episode-card.actions-closing .episode-float-actions button:after{content:none!important;display:none!important}
+.cineva-season-display .episode-float-actions button:focus-visible{outline:2px solid currentColor!important;outline-offset:4px;border-radius:2px!important}.cineva-season-display .episode-float-actions svg{filter:none!important}
+@media(max-width:540px){.cineva-book-object{padding:13px 8px 16px}.cineva-book-spread{min-height:clamp(235px,76vw,375px)}.cineva-book-photo-frame{inset:24px 9px 48px;border-width:3px}.cineva-book-layout-full .cineva-book-photo-frame{inset:17px 6px 40px}.cineva-book-layout-editorial .cineva-book-photo-frame{inset:32px 13px 58px}.cineva-book-layout-compact .cineva-book-photo-frame{inset:55px 23px 78px}.cineva-book-layout-portrait .cineva-book-photo-frame{inset:39px 34px 62px}.cineva-book-layout-offset .cineva-book-photo-frame{inset:25px 20px 69px}.cineva-book-spine{width:12px}.book-page-number{font-size:.55rem;bottom:7px}}
+@media(prefers-reduced-motion:reduce){.cineva-book-photo-frame{transition:none!important}.cineva-book-turn-sheet.turn-next-left,.cineva-book-turn-sheet.turn-prev-right{animation-duration:.01ms!important;animation-timing-function:linear!important}}

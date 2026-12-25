@@ -1,0 +1,337 @@
+/* CINÉVA v209 — homepage-only redesign: black / burgundy / turquoise.
+   Every selector is scoped to main.cineva-home-view. No app logic or other
+   page, drawer, settings, modal, library, detail, or tool-page styling. */
+main.cineva-home-view {
+  --home-bg: #090b0f;
+  --home-surface: #171a21;
+  --home-surface-2: #1d2029;
+  --home-burgundy: #641d38;
+  --home-burgundy-bright: #8d294d;
+  --home-turquoise: #25c5c0;
+  --home-text: #f2f4f6;
+  --home-muted: #a4adb8;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 92% 3%, rgba(37,197,192,.075), transparent 28rem),
+    radial-gradient(ellipse at 4% 18%, rgba(100,29,56,.16), transparent 34rem),
+    var(--home-bg);
+  color: var(--home-text);
+  border-radius: 26px;
+  padding: clamp(12px, 2vw, 22px);
+}
+main.cineva-home-view .page-head {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 0 0 18px;
+  padding: clamp(22px, 4vw, 34px) clamp(18px, 3.5vw, 30px);
+  border: 1px solid rgba(37,197,192,.2);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 12% 100%, rgba(100,29,56,.42), transparent 48%),
+    radial-gradient(ellipse at 88% 0%, rgba(37,197,192,.13), transparent 42%),
+    linear-gradient(125deg, #171a21 0%, #101218 56%, #0c0e13 100%);
+  box-shadow: 0 18px 48px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.045);
+}
+main.cineva-home-view .page-head::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: -58px;
+  bottom: -112px;
+  width: 230px;
+  height: 230px;
+  border: 1px solid rgba(37,197,192,.13);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(37,197,192,.025), 0 0 0 48px rgba(37,197,192,.018);
+  pointer-events: none;
+}
+main.cineva-home-view .page-head::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 20%;
+  width: 4px;
+  height: 58%;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(180deg, var(--home-turquoise), var(--home-burgundy-bright));
+  box-shadow: 0 0 18px rgba(37,197,192,.3);
+}
+main.cineva-home-view .page-head h1 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: clamp(1.65rem, 4.5vw, 2.45rem);
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: -.035em;
+  text-shadow: 0 8px 28px rgba(0,0,0,.38);
+}
+main.cineva-home-view .page-head p {
+  max-width: 700px;
+  margin: 0;
+  color: #b7c0c9;
+  font-size: clamp(.84rem, 2vw, .98rem);
+  line-height: 2;
+}
+main.cineva-home-view #dash.dash {
+  display: block !important;
+  margin: 0 0 14px !important;
+  padding: 0;
+}
+main.cineva-home-view #dash .dash-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px !important;
+  width: 100%;
+  margin: 0;
+}
+main.cineva-home-view #dash .dash-hero {
+  grid-column: 1 / -1;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 18px !important;
+  min-width: 0;
+  min-height: 164px;
+  width: auto !important;
+  padding: clamp(20px, 3vw, 30px) !important;
+  border: 1px solid rgba(100,29,56,.7) !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(ellipse at 92% 12%, rgba(37,197,192,.12), transparent 34%),
+    radial-gradient(ellipse at 8% 100%, rgba(141,41,77,.38), transparent 48%),
+    linear-gradient(120deg, #1a1720, #11131a 62%, #101218) !important;
+  box-shadow: 0 18px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05);
+  position: relative;
+  overflow: hidden;
+}
+main.cineva-home-view #dash .dash-hero::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+  border-radius: 0 6px 6px 0;
+  background: var(--home-turquoise);
+  box-shadow: 0 0 18px rgba(37,197,192,.45);
+}
+main.cineva-home-view #dash .dash-hero-text {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+main.cineva-home-view #dash .dash-hero-text::before {
+  content: "نمای کلی آرشیو";
+  display: block;
+  margin: 0 0 10px;
+  color: var(--home-turquoise);
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+main.cineva-home-view #dash .dash-hero .big {
+  color: #fff;
+  font-size: clamp(1.05rem, 2.7vw, 1.35rem);
+  font-weight: 900;
+  line-height: 1.8;
+}
+main.cineva-home-view #dash .dash-hero .sub {
+  margin-top: 7px;
+  color: #b3bdc7;
+  font-size: .82rem;
+  line-height: 2;
+}
+main.cineva-home-view #dash .dash-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(76px, 1fr));
+  flex: 0 1 360px;
+  gap: 9px;
+  min-width: 0;
+}
+main.cineva-home-view #dash .dash-stats .pill {
+  min-width: 0;
+  padding: 13px 10px;
+  border: 1px solid rgba(255,255,255,.085);
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+main.cineva-home-view #dash .dash-stats .pill .v {
+  color: var(--home-turquoise);
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.5;
+}
+main.cineva-home-view #dash .dash-stats .pill.p .v { color: #e7a4bd; }
+main.cineva-home-view #dash .dash-stats .pill.q .v { color: #c9d1da; }
+main.cineva-home-view #dash .dash-stats .pill .k {
+  margin-top: 4px;
+  color: #b8c0ca;
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.7;
+}
+main.cineva-home-view #dash .dash-section {
+  grid-column: auto;
+  width: auto !important;
+  min-width: 0;
+  height: 100%;
+  padding: 19px !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(37,197,192,.055), transparent 45%),
+    linear-gradient(145deg, #1a1d25, #13161d 72%) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035);
+}
+main.cineva-home-view #dash .d-next {
+  border-color: rgba(100,29,56,.42) !important;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(100,29,56,.2), transparent 48%),
+    linear-gradient(145deg, #1b1921, #13151c 75%) !important;
+}
+main.cineva-home-view #dash .dash-section h5 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: #f1f3f5;
+  font-size: .94rem;
+  font-weight: 900;
+}
+main.cineva-home-view #dash .dash-section h5::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 21px;
+  flex: 0 0 5px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--home-turquoise), var(--home-burgundy-bright));
+  box-shadow: 0 0 13px rgba(37,197,192,.2);
+}
+main.cineva-home-view #dash .dash-section .focus-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0;
+  margin: 0 0 10px !important;
+  padding: 11px !important;
+  border: 1px solid rgba(255,255,255,.055);
+  border-radius: 16px !important;
+  background: rgba(7,9,13,.48) !important;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+main.cineva-home-view #dash .dash-section .focus-row:last-child { margin-bottom: 0 !important; }
+main.cineva-home-view #dash .dash-section .focus-row:active {
+  transform: scale(.992);
+  border-color: rgba(37,197,192,.32);
+  background: rgba(37,197,192,.055) !important;
+}
+main.cineva-home-view #dash .dash-section .cov {
+  width: 54px;
+  height: 78px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 11px;
+  background-color: #242832;
+  box-shadow: 0 8px 20px rgba(0,0,0,.34);
+}
+main.cineva-home-view #dash .d-next .focus-row .cov {
+  width: 58px !important;
+  height: 86px !important;
+}
+main.cineva-home-view #dash .dash-section .focus-main { flex: 1 1 auto; min-width: 0; }
+main.cineva-home-view #dash .dash-section .focus-main .t {
+  color: #f4f5f7;
+  font-size: .9rem;
+  font-weight: 850;
+  line-height: 1.8;
+}
+main.cineva-home-view #dash .dash-section .focus-main .s {
+  color: var(--home-muted);
+  font-size: .74rem;
+  line-height: 1.9;
+}
+main.cineva-home-view #dash .dash-section .dbar {
+  width: 100%;
+  max-width: 210px;
+  height: 5px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255,255,255,.1);
+}
+main.cineva-home-view #dash .dash-section .dbar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--home-burgundy), var(--home-turquoise));
+  box-shadow: 0 0 12px rgba(37,197,192,.22);
+}
+main.cineva-home-view #dash .dash-section .go { flex: 0 0 auto; }
+main.cineva-home-view #dash .dash-section .go .qb {
+  min-height: 37px;
+  padding: 8px 12px;
+  border: 1px solid rgba(37,197,192,.36);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #167f7d, #145d61);
+  color: #f1ffff;
+  font-size: .78rem;
+  font-weight: 850;
+  box-shadow: 0 6px 16px rgba(0,0,0,.2);
+  transition: transform .18s ease, filter .18s ease, border-color .18s ease;
+}
+main.cineva-home-view #dash .dash-section .go .qb:hover {
+  filter: brightness(1.13);
+  border-color: rgba(37,197,192,.72);
+  transform: translateY(-1px);
+}
+main.cineva-home-view #dash .d-next .go .qb {
+  border-color: rgba(141,41,77,.7);
+  background: linear-gradient(135deg, #792541, #54182f);
+}
+main.cineva-home-view #dash .dash-empty {
+  width: auto !important;
+  padding: 32px 22px !important;
+  border: 1px dashed rgba(37,197,192,.32) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(100,29,56,.22), transparent 68%),
+    #14171e !important;
+  text-align: center;
+}
+main.cineva-home-view #dash .empty-hint {
+  color: #b5bec8;
+  line-height: 2.1;
+}
+@media (max-width: 760px) {
+  main.cineva-home-view { padding: 10px; border-radius: 18px; }
+  main.cineva-home-view .page-head { padding: 21px 17px; margin-bottom: 13px; border-radius: 19px; }
+  main.cineva-home-view #dash .dash-grid { grid-template-columns: minmax(0, 1fr); gap: 12px !important; }
+  main.cineva-home-view #dash .dash-hero { min-height: 0; padding: 19px 16px !important; border-radius: 19px !important; }
+  main.cineva-home-view #dash .dash-stats { flex: 1 1 100%; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
+  main.cineva-home-view #dash .dash-stats .pill { padding: 10px 6px; border-radius: 13px; }
+  main.cineva-home-view #dash .dash-stats .pill .v { font-size: 1.18rem; }
+  main.cineva-home-view #dash .dash-section { padding: 15px !important; border-radius: 18px !important; }
+  main.cineva-home-view #dash .dash-section .focus-row { gap: 9px !important; padding: 9px !important; }
+  main.cineva-home-view #dash .dash-section .cov { width: 47px; height: 68px; }
+  main.cineva-home-view #dash .d-next .focus-row .cov { width: 49px !important; height: 73px !important; }
+  main.cineva-home-view #dash .dash-section .go .qb { min-height: 34px; padding: 7px 9px; font-size: .72rem; }
+}
+@media (max-width: 360px) {
+  main.cineva-home-view #dash .dash-section .focus-row { gap: 7px !important; }
+  main.cineva-home-view #dash .dash-section .focus-main .t { font-size: .82rem; }
+  main.cineva-home-view #dash .dash-section .go .qb { padding-inline: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.cineva-home-view #dash .dash-section .focus-row,
+  main.cineva-home-view #dash .dash-section .go .qb { transition: none; }
+  main.cineva-home-view #dash .dash-section .focus-row:active { transform: none; }
+}

@@ -1,0 +1,46 @@
+/* CINÉVA v66 — selected-state-only navigation icon animations. */
+#drawer .nav-item .ico{overflow:visible!important;transform-origin:center!important}
+#drawer .nav-item .ico svg{overflow:visible!important}
+/* Home: calm, layered smoke that rises slowly; no animation before selection. */
+#drawer .nav-item[data-tab="all"].active .ico svg{animation:cinevaHomeBreathe66 3.4s ease-in-out infinite!important;transform-origin:50% 65%!important}
+#drawer .nav-item[data-tab="all"].active .ico:after{content:"";position:absolute;z-index:5;pointer-events:none;left:8px;top:-15px;width:16px;height:20px;opacity:0;filter:blur(1.2px);background:radial-gradient(ellipse at 42% 78%,rgba(245,248,250,.72) 0 16%,rgba(215,225,232,.48) 38%,transparent 72%),radial-gradient(ellipse at 68% 42%,rgba(235,241,245,.56) 0 18%,rgba(190,204,215,.3) 44%,transparent 75%);animation:cinevaNaturalSmoke66 3.6s ease-out infinite!important}
+@keyframes cinevaHomeBreathe66{0%,100%{transform:scale(.97)}50%{transform:scale(1.055)}}
+@keyframes cinevaNaturalSmoke66{0%{opacity:0;transform:translate(1px,5px) scale(.48) rotate(-8deg)}18%{opacity:.62}48%{opacity:.52;transform:translate(-2px,-5px) scale(.94) rotate(7deg)}78%{opacity:.25;transform:translate(2px,-13px) scale(1.28) rotate(-6deg)}100%{opacity:0;transform:translate(-1px,-21px) scale(1.55) rotate(8deg)}}
+/* Queue: three bars take turns sliding backward and forward. */
+#drawer #drawer .nav-item[data-tab="watchlist"].active .cineva-queue-line{transform-box:fill-box!important;transform-origin:center!important}
+#drawer .nav-item[data-tab="watchlist"].active .q1{animation:cinevaQueue66 2.4s ease-in-out infinite!important}
+#drawer .nav-item[data-tab="watchlist"].active .q2{animation:cinevaQueue66 2.4s ease-in-out .8s infinite!important}
+#drawer .nav-item[data-tab="watchlist"].active .q3{animation:cinevaQueue66 2.4s ease-in-out 1.6s infinite!important}
+@keyframes cinevaQueue66{0%,24%,100%{transform:translateX(0)}10%{transform:translateX(-3px)}17%{transform:translateX(2px)}}
+/* Incomplete: icon breathes, warning center glows yellow and exclamation pulses. */
+#drawer .nav-item[data-tab="issues"].active .ico svg{animation:cinevaIssueScale66 1.65s ease-in-out infinite!important;transform-origin:center!important}
+#drawer .nav-item[data-tab="issues"].active .cineva-issue-outline{fill:rgba(255,199,54,.12)!important;stroke:#ffd34f!important;filter:drop-shadow(0 0 3px rgba(255,195,40,.5))}
+#drawer .nav-item[data-tab="issues"].active .cineva-issue-mark{stroke:#ffd34f!important;fill:#ffd34f!important;stroke-width:2.5!important;transform-box:fill-box!important;transform-origin:center!important;animation:cinevaExclamation66 1.05s ease-in-out infinite!important}
+@keyframes cinevaIssueScale66{0%,100%{transform:scale(.94)}50%{transform:scale(1.13)}}
+@keyframes cinevaExclamation66{0%,100%{transform:scale(.9)}50%{transform:scale(1.25)}}
+/* Tonight picker: compass needle swings left and right unpredictably but smoothly. */
+#drawer #pickBtn.active .cineva-compass-needle{transform-box:fill-box!important;transform-origin:50% 50%!important;animation:cinevaCompass66 2.3s ease-in-out infinite!important;filter:drop-shadow(0 0 2px rgba(113,225,211,.6))}
+@keyframes cinevaCompass66{0%,100%{transform:rotate(-32deg)}27%{transform:rotate(24deg)}53%{transform:rotate(-14deg)}77%{transform:rotate(38deg)}}
+/* People: human silhouette changes to a cool accent and gently scales. */
+#drawer #peopleBtn.active .ico svg{animation:cinevaPeople66 1.7s ease-in-out infinite!important;transform-origin:50% 55%!important}
+#drawer #peopleBtn.active .cineva-person-head,#drawer #peopleBtn.active .cineva-person-body,#drawer #peopleBtn.active .cineva-person-extra{stroke:#72dfd2!important;fill:rgba(73,201,187,.23)!important;filter:drop-shadow(0 0 2px rgba(82,221,207,.5))}
+@keyframes cinevaPeople66{0%,100%{transform:scale(.94)}50%{transform:scale(1.13)}}
+/* Stats: bars independently contract/expand in width, each with its own hue. */
+#drawer #statsBtn.active .cineva-stat-bar{transform-box:fill-box!important;transform-origin:left center!important;stroke-width:2.8!important}
+#drawer #statsBtn.active .stat1{stroke:#54d6c5!important;animation:cinevaStat1_66 1.35s ease-in-out infinite!important}
+#drawer #statsBtn.active .stat2{stroke:#f0b85b!important;animation:cinevaStat2_66 1.75s ease-in-out .2s infinite!important}
+#drawer #statsBtn.active .stat3{stroke:#a78bfa!important;animation:cinevaStat3_66 1.5s ease-in-out .45s infinite!important}
+@keyframes cinevaStat1_66{0%,100%{transform:scaleX(.45)}55%{transform:scaleX(1.55)}}
+@keyframes cinevaStat2_66{0%,100%{transform:scaleX(1.35)}35%{transform:scaleX(.5)}75%{transform:scaleX(1.7)}}
+@keyframes cinevaStat3_66{0%,100%{transform:scaleX(.7)}42%{transform:scaleX(1.65)}80%{transform:scaleX(.42)}}
+/* Archives: four harmonious teal/blue/violet squares drift apart and regroup. */
+#drawer #collectionsBtn.active .cineva-archive-square{transform-box:fill-box!important;transform-origin:center!important;stroke-width:1.6!important}
+#drawer #collectionsBtn.active .sq1{fill:rgba(75,204,183,.72)!important;stroke:#75e0ce!important;animation:cinevaSquare1_66 1.8s ease-in-out infinite!important}
+#drawer #collectionsBtn.active .sq2{fill:rgba(74,157,220,.72)!important;stroke:#83c9f3!important;animation:cinevaSquare2_66 1.8s ease-in-out infinite!important}
+#drawer #collectionsBtn.active .sq3{fill:rgba(119,139,220,.72)!important;stroke:#a3b1fa!important;animation:cinevaSquare3_66 1.8s ease-in-out infinite!important}
+#drawer #collectionsBtn.active .sq4{fill:rgba(91,184,177,.72)!important;stroke:#8ce0d7!important;animation:cinevaSquare4_66 1.8s ease-in-out infinite!important}
+@keyframes cinevaSquare1_66{0%,100%{transform:translate(0,0)}50%{transform:translate(-2px,-2px)}}
+@keyframes cinevaSquare2_66{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-2px)}}
+@keyframes cinevaSquare3_66{0%,100%{transform:translate(0,0)}50%{transform:translate(-2px,2px)}}
+@keyframes cinevaSquare4_66{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,2px)}}
+@media(prefers-reduced-motion:reduce){#drawer .nav-item.active .ico:after,#drawer .nav-item.active .ico svg,#drawer .nav-item.active .ico svg *{animation:none!important}}

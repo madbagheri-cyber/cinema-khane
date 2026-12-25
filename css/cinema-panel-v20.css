@@ -1,0 +1,315 @@
+/* CINÉVA v20 — narrower dock, unified Persian label alignment, robust tap targets */
+:root{--dock-teal:#65e8df}
+#drawer.drawer{
+  left:0!important;right:auto!important;
+  width:62px!important;max-width:calc(100vw - 12px)!important;
+  touch-action:pan-y!important;
+  transition:width .22s cubic-bezier(.2,.72,.24,1),box-shadow .22s ease!important;
+  will-change:width;
+}
+#drawer.drawer.dock-expanded{width:min(218px,calc(100vw - 12px))!important}
+/* Physical layout is LTR: icon stays on the left, Persian text is RTL and shares one right edge. */
+#drawer .dock-action,
+#drawer .nav-item{
+  direction:ltr!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+}
+#drawer .dock-action span,
+#drawer .nav-item .nav-label{
+  direction:rtl!important;
+  text-align:right!important;
+  unicode-bidi:plaintext!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+}
+#drawer .dock-action span{width:100%!important}
+#drawer .nav-item .nav-label{width:100%!important}
+#drawer .nav-item .cnt{flex:0 0 auto!important;margin-inline-start:4px!important}
+#drawer .dock-action{gap:8px!important;padding-left:8px!important;padding-right:8px!important}
+#drawer .nav-item{gap:8px!important;padding-left:8px!important;padding-right:8px!important}
+#drawer .dock-action svg,#drawer .nav-item .ico{flex:0 0 18px!important;width:18px!important;height:18px!important}
+#drawer .dock-action svg,#drawer .nav-item .ico svg{width:18px!important;height:18px!important}
+/* Do not let legacy drawer morph/overlay styles block controls or alter this dock's animation. */
+#drawer.drawer,#drawer.drawer.open{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:none!important;clip-path:none!important;filter:none!important;
+  border-radius:0 14px 14px 0!important;
+}
+#drawer.drawer{overflow-x:hidden!important;overflow-y:hidden!important;overscroll-behavior:none!important}
+#drawer .dock-action,#drawer .nav-item{pointer-events:auto!important;cursor:pointer!important}
+#drawer .dock-action span,#drawer .nav-item .nav-label{transition:opacity .12s ease,max-width .16s ease!important}
+/* Compact only the collapsed icon rail on short viewports.
+   When dock is expanded (especially with keyboard open), keep the previous full size. */
+@media(max-height:700px){
+ #drawer.drawer:not(.dock-expanded) .dock-action{height:30px!important;min-height:30px!important}
+ #drawer.drawer:not(.dock-expanded) .nav-item{height:31px!important;min-height:31px!important}
+ #drawer.drawer:not(.dock-expanded) .cineva-dock-search{height:26px!important;min-height:26px!important}
+}
+@media(max-height:590px){
+ #drawer.drawer:not(.dock-expanded) .cineva-brand{display:none!important}
+ #drawer.drawer:not(.dock-expanded) .dock-action{height:27px!important;min-height:27px!important}
+ #drawer.drawer:not(.dock-expanded) .nav-item{height:27px!important;min-height:27px!important}
+ #drawer.drawer:not(.dock-expanded) .cineva-dock-search{height:23px!important;min-height:23px!important}
+}
+/* Hard lock expanded sizes while search is focused / keyboard is up */
+body.cineva-search-focused #drawer.dock-expanded .dock-action,
+body.cineva-search-focused #drawer.dock-expanded .nav-item{
+  height:auto!important;min-height:34px!important;
+}
+body.cineva-search-focused #drawer.dock-expanded .cineva-dock-search{
+  height:auto!important;min-height:34px!important;
+}
+body.cineva-search-focused #drawer.dock-expanded .cineva-brand{display:flex!important}
+@media(prefers-reduced-motion:reduce){#drawer.drawer{transition:none!important}}
+
+/* CINÉVA v22 — keep collapsed navigation active and focus search on expansion. */
+#drawer .cineva-dock-search{cursor:text!important;position:relative!important;z-index:3!important;touch-action:manipulation!important}
+#drawer .cineva-dock-search svg{pointer-events:none!important}
+#drawer .cineva-dock-search input{pointer-events:auto!important}
+body.cineva-dock-expanded main{transition:margin-left .22s cubic-bezier(.2,.72,.24,1),max-width .22s cubic-bezier(.2,.72,.24,1)!important}
+
+
+/* CINÉVA v25: preserve horizontal swipe initiation from every pixel of the drawer. */
+#drawer.drawer,#drawer.drawer *{touch-action:pan-y!important;}
+#drawer .cineva-dock-search{touch-action:pan-y!important;}
+#drawer.dock-expanded #header-content-refresh-btn span{display:inline!important;visibility:visible!important;opacity:1!important;max-width:100%!important;width:auto!important;}
+
+
+/* CINÉVA v26 — explicit Persian update label and one-touch search activation. */
+#drawer.dock-expanded #header-content-refresh-btn{
+  display:flex!important;flex:1 1 100%!important;width:100%!important;min-width:0!important;
+  height:34px!important;min-height:34px!important;padding:0 9px!important;
+  justify-content:flex-start!important;gap:9px!important;overflow:visible!important;
+}
+#drawer.dock-expanded #header-content-refresh-btn span{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  flex:1 1 auto!important;width:auto!important;max-width:none!important;
+  overflow:visible!important;white-space:nowrap!important;
+  direction:rtl!important;text-align:right!important;
+}
+#drawer .cineva-dock-search{cursor:pointer!important;user-select:none!important;-webkit-user-select:none!important}
+#drawer .cineva-dock-search input{cursor:text!important;user-select:text!important;-webkit-user-select:text!important}
+#drawer.dock-expanded .cineva-dock-search input{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  flex:1 1 auto!important;width:100%!important;max-width:145px!important;
+}
+
+
+/* CINÉVA v27 — collapsed menu items remain directly actionable; horizontal swipe starts anywhere. */
+#drawer.drawer,#drawer.drawer *{touch-action:pan-y!important;}
+#drawer .nav-item,#drawer .dock-action{position:relative!important;z-index:5!important;pointer-events:auto!important;}
+#drawer .nav-item .ico,#drawer .nav-item .nav-label,#drawer .nav-item .cnt,
+#drawer .dock-action svg,#drawer .dock-action span,#drawer .dock-action i{pointer-events:none!important;}
+#drawer .cineva-dock-search{touch-action:pan-y!important;}
+
+
+/* CINÉVA v34 — no keyboard jump; keep expanded dock stable */
+html{scroll-behavior:auto}
+body.cineva-kb-lock,body.cineva-search-focused{
+  overflow:hidden !important;
+  overscroll-behavior:none !important;
+}
+body.cineva-kb-lock main,body.cineva-search-focused main{
+  /* freeze main layout while keyboard is open */
+  transition:none !important;
+}
+#drawer.drawer{
+  /* fixed geometry so viewport resize does not reflow the rail */
+  position:fixed !important;
+  top:0 !important;
+  bottom:0 !important;
+  height:100% !important;
+  max-height:100% !important;
+  transform:none !important;
+}
+#drawer.dock-expanded{
+  width:min(218px,calc(100vw - 12px)) !important;
+}
+#drawer.dock-expanded .nav-item .nav-label,
+#drawer.dock-expanded .dock-action span,
+#drawer.dock-expanded .cineva-dock-search input{
+  opacity:1 !important;
+  visibility:visible !important;
+  max-width:160px !important;
+  pointer-events:auto !important;
+}
+#drawer.dock-expanded .cineva-dock-search input{
+  display:block !important;
+  flex:1 1 auto !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+/* While searching, never collapse width from short-viewport rules */
+body.cineva-search-focused #drawer.dock-expanded{
+  width:min(218px,calc(100vw - 12px)) !important;
+}
+
+
+/* CINÉVA v35 — pin refresh/add/settings to the bottom of the dock */
+#drawer.drawer{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+}
+#drawer .cineva-dock-top{
+  flex:0 0 auto !important;
+}
+#drawer .drawer-nav{
+  flex:0 0 auto !important;
+}
+#drawer .cineva-dock-actions{
+  margin-top:auto !important;
+  flex:0 0 auto !important;
+  display:flex !important;
+  flex-direction:column !important;
+  gap:4px !important;
+  padding-top:8px !important;
+  border-top:1px solid rgba(255,255,255,.07) !important;
+}
+
+
+/* ========== CINÉVA v36 — calm idle dock, slow L→R turquoise fill, live icon ========== */
+:root{
+  --dock-teal:#5fe8df;
+  --dock-teal-soft:rgba(95,232,223,.16);
+  --dock-teal-mid:rgba(95,232,223,.28);
+  --dock-idle:#9aa3ab;
+}
+
+/* Idle: no turquoise ring/glow on any section */
+#drawer .nav-item,
+#drawer .dock-action{
+  position:relative !important;
+  overflow:hidden !important;
+  color:var(--dock-idle) !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  border:0 !important;
+  isolation:isolate;
+}
+#drawer .nav-item:before,
+#drawer .nav-item:after,
+#drawer .dock-action:before,
+#drawer .dock-action:after{
+  content:none !important;
+  display:none !important;
+  box-shadow:none !important;
+}
+#drawer .nav-item .ico,
+#drawer .nav-item .ico svg,
+#drawer .dock-action svg{
+  color:inherit !important;
+  stroke:currentColor !important;
+  fill:none !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  filter:none !important;
+  opacity:.92 !important;
+}
+#drawer .nav-item .nav-label,
+#drawer .dock-action span{
+  color:inherit !important;
+}
+#drawer .nav-item .cnt{
+  color:inherit !important;
+  opacity:.55 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+/* no turquoise on hover either — only selected state is colored */
+#drawer .nav-item:hover,
+#drawer .dock-action:hover{
+  color:#c5ced6 !important;
+  background:rgba(255,255,255,.04) !important;
+  box-shadow:none !important;
+}
+#drawer .nav-item:hover .ico,
+#drawer .nav-item:hover .ico svg,
+#drawer .dock-action:hover svg{
+  color:inherit !important;
+  filter:none !important;
+}
+
+/* Sliding turquoise fill: left → right, slow & soft */
+#drawer .nav-item.active,
+#drawer .dock-action.is-active{
+  color:#eafffc !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+#drawer .nav-item.active::before,
+#drawer .dock-action.is-active::before{
+  content:"" !important;
+  display:block !important;
+  position:absolute !important;
+  inset:0 !important;
+  border-radius:inherit !important;
+  background:linear-gradient(90deg,
+    rgba(95,232,223,.34) 0%,
+    rgba(95,232,223,.18) 55%,
+    rgba(95,232,223,.08) 100%) !important;
+  transform:scaleX(0) !important;
+  transform-origin:left center !important;
+  animation:cinevaDockFill .85s cubic-bezier(.22,.7,.2,1) forwards !important;
+  z-index:0 !important;
+  pointer-events:none !important;
+  box-shadow:none !important;
+}
+#drawer .nav-item.active > *,
+#drawer .dock-action.is-active > *{
+  position:relative !important;
+  z-index:1 !important;
+}
+#drawer .nav-item.active .ico,
+#drawer .nav-item.active .nav-label,
+#drawer .nav-item.active .cnt,
+#drawer .dock-action.is-active svg,
+#drawer .dock-action.is-active span{
+  color:#eafffc !important;
+  opacity:1 !important;
+}
+
+/* Professional icon motion on the selected item */
+#drawer .nav-item.active .ico,
+#drawer .dock-action.is-active svg{
+  animation:cinevaDockIcon .95s cubic-bezier(.22,.8,.25,1) both !important;
+  filter:drop-shadow(0 0 6px rgba(95,232,223,.45)) !important;
+}
+#drawer .nav-item.active .ico svg{
+  animation:cinevaDockIconStroke 1.6s ease-in-out infinite alternate !important;
+}
+
+@keyframes cinevaDockFill{
+  0%{transform:scaleX(0);opacity:.35}
+  60%{opacity:1}
+  100%{transform:scaleX(1);opacity:1}
+}
+@keyframes cinevaDockIcon{
+  0%{transform:scale(.86) translateY(2px);opacity:.55}
+  55%{transform:scale(1.08) translateY(-1px);opacity:1}
+  100%{transform:scale(1) translateY(0);opacity:1}
+}
+@keyframes cinevaDockIconStroke{
+  0%{filter:drop-shadow(0 0 2px rgba(95,232,223,.2))}
+  100%{filter:drop-shadow(0 0 8px rgba(95,232,223,.55))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #drawer .nav-item.active::before,
+  #drawer .dock-action.is-active::before,
+  #drawer .nav-item.active .ico,
+  #drawer .dock-action.is-active svg,
+  #drawer .nav-item.active .ico svg{
+    animation:none !important;
+    transform:none !important;
+  }
+  #drawer .nav-item.active::before,
+  #drawer .dock-action.is-active::before{
+    transform:scaleX(1) !important;
+  }
+}

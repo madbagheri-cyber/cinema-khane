@@ -1,0 +1,103 @@
+/* CINÉVA v47 — movie and series remain visible while the refresh trigger moves upward; hide them before collapse. */
+#drawer .cineva-refresh-group{
+  --cineva-refresh-trigger-h:34px;
+  --cineva-refresh-options-h:56px;
+  position:relative!important;
+  display:flex!important;
+  flex:0 0 var(--cineva-refresh-trigger-h)!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:var(--cineva-refresh-trigger-h)!important;
+  min-height:var(--cineva-refresh-trigger-h)!important;
+  overflow:visible!important;
+  transform:none!important;
+  transition:flex-basis .78s cubic-bezier(.22,.72,.18,1),height .78s cubic-bezier(.22,.72,.18,1)!important;
+  will-change:flex-basis,height;
+}
+#drawer .cineva-refresh-group.is-open{
+  flex-basis:calc(var(--cineva-refresh-trigger-h) + var(--cineva-refresh-options-h))!important;
+  height:calc(var(--cineva-refresh-trigger-h) + var(--cineva-refresh-options-h))!important;
+}
+#drawer .cineva-refresh-group #header-content-refresh-btn{
+  position:relative!important;
+  z-index:2!important;
+  flex:0 0 var(--cineva-refresh-trigger-h)!important;
+  width:100%!important;
+  height:var(--cineva-refresh-trigger-h)!important;
+  min-height:var(--cineva-refresh-trigger-h)!important;
+}
+#drawer .content-refresh-panel{
+  position:relative!important;
+  top:auto!important;right:auto!important;left:auto!important;
+  z-index:7!important;
+  display:block!important;
+  flex:0 0 0!important;
+  width:100%!important;
+  height:0!important;
+  min-height:0!important;
+  margin:0!important;padding:0!important;
+  overflow:hidden!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  background:transparent!important;
+  transition:flex-basis .58s cubic-bezier(.22,.72,.18,1),height .58s cubic-bezier(.22,.72,.18,1),opacity .2s ease,visibility .2s ease!important;
+}
+#drawer .cineva-refresh-group.is-open .content-refresh-panel{
+  flex-basis:var(--cineva-refresh-options-h)!important;
+  height:var(--cineva-refresh-options-h)!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transition-delay:.12s,.12s,.12s,0s!important;
+}
+#drawer .content-refresh-card{
+  position:relative!important;inset:auto!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:1fr!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  direction:rtl!important;
+  width:100%!important;height:56px!important;min-height:56px!important;
+  box-sizing:border-box!important;
+  margin:0!important;padding:0!important;
+  overflow:visible!important;isolation:isolate!important;
+  transform:none!important;opacity:1!important;pointer-events:auto!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+}
+#drawer .content-refresh-option{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  gap:6px!important;padding:3px 4px!important;
+  border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;
+  color:rgba(224,232,234,.82)!important;
+  font:700 .68rem/1.2 "Vazirmatn",sans-serif!important;text-align:center!important;cursor:pointer!important;
+  opacity:0!important;visibility:visible!important;transform:translateY(7px)!important;
+  transition:opacity .24s ease,transform .3s cubic-bezier(.2,.8,.2,1),color .3s ease!important;
+}
+#drawer .cineva-refresh-group.is-open:not(.is-closing) .content-refresh-option{
+  opacity:1!important;visibility:visible!important;transform:translateY(0)!important;
+}
+#drawer .cineva-refresh-group.is-open:not(.is-closing) #content-refresh-movies{transition-delay:.06s!important}
+#drawer .cineva-refresh-group.is-open:not(.is-closing) #content-refresh-series{transition-delay:.2s!important}
+/* On close, hide Film first and Series second; only then does JS collapse the group. */
+#drawer .cineva-refresh-group.is-closing #content-refresh-movies{transition-delay:0s!important}
+#drawer .cineva-refresh-group.is-closing #content-refresh-series{transition-delay:.14s!important}
+#drawer .content-refresh-option:before{
+  content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:0!important;
+  border-radius:inherit!important;
+  background:linear-gradient(90deg,rgba(95,232,223,.34) 0%,rgba(95,232,223,.18) 55%,rgba(95,232,223,.08) 100%)!important;
+  transform:scaleX(0)!important;transform-origin:right center!important;opacity:.35!important;pointer-events:none!important;
+}
+#drawer .content-refresh-option.is-selected:before{animation:cinevaRefreshDockFill .85s cubic-bezier(.22,.7,.2,1) forwards!important}
+#drawer .content-refresh-option>*{position:relative!important;z-index:1!important}
+#drawer .content-refresh-option svg{display:block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;opacity:1!important;transform:none!important;fill:none!important;stroke:#b0d7d4!important;stroke-width:1.6!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#drawer .content-refresh-option span{display:block!important;max-width:none!important;width:auto!important;opacity:1!important;visibility:visible!important;transform:none!important;color:inherit!important;white-space:nowrap!important;font-size:.68rem!important}
+#drawer .content-refresh-option:hover,#drawer .content-refresh-option:focus-visible{color:#eafffc!important;outline:none!important}
+#drawer .cineva-refresh-group.is-open #header-content-refresh-btn{color:#b9f4ee!important;filter:drop-shadow(0 0 5px rgba(98,232,223,.25))!important}
+@keyframes cinevaRefreshDockFill{0%{transform:scaleX(0);opacity:.35}60%{opacity:1}100%{transform:scaleX(1);opacity:1}}
+@media(max-height:700px){#drawer.drawer .cineva-refresh-group{--cineva-refresh-trigger-h:30px}}
+@media(max-height:590px){#drawer.drawer .cineva-refresh-group{--cineva-refresh-trigger-h:27px}}
+@media(prefers-reduced-motion:reduce){#drawer .cineva-refresh-group,#drawer .content-refresh-panel,#drawer .content-refresh-option{transition:none!important}#drawer .content-refresh-option.is-selected:before{animation:none!important;transform:scaleX(1)!important}}

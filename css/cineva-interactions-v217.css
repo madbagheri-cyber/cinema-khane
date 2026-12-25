@@ -1,0 +1,26 @@
+/* CINÉVA v217 — fully opaque filter surfaces and instant media-kind switching. */
+
+/* The dropdown must completely cover content beneath it; no glass or backdrop bleed-through. */
+.cineva-filter-dropdown.is-open{z-index:90;}
+.cineva-filter-menu{z-index:95;}
+.cineva-filter-menu-inner{
+  background-color:#17171b!important;
+  background-image:linear-gradient(180deg,#1d1d22 0%,#151519 100%)!important;
+  opacity:1!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-color:rgba(217,182,111,.34)!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.62),0 0 0 1px rgba(0,0,0,.3)!important;
+  isolation:isolate;
+}
+body.light .cineva-filter-menu-inner{
+  background-color:#fffefa!important;
+  background-image:linear-gradient(180deg,#fffefa 0%,#f4f0e8 100%)!important;
+  border-color:rgba(103,77,34,.24)!important;
+  box-shadow:0 14px 30px rgba(32,26,16,.2)!important;
+}
+
+/* Category changes only toggle visibility; they do not rebuild or repaint the card list. */
+#grid[data-kind-filter="movie"] [data-media-kind="series"],
+#grid[data-kind-filter="series"] [data-media-kind="movie"]{display:none!important;}
+#grid #kind-empty-state{grid-column:1/-1;}

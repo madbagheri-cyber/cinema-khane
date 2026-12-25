@@ -1,0 +1,42 @@
+/* CINÉVA v54 — sequential double-chevron motion, zero glow; drawer geometry untouched */
+#drawer.drawer.cineva-handle-hidden{
+  left:0!important;right:auto!important;
+  transform:translate3d(-105%,0,0)!important;
+  clip-path:none!important;opacity:1!important;visibility:visible!important;
+  filter:none!important;pointer-events:none!important;
+  transition:transform .92s cubic-bezier(.22,.72,.18,1)!important;will-change:transform;
+}
+#drawer.drawer:not(.cineva-handle-hidden){
+  left:0!important;right:auto!important;
+  transition:transform .92s cubic-bezier(.22,.72,.18,1)!important;will-change:transform;
+}
+.cineva-neon-handle{
+  position:fixed!important;left:0!important;top:50%!important;z-index:2147483200!important;
+  width:26px!important;height:36px!important;min-width:26px!important;min-height:36px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  outline:0!important;background:transparent!important;box-shadow:none!important;
+  color:#b9e8ed!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translate3d(-115%,-50%,0)!important;
+  transition:transform .92s cubic-bezier(.22,.72,.18,1),opacity .32s ease,visibility 0s linear .92s!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;cursor:pointer!important;
+}
+.cineva-neon-handle svg{display:block!important;width:15px!important;height:22px!important;overflow:visible!important}
+.cineva-neon-handle path{fill:none!important;stroke:currentColor!important;stroke-width:2.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:none!important;opacity:1!important}
+.cineva-neon-handle .chevron-front{animation:cinevaChevronFront54 2.4s ease-in-out infinite!important}
+.cineva-neon-handle .chevron-rear{animation:cinevaChevronRear54 2.4s ease-in-out infinite!important}
+body.cineva-handle-is-hidden .cineva-neon-handle{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translate3d(0,-50%,0)!important;transition-delay:0s!important;
+}
+.cineva-neon-handle:active{transform:translate3d(1px,-50%,0) scale(.96)!important}
+/* Right/front chevron advances first, rear follows; then they retreat in reverse order. */
+@keyframes cinevaChevronFront54{
+  0%,100%{transform:translateX(0)}
+  20%,80%{transform:translateX(2.4px)}
+}
+@keyframes cinevaChevronRear54{
+  0%,20%,80%,100%{transform:translateX(0)}
+  40%,60%{transform:translateX(2.4px)}
+}
+@media(prefers-reduced-motion:reduce){.cineva-neon-handle .chevron-front,.cineva-neon-handle .chevron-rear{animation:none!important}.cineva-neon-handle,#drawer.drawer.cineva-handle-hidden{transition-duration:.01ms!important}}

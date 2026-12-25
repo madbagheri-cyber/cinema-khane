@@ -1,0 +1,233 @@
+/* CINÉVA 245 — slim season rail, spaced episode tiles, tactile two-page cinema magazine */
+
+/* Narrow vertical season selector + adjacent frosted panel */
+.cineva-season-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 94px;
+  grid-template-areas:"display rail" "tools tools";
+  align-items:start;
+  gap:12px;
+  margin:18px 0 14px;
+  direction:rtl;
+}
+.cineva-season-rail{
+  grid-area:rail;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:7px;
+  min-width:0;
+  padding:7px 6px;
+  border:1px solid rgba(177,203,220,.14);
+  background:linear-gradient(180deg,rgba(21,29,40,.96),rgba(9,14,22,.96));
+  box-shadow:inset 1px 0 rgba(255,255,255,.045),0 12px 25px rgba(0,0,0,.2);
+}
+.cineva-season-tab{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  width:100%;
+  padding:8px 4px;
+  border:1px solid rgba(255,255,255,.075);
+  border-inline-start:2px solid rgba(142,164,184,.2);
+  border-radius:1px;
+  background:linear-gradient(105deg,rgba(40,49,63,.82),rgba(18,25,35,.95));
+  color:#c2ccd7;
+  font-size:.77rem;
+  font-weight:850;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:color .28s,border-color .28s,background .32s,box-shadow .32s,transform .25s;
+}
+.cineva-season-tab:active{transform:translateX(-2px)}
+.cineva-season-tab.is-active{
+  color:#eafff5;
+  border-color:rgba(93,235,185,.38);
+  border-inline-start:3px solid #62efb8;
+  background:linear-gradient(100deg,rgba(36,112,86,.58),rgba(16,42,40,.96));
+  box-shadow:inset 0 0 18px rgba(78,227,171,.08),0 0 17px rgba(62,211,158,.12);
+}
+.cineva-season-display{grid-area:display;min-width:0;position:relative}
+.cineva-season-display:empty{display:none}
+.cineva-season-display .cineva-season-content{
+  margin:0;
+  min-width:0;
+  padding:13px 12px 11px;
+  border:1px solid rgba(196,225,226,.17);
+  border-radius:2px;
+  background:linear-gradient(145deg,rgba(225,245,242,.105),rgba(122,161,165,.045) 48%,rgba(5,11,18,.76));
+  -webkit-backdrop-filter:blur(20px) saturate(155%);
+  backdrop-filter:blur(20px) saturate(155%);
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 14px 30px rgba(0,0,0,.28);
+  transform-origin:top right;
+  animation:cineva245GlassOpen .42s cubic-bezier(.18,.78,.2,1) both;
+}
+@keyframes cineva245GlassOpen{from{opacity:0;transform:translateY(-7px) scale(.975);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+.cineva-season-display .season-premiere-glass{
+  display:flex;align-items:center;gap:8px;min-height:25px;margin:0;padding:0 1px 0;
+  color:#aebdb9;font-size:.68rem;font-weight:700;
+}
+.cineva-season-display .cineva-season-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:2px 3px 0}
+.cineva-season-display .season-premiere-mark{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#70f0bc;box-shadow:0 0 11px rgba(112,240,188,.7)}
+
+/* Larger episode tiles with clear breathing room */
+.cineva-season-display .episode-grid{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important;
+  grid-auto-flow:row;
+  align-items:stretch!important;
+  justify-items:stretch;
+  gap:22px 13px!important;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  padding:15px 7px 17px;
+}
+.cineva-season-display .cineva-episode-card{
+  position:relative;display:block!important;flex:none!important;width:100%;min-width:0;height:78px;padding:0;border:0;border-radius:0;
+  background:transparent;overflow:visible;isolation:isolate;transition:transform .25s;box-sizing:border-box;
+}
+.cineva-season-display .cineva-episode-open{
+  position:relative;display:block;width:100%;height:64px;margin-top:14px;padding:0;
+  border:0;border-radius:0;background:transparent;overflow:visible;cursor:pointer;isolation:isolate;
+}
+.cineva-season-display .episode-number-art{
+  position:absolute;inset:13px 0 0;display:flex;align-items:center;justify-content:flex-end;
+  min-height:51px;border:1px solid rgba(136,230,198,.2);border-radius:0;overflow:visible;
+  background:linear-gradient(100deg,#104638 0 29%,#1a3440 29% 100%);
+  box-shadow:inset 0 0 0 1px rgba(128,239,199,.07),0 7px 16px rgba(0,0,0,.3);
+  transition:background .62s ease,box-shadow .5s ease;
+}
+.cineva-season-display .episode-number-art:before{
+  content:"";position:absolute;z-index:1;left:29%;top:-2px;bottom:-2px;width:25px;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,rgba(107,255,194,.55),rgba(107,255,194,.2) 38%,transparent 76%);
+  filter:blur(7px);pointer-events:none;
+}
+.cineva-season-display .episode-code{
+  position:relative;z-index:2;display:grid;place-items:center;flex:0 0 29%;height:100%;
+  color:#70ffc7;font-size:1.22rem;line-height:1;font-weight:1000;letter-spacing:-.07em;
+  text-shadow:0 0 12px rgba(62,255,184,.32);
+}
+.cineva-season-display .episode-number-art>b{
+  position:absolute;z-index:3;inset-inline-end:10px;top:-22px;min-width:29px;text-align:center;
+  color:#c5ffe8;font-size:1.92rem;line-height:1;font-weight:1000;letter-spacing:-.065em;
+  text-shadow:0 3px 0 rgba(0,0,0,.72),0 0 15px rgba(93,247,186,.35);
+  font-variant-numeric:tabular-nums;transition:color .62s,text-shadow .62s,transform .32s;
+}
+.cineva-season-display .cineva-episode-open:active .episode-number-art>b{transform:translateY(2px) scale(.94)}
+.cineva-season-display .cineva-episode-card.is-watched .episode-number-art{
+  background:linear-gradient(100deg,#8e2037 0 29%,#c43c50 29% 100%);
+  border-color:rgba(255,196,205,.42);box-shadow:inset 0 0 0 1px rgba(255,195,204,.15),0 7px 18px rgba(112,15,34,.34);
+}
+.cineva-season-display .cineva-episode-card.is-watched .episode-number-art:before{background:radial-gradient(ellipse at center,rgba(255,255,255,.55),rgba(255,255,255,.14) 43%,transparent 78%)}
+.cineva-season-display .cineva-episode-card.is-watched .episode-code,
+.cineva-season-display .cineva-episode-card.is-watched .episode-number-art>b{color:#fff;text-shadow:0 2px 0 rgba(85,0,13,.5),0 0 11px rgba(255,255,255,.2)}
+.cineva-season-display .episode-watched-mark{position:absolute;z-index:5;top:-10px;inset-inline-start:-7px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#b32c43;box-shadow:0 2px 9px rgba(0,0,0,.35)}
+.cineva-season-display .episode-watched-mark svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cineva-season-display .cineva-episode-seen{position:absolute;z-index:6;top:-5px;inset-inline-start:-6px;width:23px;height:23px;display:grid;place-items:center;padding:0;border:1px solid rgba(133,241,199,.34);border-radius:50%;background:#142b29;color:#78efbd;opacity:.9;transition:opacity .2s}
+.cineva-season-display .cineva-episode-seen svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.7}
+.cineva-season-display .cineva-episode-card.is-watched .cineva-episode-seen{opacity:1}
+.cineva-season-display .episode-float-actions{
+  position:absolute;z-index:9;inset:2px -5px 0;display:flex;align-items:center;justify-content:center;gap:13px;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(7px) scale(.68);
+  transition:opacity .25s,transform .36s cubic-bezier(.16,.85,.25,1),visibility .25s;
+  background:rgba(6,13,19,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(171,231,215,.24);border-radius:0;
+}
+.cineva-season-display .cineva-episode-card.actions-open .episode-float-actions{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.cineva-season-display .episode-float-actions button{width:39px;height:39px;display:grid;place-items:center;padding:0;border:1px solid rgba(134,237,199,.4);border-radius:50%;background:radial-gradient(circle at 35% 25%,#277f68,#123c37 72%);color:#eafff6;box-shadow:0 6px 17px rgba(0,0,0,.4),0 0 14px rgba(81,225,173,.17);animation:cineva245ActionIn .36s cubic-bezier(.16,.85,.25,1) both}
+.cineva-season-display .episode-float-actions button+button{animation-delay:.075s;background:radial-gradient(circle at 35% 25%,#4b6373,#1b2b38 72%);border-color:rgba(167,203,228,.36)}
+.cineva-season-display .episode-float-actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cineva-season-display .episode-float-actions button:first-child svg{fill:currentColor;stroke:none}
+@keyframes cineva245ActionIn{from{opacity:0;transform:scale(.3) translateY(9px)}to{opacity:1;transform:none}}
+.cineva-season-display .season-content-tools{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0;border:0;font-size:.68rem;color:#c0cdca}
+.cineva-season-display .season-content-tools button{border:1px solid rgba(104,232,184,.3);border-radius:0;background:rgba(65,175,135,.13);color:#9af5cd;padding:7px 11px}
+.cineva-season-layout>.cineva-series-global-actions{grid-area:tools;display:flex;flex-wrap:wrap;gap:8px;margin:0}
+
+/* Physical editorial magazine spread: two real pages, each with its own still */
+.cineva-real-book{margin:25px 0 14px}
+.cineva-book-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}
+.cineva-book-heading b{font-size:.88rem;letter-spacing:.02em}
+.cineva-book-heading span{font-size:.68rem;color:#aeb8c3;white-space:nowrap}
+.cineva-book-object{
+  position:relative;padding:17px 13px 19px;border-radius:4px;
+  background:linear-gradient(180deg,#272b31 0%,#101318 18%,#080a0e 100%);
+  box-shadow:0 24px 42px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.11),inset 0 -2px rgba(0,0,0,.7);
+}
+.cineva-book-cover-edge{
+  position:absolute;inset:6px 7px 8px;border-radius:3px;
+  background:linear-gradient(90deg,#252a31 0%,#4c4240 1.5%,#151a20 4%,#0d1117 96%,#514441 98.5%,#22262c 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 4px 9px rgba(0,0,0,.42);
+}
+.cineva-book-spread{
+  position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;direction:ltr;
+  min-height:clamp(250px,70vw,470px);perspective:2200px;transform-style:preserve-3d;
+  filter:drop-shadow(0 10px 15px rgba(0,0,0,.42));
+}
+.cineva-book-paper{
+  position:relative;min-width:0;min-height:0;overflow:hidden;
+  background:linear-gradient(100deg,#d9d1c3 0%,#f1ebdf 8%,#eee8dc 92%,#c5b9a6 100%);
+  box-shadow:inset 0 0 22px rgba(60,47,32,.12),inset 0 1px rgba(255,255,255,.8);
+  transform-style:preserve-3d;backface-visibility:hidden;
+}
+.cineva-book-left{border-radius:3px 0 0 3px;box-shadow:inset -13px 0 18px rgba(43,33,24,.16),inset 0 1px rgba(255,255,255,.8)}
+.cineva-book-right{border-radius:0 3px 3px 0;box-shadow:inset 13px 0 18px rgba(43,33,24,.18),inset 0 1px rgba(255,255,255,.8)}
+.cineva-book-photo-frame{
+  position:absolute;inset:28px 15px 58px;overflow:hidden;
+  background:#171b20;border:5px solid #e5ddcf;
+  box-shadow:0 4px 11px rgba(37,29,20,.27),0 0 0 1px rgba(67,52,35,.23);
+}
+.cineva-book-photo-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;user-select:none;-webkit-user-drag:none}
+.cineva-book-photo-frame.is-empty{background:linear-gradient(145deg,#e5ddcf,#cfc4b2)}
+.cineva-book-running-head{position:absolute;top:10px;inset-inline-start:16px;color:#62594e;font:700 .48rem/1.2 Arial,sans-serif;letter-spacing:.16em;opacity:.78;pointer-events:none}
+.cineva-book-caption{position:absolute;z-index:2;left:14px;right:14px;bottom:25px;display:flex;flex-direction:column;gap:3px;color:#51483e;pointer-events:none}
+.cineva-book-caption b{font:800 .47rem/1.2 Arial,sans-serif;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cineva-book-caption small{font-size:.48rem;line-height:1.45;color:#716658}
+.book-page-number{position:absolute;bottom:8px;inset-inline-start:17px;color:#65594b;font:600 .59rem/1 Georgia,serif;pointer-events:none}
+.cineva-book-left .book-page-number{inset-inline-start:auto;inset-inline-end:17px}
+.cineva-book-spine{
+  position:absolute;z-index:7;top:0;bottom:0;left:50%;width:15px;transform:translateX(-50%);
+  background:linear-gradient(90deg,rgba(49,37,26,.42),rgba(255,255,255,.48) 28%,rgba(55,42,30,.22) 53%,rgba(255,255,255,.3) 75%,rgba(36,27,20,.4));
+  box-shadow:0 0 10px rgba(0,0,0,.23);pointer-events:none;
+}
+.cineva-book-paper:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(75,58,39,.055) 4px)}
+.cineva-book-hit{position:absolute;z-index:12;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cineva-book-hit:focus-visible{outline:2px solid rgba(120,205,255,.8);outline-offset:-5px}
+.cineva-book-turn-sheet{
+  position:absolute;z-index:10;inset:0;opacity:0;pointer-events:none;background-size:cover;background-position:center;
+  border:1px solid rgba(74,57,39,.18);backface-visibility:hidden;transform-style:preserve-3d;
+  box-shadow:0 0 0 rgba(0,0,0,0);
+}
+.cineva-book-turn-sheet.turn-next-left{opacity:1;transform-origin:right center;animation:cineva245TurnNext .64s cubic-bezier(.52,.04,.28,1) both}
+.cineva-book-turn-sheet.turn-prev-right{opacity:1;transform-origin:left center;animation:cineva245TurnPrev .64s cubic-bezier(.52,.04,.28,1) both}
+@keyframes cineva245TurnNext{0%{transform:rotateY(0);filter:brightness(1);box-shadow:0 0 0 rgba(0,0,0,0)}42%{filter:brightness(.72);box-shadow:15px 2px 22px rgba(0,0,0,.32)}100%{transform:rotateY(178deg);filter:brightness(.94);box-shadow:0 0 0 rgba(0,0,0,0)}}
+@keyframes cineva245TurnPrev{0%{transform:rotateY(0);filter:brightness(1);box-shadow:0 0 0 rgba(0,0,0,0)}42%{filter:brightness(.72);box-shadow:-15px 2px 22px rgba(0,0,0,.32)}100%{transform:rotateY(-178deg);filter:brightness(.94);box-shadow:0 0 0 rgba(0,0,0,0)}}
+.cineva-book-tools{display:flex;gap:9px;margin-top:12px;align-items:center}
+.cineva-book-tools .shot-add{width:40px;height:36px;border-radius:3px}
+.cineva-book-empty{padding:22px;border:1px dashed rgba(255,255,255,.16);border-radius:3px;text-align:center;color:#a2acb8}
+
+@media(max-width:540px){
+ .cineva-season-layout{grid-template-columns:minmax(0,1fr) 78px;gap:8px}
+ .cineva-season-rail{padding:5px 4px;gap:6px}
+ .cineva-season-tab{min-height:46px;padding-inline:2px;font-size:.7rem}
+ .cineva-season-display .cineva-season-content{padding:11px 8px 9px}
+ .cineva-season-display .episode-grid{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important;gap:22px 11px!important;padding-inline:5px}
+ .cineva-season-display .cineva-episode-card{height:75px}
+ .cineva-season-display .episode-number-art>b{font-size:1.82rem;top:-21px}
+ .cineva-book-object{padding:12px 7px 15px}
+ .cineva-book-spread{min-height:clamp(230px,76vw,365px)}
+ .cineva-book-photo-frame{inset:27px 8px 56px;border-width:3px}
+ .cineva-book-caption{left:8px;right:8px;bottom:23px;gap:2px}
+ .cineva-book-caption b{font-size:.4rem}
+ .cineva-book-caption small{font-size:.41rem}
+ .cineva-book-spine{width:11px}
+ .cineva-book-running-head{inset-inline-start:9px;font-size:.39rem;letter-spacing:.1em}
+ .book-page-number{inset-inline-start:10px;bottom:7px;font-size:.52rem}
+ .cineva-book-left .book-page-number{inset-inline-end:10px}
+}
+@media(max-width:350px){.cineva-season-layout{grid-template-columns:minmax(0,1fr) 70px;gap:6px}.cineva-season-display .episode-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 9px!important}}
+@media(prefers-reduced-motion:reduce){.cineva-season-display .cineva-season-content,.cineva-season-tab,.cineva-season-display .episode-number-art,.cineva-season-display .episode-float-actions,.cineva-book-turn-sheet{animation:none!important;transition:none!important}}
+
+.cineva-book-photo-frame img[hidden]{display:none!important}

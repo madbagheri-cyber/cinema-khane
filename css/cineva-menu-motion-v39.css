@@ -1,0 +1,47 @@
+/* CINÉVA v39 — continuous organic icon breathing + subtle selected-surface drift.
+   The v38 open/close fill mechanics are intentionally left untouched for a later fix. */
+#drawer .nav-item.active .ico{
+  animation:cinevaV39IconBreath 3.65s ease-in-out infinite!important;
+  transform-origin:50% 50%!important;
+  will-change:transform;
+}
+#drawer .nav-item.active .ico svg{
+  animation:cinevaV39GlyphGlow 4.9s ease-in-out infinite!important;
+  transform-origin:50% 50%!important;
+  will-change:filter;
+}
+#drawer .nav-item.active > .cineva-selection-fill{
+  animation:cinevaV39SurfaceDrift 5.35s ease-in-out infinite!important;
+  will-change:translate,box-shadow;
+}
+
+/* Uneven pauses and amplitudes create a gently organic, non-metronomic feel. */
+@keyframes cinevaV39IconBreath{
+  0%,100%{transform:scale(1) translateY(0)}
+  13%{transform:scale(1.075) translateY(-1px)}
+  27%{transform:scale(1.025) translateY(0)}
+  43%{transform:scale(.975) translateY(1px)}
+  58%{transform:scale(1.09) translateY(-1.5px)}
+  73%{transform:scale(1.035) translateY(0)}
+  86%{transform:scale(.99) translateY(.6px)}
+}
+@keyframes cinevaV39GlyphGlow{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(132,211,202,.12))}
+  19%{filter:drop-shadow(0 0 7px rgba(132,211,202,.34))}
+  37%{filter:drop-shadow(0 0 3px rgba(132,211,202,.16))}
+  64%{filter:drop-shadow(0 0 9px rgba(132,211,202,.42))}
+  82%{filter:drop-shadow(0 0 4px rgba(132,211,202,.2))}
+}
+@keyframes cinevaV39SurfaceDrift{
+  0%,100%{translate:0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 20px rgba(0,0,0,.16)}
+  17%{translate:0 -1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 8px 22px rgba(0,0,0,.19)}
+  34%{translate:0 .4px}
+  51%{translate:0 -1.4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 9px 24px rgba(0,0,0,.18)}
+  69%{translate:0 .7px}
+  84%{translate:0 -.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  #drawer .nav-item.active .ico,
+  #drawer .nav-item.active .ico svg,
+  #drawer .nav-item.active > .cineva-selection-fill{animation:none!important;translate:0 0!important}
+}

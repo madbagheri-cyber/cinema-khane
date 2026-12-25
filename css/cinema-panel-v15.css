@@ -1,0 +1,58 @@
+/* CINÉVA v15 — left-edge cinematic dock */
+:root{--dock-teal:#65e8df;--dock-bg:#090d11}
+body{padding-left:0!important}
+header,.topbar,.v66-topbar,.v67-topbar{display:none!important}
+#drawer.drawer{
+ position:fixed!important;top:12px!important;left:0!important;right:auto!important;bottom:12px!important;
+ z-index:2147483000!important;width:62px!important;max-width:calc(100vw - 20px)!important;height:auto!important;max-height:none!important;min-height:0!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+ padding:12px 7px!important;overflow-x:hidden!important;overflow-y:auto!important;
+ color:#e7efec!important;background:linear-gradient(180deg,rgba(13,19,23,.98),rgba(7,11,14,.985))!important;
+ border:0!important;border-right:1px solid rgba(101,232,223,.12)!important;border-radius:0 19px 19px 0!important;
+ box-shadow:12px 0 34px rgba(0,0,0,.42),inset -1px 0 0 rgba(255,255,255,.025)!important;
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;clip-path:none!important;filter:none!important;
+ transition:width .42s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease,background .4s ease!important;
+ scrollbar-width:none!important;overscroll-behavior:contain;
+}
+#drawer.drawer::-webkit-scrollbar{display:none}
+#drawer.drawer:before{content:"";position:absolute;z-index:-1;left:-42px;top:8%;width:145px;height:58%;border-radius:50%;pointer-events:none;filter:blur(42px);opacity:.28;background:radial-gradient(ellipse,rgba(44,211,205,.6),rgba(34,143,147,.18) 42%,transparent 73%);animation:dockAura 6.8s ease-in-out infinite}
+@keyframes dockAura{0%,100%{transform:translateY(-8%) scale(.78);opacity:.16}50%{transform:translateY(13%) scale(1.16);opacity:.46}}
+#drawer.dock-expanded{width:min(270px,calc(100vw - 24px))!important;box-shadow:18px 0 55px rgba(0,0,0,.58),0 0 36px rgba(55,205,199,.12),inset -1px 0 0 rgba(101,232,223,.12)!important}
+.cineva-dock-top{position:relative;z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:11px;padding:2px 0 12px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.cineva-menu-toggle{height:46px;min-height:46px;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:0 12px;border:0;border-radius:13px;background:linear-gradient(100deg,rgba(101,232,223,.13),rgba(101,232,223,.025));color:#a7e8e2;font:800 .76rem/1 "Vazirmatn",sans-serif;letter-spacing:.13em;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.045);transition:background .3s,box-shadow .3s,color .3s}
+.cineva-menu-toggle svg{width:22px;height:22px;flex:0 0 22px;stroke:currentColor;fill:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
+.cineva-menu-toggle:hover,.dock-expanded .cineva-menu-toggle{background:linear-gradient(100deg,rgba(101,232,223,.2),rgba(101,232,223,.045));color:#d5fffb;box-shadow:0 0 22px rgba(67,211,205,.12),inset 0 1px 0 rgba(255,255,255,.08)}
+.dock-expanded .cineva-menu-toggle svg{filter:drop-shadow(0 0 7px rgba(101,232,223,.48));transform:rotate(90deg)}
+.dock-menu-label,.dock-action span,.cineva-dock-search input{display:none;white-space:nowrap;opacity:0;transition:opacity .2s}
+.dock-expanded .dock-menu-label,.dock-expanded .dock-action span,.dock-expanded .cineva-dock-search input{display:block;opacity:1}
+.cineva-dock-actions{display:flex;flex-direction:column;gap:4px}
+.dock-action{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:13px;width:100%;height:43px;min-height:43px;padding:0 13px;border:0;border-radius:12px;background:transparent;color:#9daeb4;font:750 .68rem/1 "Vazirmatn",sans-serif;letter-spacing:.07em;text-align:left;cursor:pointer;transition:background .25s,color .25s,transform .25s}
+.dock-action svg{width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dock-action:hover,.dock-action.is-active{color:#b9f4ee;background:rgba(101,232,223,.09)}
+.dock-action .set-badge{display:none!important}
+.cineva-dock-search{height:40px;display:flex;align-items:center;gap:10px;padding:0 13px;border-radius:11px;background:rgba(255,255,255,.035);color:#82989b}
+.cineva-dock-search svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.cineva-dock-search input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#e8f4f2;font:500 .78rem "Vazirmatn",sans-serif}
+#drawer .drawer-head{display:none!important}
+#drawer .drawer-section-label,#drawer .sep{display:none!important}
+#drawer .drawer-nav{display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important;padding:0!important}
+#drawer .nav-item{height:45px!important;min-height:45px!important;width:100%!important;padding:0 12px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#9eabb0!important;overflow:hidden!important;white-space:nowrap!important}
+#drawer .nav-item .ico{width:22px!important;height:22px!important;flex:0 0 22px!important;display:grid!important;place-items:center!important;color:currentColor!important}
+#drawer .nav-item .ico svg{width:21px!important;height:21px!important;stroke:currentColor!important;fill:none!important}
+#drawer .nav-item .nav-label,#drawer .nav-item .cnt{display:none!important;opacity:0!important}
+#drawer.dock-expanded .nav-item .nav-label{display:block!important;opacity:1!important;flex:1!important;font-size:.82rem!important}
+#drawer.dock-expanded .nav-item .cnt{display:block!important;opacity:1!important}
+#drawer .nav-item.active{color:#d5fffb!important;background:linear-gradient(90deg,rgba(101,232,223,.13),rgba(101,232,223,.035))!important;box-shadow:inset 2px 0 0 rgba(101,232,223,.8)!important}
+#drawer .nav-item:hover{color:#eafffd!important;background:rgba(101,232,223,.075)!important}
+#drawer #pickBtn{margin-top:5px!important;background:rgba(101,232,223,.055)!important}
+#overlay{display:none!important;pointer-events:none!important;opacity:0!important;visibility:hidden!important}
+#contentRefreshPanel{z-index:2147483100!important}
+#contentRefreshPanel .content-refresh-card{border:1px solid rgba(101,232,223,.18)!important;background:rgba(9,15,19,.97)!important;box-shadow:0 16px 42px rgba(0,0,0,.52),0 0 22px rgba(101,232,223,.08)!important}
+#contentRefreshPanel .content-refresh-option{color:#d5e9e7!important}
+#contentRefreshPanel .content-refresh-option:hover{background:rgba(101,232,223,.1)!important}
+#drawer.dock-expanded .cineva-dock-search input{display:block}
+@media(max-width:380px){#drawer.dock-expanded{width:min(252px,calc(100vw - 18px))!important}}
+@media(prefers-reduced-motion:reduce){#drawer.drawer,#drawer.drawer:before,.cineva-menu-toggle,.cineva-menu-toggle svg{animation:none!important;transition:none!important}}
+main{margin-left:74px!important;margin-right:0!important;max-width:calc(100% - 74px)!important}
+body.cineva-dock-expanded main{margin-left:min(282px,calc(100vw - 24px))!important;max-width:calc(100% - min(282px,calc(100vw - 24px)))!important}
+@media(max-width:540px){main{padding:18px 12px 64px!important}}

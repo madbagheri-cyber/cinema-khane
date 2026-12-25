@@ -1,0 +1,12 @@
+/* Cinematic motion v60 — subtle, GPU-friendly */
+@keyframes cineRise{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cineGoldSweep{0%{background-position:180% 0}100%{background-position:-180% 0}}
+@keyframes cineGlow{0%,100%{box-shadow:0 12px 32px #0004,0 0 0 #d9b66f00}50%{box-shadow:0 16px 38px #0005,0 0 22px #d9b66f17}}
+.page-head h1{animation:cineRise .65s cubic-bezier(.2,.8,.2,1) both}
+.dcard,.card{animation:cineRise .55s cubic-bezier(.2,.8,.2,1) both}
+.card::after{background:linear-gradient(110deg,transparent 25%,#ffefcd1f 48%,transparent 68%)!important;background-size:220% 100%!important}
+.card:hover::after{opacity:1!important;animation:cineGoldSweep 1.15s ease both}
+.btn-primary:active,.icon-btn:active,.nav-item:active,.qb:active{transform:scale(.97)!important}
+.update-glass-btn.is-new{animation:cineGlow 2.4s ease-in-out infinite}
+.modal.open .box,.editor.open .box{animation:cineRise .32s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.update-glass-btn.is-new{animation:none!important}}

@@ -1,0 +1,51 @@
+/* CINÉVA v25 — original tool pages rendered in the app's main content column. */
+#cinevaInlineToolPage{display:block;width:100%;min-width:0;margin:0 0 28px;}
+#cinevaInlineToolPage[hidden]{display:none!important}
+body.cineva-inline-tool-active{overflow-x:hidden!important}
+body.cineva-inline-tool-active .page-head.cineva-inline-tool-head-hidden{display:none!important}
+body.cineva-inline-tool-active #cinevaInlineToolPage>.modal,
+body.cineva-inline-tool-active #cinevaInlineToolPage>.editor{
+ position:relative!important;inset:auto!important;z-index:1!important;display:block!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;opacity:1!important;
+ visibility:visible!important;pointer-events:auto!important;transform:none!important;
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ transition:none!important;align-items:initial!important;justify-content:initial!important;
+}
+body.cineva-inline-tool-active #cinevaInlineToolPage>.modal>.box,
+body.cineva-inline-tool-active #cinevaInlineToolPage>.editor>.box{
+ position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;
+ max-height:none!important;height:auto!important;min-height:0!important;margin:0 auto!important;
+ overflow:visible!important;transform:none!important;opacity:1!important;visibility:visible!important;
+}
+body.cineva-inline-tool-active #cinevaInlineToolPage>#pickModal>.box{max-width:720px!important}
+body.cineva-inline-tool-active #cinevaInlineToolPage>#peopleModal>.box{max-width:980px!important}
+body.cineva-inline-tool-active #cinevaInlineToolPage>#modal>.box.detail{max-width:100%!important}
+body.cineva-inline-tool-active #cinevaInlineToolPage .modal-close-x{position:sticky!important;top:8px!important}
+body.cineva-inline-tool-active #archiveFloatingTools{display:none!important}
+@media(max-width:600px){body.cineva-inline-tool-active #cinevaInlineToolPage>.modal>.box,body.cineva-inline-tool-active #cinevaInlineToolPage>.editor>.box{border-radius:17px!important}}
+@media(prefers-reduced-motion:reduce){#cinevaInlineToolPage{animation:none!important}}
+
+
+/* CINÉVA v25: only the selected original tool wrapper is visible in the main column. */
+#cinevaInlineToolPage{display:block!important;position:relative!important;width:100%!important;min-width:0!important;}
+#cinevaInlineToolPage[hidden]{display:none!important;}
+body.cineva-inline-tool-active main>*:not(#cinevaInlineToolPage){display:none!important;}
+body.cineva-inline-tool-active #cinevaInlineToolPage>*{display:block!important;}
+/* The archive hub uses only its original archive sections, not leftover movie-detail chrome. */
+#modal.cineva-archive-hub-mode .detail-hero,
+#modal.cineva-archive-hub-mode #d-kicker,
+#modal.cineva-archive-hub-mode #d-meta,
+#modal.cineva-archive-hub-mode #d-resume,
+#modal.cineva-archive-hub-mode #d-desc,
+#modal.cineva-archive-hub-mode #d-related,
+#modal.cineva-archive-hub-mode #d-shots,
+#modal.cineva-archive-hub-mode #d-eps,
+#modal.cineva-archive-hub-mode #d-similar,
+#modal.cineva-archive-hub-mode .detail-dock,
+#modal.cineva-archive-hub-mode #d-note{display:none!important;}
+#modal.cineva-archive-hub-mode .detail-body{padding:18px!important;}
+#modal.cineva-archive-hub-mode #d-title{display:block!important;margin:0 0 12px!important;font-size:1.35rem!important;}
+#modal.cineva-archive-hub-mode #d-tags,
+#modal.cineva-archive-hub-mode #d-people{display:block!important;width:100%!important;margin:0!important;}
+#modal.cineva-archive-hub-mode #d-people{margin-top:12px!important;}

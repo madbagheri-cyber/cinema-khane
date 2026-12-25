@@ -1,0 +1,92 @@
+/* CINÉVA v38 — real animated selection surface, reverse collapse, persistent icon motion.
+   Loaded after every other stylesheet so legacy menu rules cannot suppress the surface. */
+:root{
+  --cineva-selection-deep:#121c22;
+  --cineva-selection-mid:#1a2930;
+  --cineva-selection-edge:rgba(143,177,183,.13);
+  --cineva-selection-text:#edf5f4;
+  --cineva-selection-icon:#b0d7d4;
+}
+
+#drawer .nav-item,
+#drawer #pickBtn{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  border-color:transparent!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:rgba(224,232,234,.72)!important;
+  transition:color .38s ease!important;
+}
+
+/* A real child element is used instead of ::before: older v36 CSS explicitly
+   disables pseudo-elements, which made the v37 surface invisible. */
+#drawer .nav-item > .cineva-selection-fill{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  pointer-events:none!important;
+  border:1px solid var(--cineva-selection-edge)!important;
+  border-radius:inherit!important;
+  background:linear-gradient(100deg,rgba(18,28,34,.97),rgba(26,41,48,.96) 62%,rgba(30,46,52,.94))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 20px rgba(0,0,0,.16)!important;
+  opacity:0!important;
+  transform:scaleX(0)!important;
+  transform-origin:right center!important;
+  transition:transform .78s cubic-bezier(.2,.78,.18,1),opacity .24s ease!important;
+  will-change:transform,opacity;
+}
+#drawer .nav-item.active > .cineva-selection-fill{
+  opacity:1!important;
+  transform:scaleX(1)!important;
+}
+#drawer .nav-item > :not(.cineva-selection-fill){
+  position:relative!important;
+  z-index:1!important;
+}
+#drawer .nav-item.active{
+  color:var(--cineva-selection-text)!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+#drawer .nav-item.active .nav-label,
+#drawer .nav-item.active .cnt{color:var(--cineva-selection-text)!important;opacity:1!important}
+#drawer .nav-item.active .cnt{
+  background:rgba(255,255,255,.055)!important;
+  border-color:rgba(255,255,255,.07)!important;
+}
+#drawer .nav-item.active .ico{
+  color:var(--cineva-selection-icon)!important;
+  background:rgba(255,255,255,.045)!important;
+  border-color:rgba(143,196,190,.13)!important;
+  box-shadow:0 0 16px rgba(95,174,166,.10)!important;
+  animation:cinevaV38IconFloat 2.8s ease-in-out infinite!important;
+  transform-origin:center!important;
+}
+#drawer .nav-item.active .ico svg{
+  animation:cinevaV38IconPulse 2.15s ease-in-out infinite!important;
+  transform-origin:center!important;
+}
+#drawer .nav-item:hover:not(.active){
+  color:#e0e8e9!important;
+  background:rgba(255,255,255,.025)!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+@keyframes cinevaV38IconFloat{
+  0%,100%{transform:translateY(0) scale(1)}
+  48%{transform:translateY(-2px) scale(1.055)}
+}
+@keyframes cinevaV38IconPulse{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(132,211,202,.12))}
+  50%{filter:drop-shadow(0 0 8px rgba(132,211,202,.42))}
+}
+@media(prefers-reduced-motion:reduce){
+  #drawer .nav-item > .cineva-selection-fill{transition:none!important;transform:none!important}
+  #drawer .nav-item.active > .cineva-selection-fill{opacity:1!important}
+  #drawer .nav-item.active .ico,#drawer .nav-item.active .ico svg{animation:none!important}
+}

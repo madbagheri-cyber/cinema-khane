@@ -1,0 +1,60 @@
+/* CINÉVA 235 — shared, low-cost disclosure motion for all schedule panels */
+.cd-panel .cd-clip,
+.sc-agenda-panel .sc-agenda-clip{
+  display:grid;
+  grid-template-rows:0fr;
+  min-width:0;
+  transition:grid-template-rows .18s cubic-bezier(.2,.7,.25,1);
+}
+.cd-panel.is-open .cd-clip,
+.sc-agenda-panel.is-open .sc-agenda-clip{grid-template-rows:1fr}
+.cd-panel .cd-inner,
+.sc-agenda-panel .sc-agenda-content{min-height:0;min-width:0;overflow:hidden}
+.cd-panel .cd-body{max-height:min(52vh,520px);overflow:auto;overscroll-behavior:contain;}
+.cd-panel .cd-item,
+.sc-agenda-panel .ag-row{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition:opacity .11s linear,transform .11s ease-out;
+  transition-delay:0ms;
+}
+.cd-panel.is-opening .cd-item,
+.cd-panel.is-closing .cd-item,
+.sc-agenda-panel.is-opening .ag-row,
+.sc-agenda-panel.is-closing .ag-row{
+  opacity:0;
+  transform:translate3d(0,7px,0);
+}
+.cd-panel.is-opening.is-open .cd-item,
+.sc-agenda-panel.is-opening.is-open .ag-row{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition-delay:var(--panel-stagger,0ms);
+}
+.cd-panel.is-closing .cd-item,
+.sc-agenda-panel.is-closing .ag-row{
+  opacity:0;
+  transform:translate3d(0,7px,0);
+  transition-delay:var(--panel-stagger,0ms)!important;
+}
+.cd-panel > summary .cd-arrow,
+.sc-agenda-panel > summary .sc-agenda-arrow{transition:transform .16s ease}
+@media(prefers-reduced-motion:reduce){
+  .cd-panel .cd-clip,.sc-agenda-panel .sc-agenda-clip{transition-duration:.01ms!important}
+  .cd-panel .cd-item,.sc-agenda-panel .ag-row{transition-duration:.01ms!important;transition-delay:0ms!important}
+}
+.cd-panel .cd-item,.sc-agenda-panel .ag-row{contain:paint; backface-visibility:hidden}
+/* Override the older v234 agenda rules with the shared timing values. */
+.sc-command .sc-agenda-panel.is-opening .ag-row,
+.sc-command .sc-agenda-panel.is-closing .ag-row{
+  opacity:0;transform:translate3d(0,7px,0);
+  transition:opacity .11s linear,transform .11s ease-out;
+  transition-delay:var(--panel-stagger,0ms)!important;
+}
+.sc-command .sc-agenda-panel.is-opening.is-open .ag-row{
+  opacity:1;transform:translate3d(0,0,0);
+  transition-delay:var(--panel-stagger,0ms)!important;
+}
+.sc-command .sc-agenda-panel.is-opening .ag-date-group,
+.sc-command .sc-agenda-panel.is-closing .ag-date-group{will-change:auto!important}
+.sc-command .sc-agenda-content{animation:none!important}
