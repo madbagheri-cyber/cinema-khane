@@ -46,3 +46,9 @@ test("v285 archive manager and discovery assets are active and precached",()=>{
  assert.match(hub,/tmdb-company/);
  assert.match(hub,/wikidata-franchise/);
 });
+
+test("TMDB keyword evidence stays tentative and never auto-groups",()=>{
+ const r=classifyCandidate({source:"tmdb-keyword",tmdbId:"123",keywordId:"456",relationType:"franchise-membership"});
+ assert.equal(r.confidence,"tentative");
+ assert.equal(r.eligible,false);
+});
