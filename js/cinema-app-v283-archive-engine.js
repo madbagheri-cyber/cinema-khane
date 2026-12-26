@@ -4091,7 +4091,7 @@ async function refreshCollectionOnly(key){
       const m=seeds[i],label=m.titleFa||m.title||"عنوان نامشخص";
       jobUpdate("coll",(i+1)+" / "+seeds.length+" · "+label,Math.round((i+1)/seeds.length*85));
       try{
-        const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/seeds.length*85)))||[];
+        const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/seeds.length*85)),true)||[];
         archiveExtrasStore(key,parts);
         proposals+=parts.length;
       }catch{errors++;}
@@ -4137,11 +4137,11 @@ document.addEventListener("click",event=>{
   event.stopPropagation();
   discoverForOpenedTitle(button.dataset.archiveDiscoverItem);
 });
-async function archiveDiscoverCached(item,progress){
+async function archiveDiscoverCached(item,progress,force=false){
   const key=String(item.tmdbId||"")+"|"+(isSeries(item)?"series":"movie")+"|"+String(item.year||"")+"|"+normName(item.title||item.titleFa||"");
   meta.archiveDiscoveryCache=meta.archiveDiscoveryCache||{};
   const cached=meta.archiveDiscoveryCache[key];
-  if(cached&&Date.now()-Number(cached.at||0)<86400000&&Array.isArray(cached.parts)){
+  if(!force&&cached&&Date.now()-Number(cached.at||0)<86400000&&Array.isArray(cached.parts)){
     item.collectionMembers=cached.collectionMembers||item.collectionMembers||[];
     item._collectionParts=cached.collectionParts||item._collectionParts||[];
     progress?.("استفاده از کش معتبر");
