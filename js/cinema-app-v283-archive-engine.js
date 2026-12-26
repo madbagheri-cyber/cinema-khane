@@ -4114,7 +4114,7 @@ async function enrichCollectionByExternalSources(m,progress){
   }
   if(parts.length){
     m.collectionMembers=parts.map(p=>`${p.titleFa||p.title} (${p.year||"—"})`);
-    m._collectionParts=parts.map(p=>({id:p.tmdbId||p.qid||"",tmdbId:p.tmdbId||"",qid:p.qid||"",collectionId:String(p.collectionId||m.collectionId||""),title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),date:p.date||"",releaseDate:p.date||"",poster:p.poster||"",rate:p.rate||"",kind:p.kind||kind,source:p.source||(p.qid?"wikidata":"tmdb"),relationType:p.relationType||"unknown",confidence:archiveClassifyCandidate(m.collection||"",p).confidence,evidence:p.evidence||archiveClassifyCandidate(m.collection||"",p).evidence}));
+    m._collectionParts=parts.map(p=>({id:p.tmdbId||p.qid||"",tmdbId:p.tmdbId||"",qid:p.qid||"",collectionId:String(p.collectionId||m.collectionId||""),title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),date:p.date||"",releaseDate:p.date||"",poster:p.poster||"",rate:p.rate||"",kind:p.kind||kind,mediaType:p.mediaType||"",description:p.description||"",source:p.source||(p.qid?"wikidata":"tmdb"),relationType:p.relationType||"unknown",confidence:archiveClassifyCandidate(m.collection||"",p).confidence,evidence:p.evidence||archiveClassifyCandidate(m.collection||"",p).evidence}));
   }
   return parts;
 }
@@ -4492,7 +4492,7 @@ function collectionCatalog(key){
           } else {
           map.set(k, {
             inLib: false, title: p.titleFa || p.title, titleEn: p.title, year: p.year, poster: p.poster,
-            status: "", rate: p.rate, kind: p.kind||"movie", tmdbId: p.tmdbId||p.id, collection: key, collectionId: p.collectionId||m.collectionId, releaseDate:p.releaseDate||p.date||"", relationType:p.relationType||"unknown", confidence:p.confidence||"unverified", evidence:p.evidence||"", source:p.source||"unknown"
+            status: "", rate: p.rate, kind: p.kind||"movie", tmdbId: p.tmdbId||p.id, collection: key, collectionId: p.collectionId||m.collectionId, releaseDate:p.releaseDate||p.date||"", mediaType:p.mediaType||"", description:p.description||"", relationType:p.relationType||"unknown", confidence:p.confidence||"unverified", evidence:p.evidence||"", source:p.source||"unknown"
           });
           }
         }
