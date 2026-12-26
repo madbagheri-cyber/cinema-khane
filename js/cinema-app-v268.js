@@ -5989,11 +5989,11 @@ async function imdbShotsFor(m){
 }
 function shotsHTML(m){
  const sh=dedupeShotList(Array.isArray(m.shots)?m.shots:[]);
- const add=\`<div class="shot-add" data-shot-add="\${m.id}" title="افزودن شات"><span>＋</span></div>\`;
- const mgr=\`<button type="button" class="chip click cineva-shot-manage" data-shot-mgr="\${m.id}">مدیریت شات‌ها</button>\`;
- if(!sh.length)return \`<div class="shots-box cineva-shot-stack"><div class="cineva-stack-empty">هنوز تصویری برای نمایش ثبت نشده است</div><div class="cineva-stack-tools">\${add}<button class="shots-get" data-get-shots="\${m.id}">دریافت خودکار شات‌ها</button></div></div>\`;
+ const add='<div class="shot-add" data-shot-add="'+m.id+'" title="افزودن شات"><span>＋</span></div>';
+ const mgr='<button type="button" class="chip click cineva-shot-manage" data-shot-mgr="'+m.id+'">مدیریت شات‌ها</button>';
+ if(!sh.length)return '<div class="shots-box cineva-shot-stack"><div class="cineva-stack-empty">هنوز تصویری برای نمایش ثبت نشده است</div><div class="cineva-stack-tools">'+add+'<button class="shots-get" data-get-shots="'+m.id+'">دریافت خودکار شات‌ها</button></div></div>';
  const safeData=JSON.stringify(sh).replace(/</g,String.fromCharCode(92)+'u003c');
- return \`<section class="shots-box cineva-shot-stack" data-stack-owner="\${m.id}" data-stack-title="\${esc(m.titleFa||m.title||'CINÉVA')}"><header class="cineva-stack-heading"><b>\${esc(m.titleFa||m.title||'CINÉVA')}</b><span data-stack-count>\${sh.length.toLocaleString('fa-IR')} عکس</span></header><div class="cineva-photo-pile" role="group" aria-label="عکس رویی را به چپ یا راست بکشید"><div class="cineva-pile-cards" data-pile-cards></div><span class="cineva-pile-hint" aria-hidden="true">برای دیدن عکس بعدی بکشید ←</span></div><div class="cineva-stack-tools">\${add}\${mgr}</div><script type="application/json" class="cineva-stack-data">\${safeData}</script></section>\`;
+ return '<section class="shots-box cineva-shot-stack" data-stack-owner="'+m.id+'" data-stack-title="'+esc(m.titleFa||m.title||'CINÉVA')+'"><header class="cineva-stack-heading"><b>'+esc(m.titleFa||m.title||'CINÉVA')+'</b><span data-stack-count>'+sh.length.toLocaleString('fa-IR')+' عکس</span></header><div class="cineva-photo-pile" role="group" aria-label="عکس رویی را به چپ یا راست بکشید"><div class="cineva-pile-cards" data-pile-cards></div><span class="cineva-pile-hint" aria-hidden="true">برای دیدن عکس بعدی بکشید ←</span></div><div class="cineva-stack-tools">'+add+mgr+'</div><script type="application/json" class="cineva-stack-data">'+safeData+'</script></section>';
 }
 let shotMgrId = null;
 function openShotManager(id){
