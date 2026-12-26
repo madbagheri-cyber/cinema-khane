@@ -668,10 +668,10 @@ const genresOf = m => Array.isArray(m.genres) ? m.genres : (m.genre ? [m.genre] 
 const addedOf = m => m.added || 0;
 
 /* ================= عکس ================= */
-function paintPoster(el, m, idx){
+function paintPoster(el, m, idx, loadImage = true){
   el.innerHTML = `<span class="fallback">${esc((m.title||"?").charAt(0))}</span>`;
   el.style.backgroundImage = GRAD[idx % GRAD.length];
-  const src = imgSrc(m.poster); if (!src) return;
+  const src = imgSrc(m.poster); if (!src || !loadImage) return;
   if (src.startsWith("data:")){ el.style.backgroundImage = `url('${src}')`; el.querySelector(".fallback")?.remove(); return; }
   const t = new Image();
   t.onload = () => { el.style.backgroundImage = `url('${t.src}')`; el.querySelector(".fallback")?.remove(); };
@@ -2011,9 +2011,10 @@ function cinevaEnsureEpisodeMapInChunks(m,token,onDone){
       const seasonNumber=Number(season.season);
       const total=Math.max(0,Number(season.episodes)||0);
       if(episode>total){seasonIndex++;episode=1;continue;}
-      const key=epKey(seasonNumber,episode++);
+      const currentEpisode=episode++;
+      const key=epKey(seasonNumber,currentEpisode);
       if(base[key]===undefined){
-        pending[key]=m.status==="watched" || seasonNumber<Number(m.season||1) || (seasonNumber===Number(m.season||1) && Number(key.split("x")[1])<Number(m.episode||1));
+        pending[key]=m.status==="watched" || seasonNumber<Number(m.season||1) || (seasonNumber===Number(m.season||1) && currentEpisode<Number(m.episode||1));
         changed=true;
       }
       budget--;
@@ -2119,7 +2120,7 @@ function openDetail(id){
   window.__cinevaDetailRenderToken=token;
   detailId = id;
   const st = STATUS[m.status];
-  paintPoster($("d-poster"), m, data.indexOf(m));
+  paintPoster($("d-poster"), m, data.indexOf(m), false);
   detailCover(m);
   const detailBox=$("modal")?.querySelector(".box.detail");
   if(detailBox) detailBox.style.setProperty("--cineva-detail-backdrop",m.poster?`url("${String(imgSrc(m.poster)).replace(/"/g,"%22")}")`:"none");
@@ -8028,19 +8029,21 @@ function detailCover(m){
   hero.style.removeProperty("--pimg");
   dp.style.removeProperty("aspect-ratio"); dp.style.removeProperty("width");
   const base=imgSrc(m.poster),hi=hiPosterUrl(m.poster);
-  /* paintPoster قبلاً تصویر پایه را بارگذاری می‌کند؛ اینجا فقط نسخهٔ واقعاً متفاوت و باکیفیت‌تر را می‌گیریم. */
-  if(!hi || hi===base || !/^https?:/.test(hi)) return;
+  const preferred=hi && hi!==base && /^https?:/.test(hi) ? hi : base;
+  if(!preferred) return;
   const im=new Image();
   im.onload=()=>{
     if(Number(detailId)!==m.id) return;
-    const u=hi;
-    dp.style.backgroundImage=`url("${u.replace(/"/g,"%22")}")`;
+    const u=preferred;
+    const cssUrl="url("+JSON.stringify(u).slice(1,-1)+")";
+    dp.style.backgroundImage=cssUrl;
     dp.querySelector(".fallback")?.remove();
-    hero.style.setProperty("--pimg",`url("${u.replace(/"/g,"%22")}")`);
+    hero.style.setProperty("--pimg",cssUrl);
     const r=im.naturalWidth/im.naturalHeight;
     if(r>0){const rr=Math.min(1.9,Math.max(.55,r));dp.style.setProperty("aspect-ratio",String(rr),"important");dp.style.setProperty("width",rr>1?"min(92%,420px)":"min(54vw,230px)","important");}
   };
-  im.src=hi;
+  im.onerror=()=>{if(preferred!==base){im.onerror=null;im.src=base;}};
+  im.src=preferred;
 }
 /* ---------- لحظه‌شمار تابلو اعلانات ---------- */
 const faDigits = v => String(v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
