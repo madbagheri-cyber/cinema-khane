@@ -24,4 +24,4 @@ jobs:
       - name: Parse drag controller
         run: node --check js/cineva-priority-drag-v280.js
       - name: Run release and priority regression tests
-        run: node --test tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs
+        run: node --test tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
