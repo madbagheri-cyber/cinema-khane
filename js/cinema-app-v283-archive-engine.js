@@ -4036,11 +4036,12 @@ async function enrichCollectionByExternalSources(m,progress){
   try{ discovered = await freeRelatedSearch(m, progress); }catch(e){ console.warn(e); }
   progress?.(`جستجوی وب‌داده برای ${name}`);
   const wd=await wikidataSearchTitle(name,kind,m.year);
-  if(wd?.qid){
+  const wdIdentityAccepted=!!wd?.qid&&(!m.wikidataQid||m.wikidataQid===wd.qid);
+  if(wdIdentityAccepted){
     m.wikidataQid=wd.qid;
     if(wd.franchise){m.wikidataFranchiseQid=wd.franchise;m.wikidataFranchiseName=wd.franchiseName||"";}
   }
-  if(wd?.franchise){
+  if(wdIdentityAccepted&&wd.franchise){
     progress?.(`مجموعهٔ Wikidata شناسایی شد: ${wd.franchiseName||wd.franchise}`);
     const franchiseMembers=await wikidataFranchiseMembers(wd.franchise);
     franchiseMembers.forEach(p=>{
@@ -4049,16 +4050,16 @@ async function enrichCollectionByExternalSources(m,progress){
         normName(row.title)===normName(p.title)||normName(row.titleFa)===normName(p.title)||
         normName(row.title)===normName(p.titleFa)||normName(row.titleFa)===normName(p.titleFa)
       ));
-      if(match){
+      if(match&&(!match.wikidataQid||match.wikidataQid===p.qid)){
         match.wikidataQid=p.qid;
         match.wikidataFranchiseQid=wd.franchise;
         match.wikidataFranchiseName=wd.franchiseName||"";
         p.match=match;
       }
     });
-    discovered=franchiseMembers.map(x=>({...x,source:"wikidata-franchise",relationType:"shared-universe",confidence:"probable",evidence:"Wikidata P179 series/franchise membership"}));
+    discovered=franchiseMembers.map(x=>({...x,source:"wikidata-franchise",relationType:"franchise-membership",confidence:"probable",evidence:"Wikidata P179 series/franchise membership"}));
   }
-  if(wd?.qid){progress?.("بررسی ارتباط مستقیم دنباله/پیش‌درآمد در Wikidata");discovered=[...discovered,...(await wikidataDirectRelated(wd.qid))];}
+  if(wdIdentityAccepted){progress?.("بررسی ارتباط مستقیم دنباله/پیش‌درآمد در Wikidata");discovered=[...discovered,...(await wikidataDirectRelated(wd.qid))];}
   try{discovered=[...discovered,...await expandSeriesSpinoffs(m,progress)];}catch{}
   try{discovered=[...discovered,...await fetchDeepRelated(m,progress)];}catch{}
   // مجموعه رسمی فیلم در TMDB
@@ -4164,7 +4165,7 @@ function registerVerifiedWikidataRelations(name,seed,parts){
       normName(row.title)===normName(candidate.title)||normName(row.titleFa)===normName(candidate.title)||
       normName(row.title)===normName(candidate.titleFa)||normName(row.titleFa)===normName(candidate.titleFa)
     ));
-    if(!match||Number(match.id)===Number(seed.id))continue;
+    if(!match||Number(match.id)===Number(seed.id)||(match.wikidataQid&&match.wikidataQid!==candidate.qid))continue;
     match.wikidataQid=candidate.qid;
     const titles=[seed.titleFa||seed.title||"",match.titleFa||match.title||""].sort((a,b)=>a.localeCompare(b,"fa"));
     const archiveName=cleanArchiveName(name||("آثار مرتبط با "+titles.join(" و ")));
