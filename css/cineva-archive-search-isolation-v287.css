@@ -1,0 +1,15 @@
+/* CINÉVA v287 — archive-only viewport and explicit archive discovery form. */
+body.cineva-archives-isolated-active main{position:fixed!important;inset:0!important;z-index:40!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding:0!important;background:var(--bg,#070b13)!important;overscroll-behavior:contain!important}
+body.cineva-archives-isolated-active main>:not(#cinevaArchivesIsolated){display:none!important}
+body.cineva-archives-isolated-active #cinevaArchivesIsolated{display:block!important;min-height:100dvh!important;overflow:visible!important}
+body.cineva-archives-isolated-active> :not(main):not(#drawer):not(#overlay):not(#toast):not(#jobStack):not(script):not(style){display:none!important}
+body.cineva-archives-isolated-active #drawer{z-index:2147483000!important}
+#cinevaArchivesIsolated .v287-search-form{display:grid;gap:8px;width:min(100%,520px);margin-top:18px;padding:14px;border:1px solid rgba(112,216,209,.25);border-radius:16px;background:rgba(4,14,22,.58)}
+#cinevaArchivesIsolated .v287-search-form>label{color:#a5eee7;font-size:.86rem;font-weight:900}
+#cinevaArchivesIsolated .v287-search-form p,#cinevaArchivesIsolated .v287-search-form small{margin:0;color:rgba(224,238,243,.66);font-size:.72rem;line-height:1.8}
+#cinevaArchivesIsolated .v287-search-row{display:flex;gap:8px;min-width:0}
+#cinevaArchivesIsolated .v287-search-row input{flex:1;min-width:0;min-height:46px;padding:0 12px;border:1px solid rgba(145,190,197,.22);border-radius:11px;background:rgba(255,255,255,.06);color:#f5fbff;font:inherit;font-size:.8rem}
+#cinevaArchivesIsolated .v287-search-row button{min-height:46px;padding:8px 13px;border:1px solid rgba(111,222,213,.38);border-radius:11px;background:linear-gradient(135deg,#83e0d7,#42b9b5);color:#062126;font:inherit;font-size:.74rem;font-weight:900;cursor:pointer}
+#cinevaArchivesIsolated .v287-search-row button:disabled{opacity:.55;cursor:wait}
+#cinevaArchivesIsolated .v287-search-status{min-height:1.4em;color:#9be4dd;font-size:.73rem}
+@media(max-width:560px){#cinevaArchivesIsolated .v287-search-row{flex-direction:column}#cinevaArchivesIsolated .v287-search-row button{width:100%}#cinevaArchivesIsolated .v287-search-form{margin-top:14px}}
