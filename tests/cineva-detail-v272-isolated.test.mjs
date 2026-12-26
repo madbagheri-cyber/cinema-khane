@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const app = read('js/cinema-app-v280-priority-order.js');
+const app = read('js/cinema-app-v281-close-detail-on-navigation.js');
 const html = read('index.html');
 const sw = read('sw.js');
 const update = JSON.parse(read('update.json'));
@@ -32,15 +32,15 @@ test('poster loading remains viewport-aware and request-deduplicated', () => {
 });
 
 test('HTML loads the active application bundle and new watchlist page assets', () => {
-  assert.match(html, /cinema-app-v280-priority-order\.js\?v=280-priority-order/);
+  assert.match(html, /cinema-app-v280-priority-order\.js\?v=281-close-detail-on-navigation/);
   assert.match(html, /cineva-watchlist-page-v279\.css\?v=279-watchlist-page/);
   assert.match(html, /cineva-watchlist-page-v279\.js\?v=279-watchlist-page/);
   assert.doesNotMatch(html, /cinema-app-v271\.js/);
 });
 
 test('service worker uses the current release and precaches active assets', () => {
-  assert.match(sw, /const VERSION = '280'/);
-  assert.match(sw, /cinema-app-v280-priority-order\.js\?v=280-priority-order/);
+  assert.match(sw, /const VERSION = '281'/);
+  assert.match(sw, /cinema-app-v280-priority-order\.js\?v=281-close-detail-on-navigation/);
   assert.ok(html.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-watchlist-page-v279.css?v=279-watchlist-page'));
@@ -49,8 +49,8 @@ test('service worker uses the current release and precaches active assets', () =
 });
 
 test('release metadata matches v279 watchlist-only scope', () => {
-  assert.equal(update.version, '280');
-  assert.equal(update.name, 'سینوا 280');
+  assert.equal(update.version, '281');
+  assert.equal(update.name, 'سینوا 281');
   assert.ok(update.notes.includes('قرار است تماشا کنم'));
   assert.ok(update.notes.includes('اطلاعات و سایر قابلیت‌ها حفظ شده‌اند'));
 });
