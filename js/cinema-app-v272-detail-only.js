@@ -1933,9 +1933,9 @@ function cinevaEnsureEpisodeMapInChunks(m,token,onDone){
     if(changed) invalidateWatchedEpisodeCount(m);
     if(isCurrent()) onDone?.();
   };
-  schedule(step);
+  step();
 }
-function cinevaDetailRenderDeferred(m, st, token){
+function cinevaDetailRenderNow(m, st, token){
   if (token !== window.__cinevaDetailRenderToken || Number(detailId) !== Number(m.id)) return;
   const isCurrent=()=>token===window.__cinevaDetailRenderToken && Number(detailId)===Number(m.id) && $("modal")?.classList.contains("open");
   const tasks=[
@@ -1991,28 +1991,10 @@ function cinevaDetailRenderDeferred(m, st, token){
         (m.note ? `<div class="field"><label>یادداشت</label><small>${esc(m.note)}</small></div>` : "");
     }
   ];
-  const runNext=()=>{
-    if(!isCurrent() || !tasks.length) return;
+  while(isCurrent() && tasks.length){
     const task=tasks.shift();
     try{ task(); }catch(error){ console.warn("detail section render",error); }
-    if(tasks.length){
-      const schedule=callback=>{
-        if(typeof window.requestIdleCallback==="function") window.requestIdleCallback(callback,{timeout:180});
-        else window.setTimeout(callback,32);
-      };
-      schedule(runNext);
-    }
-  };
-  const schedule=callback=>{
-    if(typeof window.requestIdleCallback==="function") window.requestIdleCallback(callback,{timeout:120});
-    else window.setTimeout(callback,40);
-  };
-  schedule(runNext);
-}
-function cinevaDetailScheduleDeferred(m, st, token){
-  const start=()=>cinevaDetailRenderDeferred(m,st,token);
-  if(typeof window.requestAnimationFrame==="function") window.requestAnimationFrame(start);
-  else window.setTimeout(start,16);
+  }
 }
 function openDetail(id){
   /* خروج تمیز از قاب آرشیو قبل از نمایش جزئیات یک عنوان */
@@ -2052,9 +2034,8 @@ function openDetail(id){
     rateBox.style.display=m.rate?"":"none";
   }
   $("d-desc").textContent = m.desc || "";
-  /* خالی‌کردن بخش‌های غیرفوری مانع نمایش اطلاعات عنوان قبلی می‌شود. */
-  ["d-tags","d-related","d-people","d-resume","d-shots","d-eps","d-note"].forEach(id=>{const el=$(id);if(el)el.replaceChildren();});
-  if($("d-media-actions")){$("d-media-actions").replaceChildren();$("d-media-actions").style.display=isSeries(m)?"none":"";}
+  /* Section content is committed in one synchronous pass below; never expose an empty intermediate state. */
+  if($("d-media-actions")) $("d-media-actions").style.display=isSeries(m)?"none":"";
   $("d-next").style.display = (isSeries(m) && m.status === "watching") ? "block" : "none";
   $("d-edit").style.display = $("d-del").style.display = $("d-fav").style.display = "block";
   if($("d-refresh")) $("d-refresh").style.display = "block";
@@ -2067,7 +2048,7 @@ function openDetail(id){
   $("d-fav").setAttribute("aria-label", $("d-fav").title);
   $("modal").classList.add("open");
   location.hash = "movie/" + id;
-  cinevaDetailScheduleDeferred(m,st,token);
+  cinevaDetailRenderNow(m,st,token);
 }
 $("d-close").onclick = (e) => { try{e&&e.preventDefault();}catch{} smartCloseOneStep(); };
 $("modal").onclick = e => { if (e.target.id === "modal") $("d-close").onclick(); };
