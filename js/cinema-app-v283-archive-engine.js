@@ -4672,10 +4672,10 @@ function openCollectionView(key){
     </section>
     <div class="af6-order-toolbar" style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0;padding:10px 12px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.035)">
       <b style="font-size:.82rem">ترتیب آثار:</b>
-      <button type="button" data-archive-order="release" class="af6-secondary \${orderMode==="release"?"active":""}">انتشار</button>
-      <button type="button" data-archive-order="story" class="af6-secondary \${orderMode==="story"?"active":""}">داستانی</button>
-      <button type="button" data-archive-order="suggested" class="af6-secondary \${orderMode==="suggested"?"active":""}">پیشنهادی</button>
-      <small style="flex-basis:100%;opacity:.72">\${esc(orderedCatalog.notice)}</small>
+      <button type="button" data-archive-order="release" class="af6-secondary ${orderMode==="release"?"active":""}">انتشار</button>
+      <button type="button" data-archive-order="story" class="af6-secondary ${orderMode==="story"?"active":""}">داستانی</button>
+      <button type="button" data-archive-order="suggested" class="af6-secondary ${orderMode==="suggested"?"active":""}">پیشنهادی</button>
+      <small style="flex-basis:100%;opacity:.72">${esc(orderedCatalog.notice)}</small>
     </div>
     ${archiveIdentityInfo(key,[...inLib,...missing])}
     <section class="af6-section af6-library-section" data-af6-section="library"><div class="af6-section-heading af6-library-heading"><div><h2>فیلم‌های لیست من</h2><span class="af6-section-kicker">YOUR COLLECTION PICKS</span></div></div>
