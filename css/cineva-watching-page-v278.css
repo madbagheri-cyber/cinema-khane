@@ -1,0 +1,25 @@
+/* CINÉVA v278 — watching page only. Keep the approved schedule and statistics features intact elsewhere. */
+main.cineva-watching-view #dash {
+  display: none !important;
+}
+
+/* Match the watched page's compact three-column card layout exactly. */
+main.cineva-watching-view #grid.density-compact {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: clamp(7px, 1.8vw, 14px) !important;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+main.cineva-watching-view #grid.density-compact .cineva-flip-card {
+  width: 100% !important;
+  min-width: 0;
+  aspect-ratio: 3 / 4 !important;
+}
+
+@media (max-width: 540px) {
+  main.cineva-watching-view #grid.density-compact {
+    gap: clamp(6px, 1.6vw, 10px) !important;
+  }
+}
