@@ -35,15 +35,15 @@ test('deferred renderer retains the full existing detail sections in staged task
   assert.match(deferred, /requestIdleCallback/);
 });
 
-test('poster enhancement loads only a distinct high-resolution URL instead of loading the base image twice', () => {
+test('poster base and high-resolution loading share one image pipeline with fallback', () => {
+  assert.match(openDetail, /paintPoster\(\$\("d-poster"\), m, data\.indexOf\(m\), false\)/);
   const start = source.indexOf('function detailCover(m){');
-  const end = source.indexOf('\\n}', start) > -1 ? source.indexOf('\\n}', start) + 2 : source.indexOf('\n}', start) + 2;
+  const end = source.indexOf('\n}', start) + 2;
   const cover = source.slice(start, end);
-  assert.match(cover, /hi===base/);
-  assert.match(cover, /im\.src=hi/);
-  assert.doesNotMatch(cover, /im\.src=base|apply\(base\)/);
+  assert.match(cover, /const preferred=hi && hi!==base/);
+  assert.match(cover, /im\.src=preferred/);
+  assert.match(cover, /im\.onerror=\(\)=>\{if\(preferred!==base\)/);
 });
-
 test('large series episode maps are initialized in bounded idle chunks', () => {
   assert.match(source, /CINEVA_DETAIL_EPISODES_PER_CHUNK=80/);
   assert.match(source, /if\(seasonIndex<counts\.length\)\{schedule\(step\);return;\}/);
