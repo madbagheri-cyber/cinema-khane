@@ -7998,9 +7998,9 @@ function detailCover(m){
   im.onload=()=>{
     if(Number(detailId)!==m.id) return;
     const u=hi;
-    dp.style.backgroundImage=\`url("\${u.replace(/"/g,"%22")}")\`;
+    dp.style.backgroundImage=`url("${u.replace(/"/g,"%22")}")`;
     dp.querySelector(".fallback")?.remove();
-    hero.style.setProperty("--pimg",\`url("\${u.replace(/"/g,"%22")}")\`);
+    hero.style.setProperty("--pimg",`url("${u.replace(/"/g,"%22")}")`);
     const r=im.naturalWidth/im.naturalHeight;
     if(r>0){const rr=Math.min(1.9,Math.max(.55,r));dp.style.setProperty("aspect-ratio",String(rr),"important");dp.style.setProperty("width",rr>1?"min(92%,420px)":"min(54vw,230px)","important");}
   };
