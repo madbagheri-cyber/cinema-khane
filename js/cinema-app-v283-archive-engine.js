@@ -3481,7 +3481,7 @@ function archiveExtrasStore(name, parts){
       evidence:p.evidence||classification.evidence, revivalEligible:classification.eligible, evidenceKey:archiveEvidenceKey(p),
       discoveredAt:Date.now()
     }); genuinelyNew++; if(classification.eligible)eligibleFresh++; }
-    else { if (poster && !prev.poster) prev.poster = poster; const classification=archiveClassifyCandidate(name,p); prev.relationType ||= p.relationType||classification.relationType; prev.confidence ||= p.confidence||classification.confidence; prev.evidence ||= p.evidence||classification.evidence; prev.evidenceKey ||= archiveEvidenceKey(p); prev.revivalEligible ||= classification.relationType!=="similarity-only"; }
+    else { if (poster && !prev.poster) prev.poster = poster; const classification=archiveClassifyCandidate(name,p); prev.relationType=classification.relationType; prev.confidence=classification.confidence; prev.evidence=p.evidence||classification.evidence; prev.evidenceKey=archiveEvidenceKey(p); prev.revivalEligible=classification.eligible; }
   });
   const kept = [...map.values()].filter(x => !isDismissedSuggestion(name, x.title, x.year));
   meta.manualCollectionExternal[name] = kept;
