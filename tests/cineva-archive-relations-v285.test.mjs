@@ -33,11 +33,11 @@ test("v285 archive manager and discovery assets are active and precached",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
  const update=JSON.parse(readFileSync(new URL("../update.json",import.meta.url),"utf8"));
- const hub=readFileSync(new URL("../js/cineva-archive-hub-v285.js",import.meta.url),"utf8");
- assert.ok(html.includes("cineva-archive-hub-v285.js?v=285-archive-hub"));
+ const hub=readFileSync(new URL("../js/cineva-archive-hub-v286.js",import.meta.url),"utf8");
+ assert.ok(html.includes("cineva-archive-hub-v286.js?v=286-archive-auto-discovery"));
  assert.ok(html.includes("cineva-archive-relations-v285.js?v=285-archive-relations"));
- assert.ok(html.includes("cineva-archive-hub-v285.css?v=285-archive-hub"));
- assert.ok(sw.includes("cineva-archive-hub-v285.js?v=285-archive-hub"));
+ assert.ok(html.includes("cineva-archive-hub-v286.css?v=286-archive-auto-discovery"));
+ assert.ok(sw.includes("cineva-archive-hub-v286.js?v=286-archive-auto-discovery"));
  assert.equal(update.version,"286");
  assert.match(hub,/مدیریت آرشیو/);
  assert.match(hub,/data-v285-pick/);
