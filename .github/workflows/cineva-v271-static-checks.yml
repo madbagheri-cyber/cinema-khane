@@ -1,0 +1,29 @@
+name: CINÉVA v271 gallery checks
+
+on:
+  pull_request:
+    paths:
+      - 'js/cinema-app-v271.js'
+      - 'css/cineva-detail-v271.css'
+      - 'index.html'
+      - 'sw.js'
+      - 'tests/cineva-pile-v271.test.mjs'
+      - '.github/workflows/cineva-v271-static-checks.yml'
+  push:
+    branches:
+      - work/271-bounded-shot-pool
+
+jobs:
+  gallery-static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse gallery JavaScript
+        run: node --check js/cinema-app-v271.js
+      - name: Run bounded-pool regression checks
+        run: node --test tests/cineva-pile-v271.test.mjs
