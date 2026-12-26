@@ -1,5 +1,5 @@
 const SIMILARITY_SOURCE = /similar|recommendation|recommended|\brec\b|cinemeta|imdb-suggest/i;
-const RELATION_TYPES = new Set(["prequel","sequel","spin-off","parent-original","remake-reboot","crossover","adaptation","side-story","animation-live-action","alternate-version","direct-story","shared-universe"]);
+const RELATION_TYPES = new Set(["prequel","sequel","spin-off","parent-original","remake-reboot","crossover","adaptation","side-story","animation-live-action","alternate-version","direct-story","shared-universe","franchise-membership"]);
 
 export function classifyCandidate(candidate = {}) {
   const source = String(candidate.source || candidate.provider || "").toLowerCase();
@@ -13,7 +13,7 @@ export function classifyCandidate(candidate = {}) {
     return { relationType: "direct-story", confidence: "verified", eligible: true, autoGroup: true, evidence: "شناسه عضویت مشترک در مجموعه رسمی TMDB." };
   }
   if (source === "wikidata-franchise" && /^Q\d+$/.test(String(candidate.qid || ""))) {
-    return { relationType: "shared-universe", confidence: "probable", eligible: true, autoGroup: false, evidence: "ادعای فرنچایز در Wikidata؛ هویت و محدوده نیازمند تطبیق تکمیلی است." };
+    return { relationType: "franchise-membership", confidence: "probable", eligible: true, autoGroup: false, evidence: "عضویت در مجموعه/سری Wikidata (P179)؛ نیازمند تطبیق هویت اثر است." };
   }
   if (source === "wikidata-direct" && RELATION_TYPES.has(relationType)) {
     return { relationType, confidence: "probable", eligible: true, autoGroup: false, evidence: "رابطه جهت‌دار در ویژگی‌های دنباله/پیش‌درآمد Wikidata." };
