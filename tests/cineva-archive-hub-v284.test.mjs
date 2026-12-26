@@ -25,7 +25,7 @@ test('deleting a folder removes only archive links and does not mutate movie/ser
  const end=app.indexOf('\nfunction createArchiveFloatingToolbar(',start);
  assert.ok(start>=0&&end>start);
  const fn=app.slice(start,end);
- assert.match(fn,/if\(cleanArchiveName\(m\.collection\|\|"\)===n\)m\.collection="";/);
+ assert.match(fn,/if\(cleanArchiveName\(m\.collection\|\|""\)===n\)m\.collection="";/);
  for(const field of ['collectionId','collectionMembers','_collectionParts','status','watchDate','watchedAt','myRate','rate','notes','progress','watchedEpisodes']){
   assert.doesNotMatch(fn,new RegExp('m\\.'+field+'\\s*='));
  }
