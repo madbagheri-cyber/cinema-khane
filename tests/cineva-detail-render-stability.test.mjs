@@ -116,7 +116,7 @@ test('hashchange does not reopen a detail page that is already open for the same
   assert.deepEqual(calls, [42], 'a genuinely different hash must still open its requested title');
 });
 
-const gallery = sourceBetween('/* CINÉVA 269 — persistent photo nodes and smooth top-layer swipe. */', 'function closeEpisodeActionCard(card){');
+const gallery = sourceBetween('/* CINÉVA 272 — bounded four-card recycling pool. */', 'function closeEpisodeActionCard(card){');
 
 test('shot gallery keeps the complete shot list but caps live card and image nodes at four', () => {
   assert.match(gallery, /CINEVA_PILE_POOL_SIZE=4/);
@@ -181,4 +181,25 @@ test('small episode maps complete in the opening turn; large maps still yield in
   while (large.scheduled.length) large.scheduled.shift()();
   assert.equal(large.completed, true);
   assert.equal(Object.keys(large.movie.watchedEpisodes).length, 160);
+});
+
+
+test('settings panel does not force layout work on every page scroll', () => {
+  assert.doesNotMatch(app, /window\\.addEventListener\\(["']scroll["'],\\s*\\(\\)=>\\{if\\(v111SettingsPanel/);
+  assert.match(app, /window\\.addEventListener\\(["']resize["']/);
+});
+
+test('application version matches the published update manifest', () => {
+  const updateInfo = JSON.parse(readFileSync(new URL('../update.json', import.meta.url), 'utf8'));
+  const match = app.match(/const APP_VERSION = (\\d+);/);
+  assert.ok(match, 'APP_VERSION declaration exists');
+  assert.equal(Number(match[1]), Number(updateInfo.version));
+});
+
+test('detail stylesheet uses a new cache-safe path in HTML and the PWA shell', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const asset = './css/cineva-detail-v272-performance.css?v=272-bounded-pile';
+  assert.ok(html.includes(asset), 'HTML references the new detail stylesheet');
+  assert.ok(sw.includes(asset), 'service worker pre-caches the exact new stylesheet path');
 });
