@@ -11,13 +11,13 @@ const update=JSON.parse(read('update.json'));
 test('archive hub is the active page and exposes create, discover, individual delete and delete-all actions',()=>{
  assert.match(html,/cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
  assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
- assert.match(sw,/const VERSION = '284'/);
+ assert.match(sw,/const VERSION = '285'/);
  assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
  assert.match(app,/data-cai-delete/);
  assert.match(app,/data-cai="delete-all"/);
  assert.match(app,/data-cai="create"/);
  assert.match(app,/data-cai="discover"/);
- assert.equal(update.version,'284');
+ assert.equal(update.version,'285');
 });
 
 test('deleting a folder removes only archive links and does not mutate movie/series records or personal metadata',()=>{
