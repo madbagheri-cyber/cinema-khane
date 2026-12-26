@@ -4191,73 +4191,45 @@ async function expandMiddleEarthUniverse(progress){
 
 /* v25 delete fixes, English recommendations, floating archive tools: similarity-only candidates remain suggestions, not archive membership. */
 async function discoverAllCollections(){
-  jobStart("coll", "ساخت آرشیوها", "شروع…");
+  jobStart("coll","کشف ارتباطات آرشیو","شروع…");
   try{
-    meta.deletedArchives = meta.deletedArchives || {};
-    try{ saveMeta(); }catch{}
-    jobUpdate("coll", "گروه‌بندی از روی لیست شما…", 10);
-    const localN = buildLocalArchives();
-    jobUpdate("coll", "پیوند محلی: " + localN, 18);
-
-    const list = data.slice();
-    let i = 0, externalN = 0, archivesTouched = 0;
-    for (const m of list){
-      i++;
-      const label = m.titleFa || m.title || "…";
-      jobUpdate("coll", i + " / " + list.length + " · " + label, Math.round(18 + i/Math.max(1,list.length)*70));
-      try{
-        const parts = await enrichCollectionByExternalSources(m, msg => {
-          try{ jobUpdate("coll", label + " · " + msg, Math.round(18 + i/Math.max(1,list.length)*70)); }catch{}
-        }) || [];
-        if (!parts.length) continue;
-        externalN += parts.length;
-        const relationParts=parts.filter(p=>{const c=archiveClassifyCandidate(m.collection||"",p);return c.eligible||p.confidence==="probable"||/tmdb-collection|tmdb-prefix-collection|tmdb-middleearth-search|wikidata-franchise|imdb-suggest|cinemeta|tvmaze/i.test(String(p.source||""));});
-        if(!relationParts.length)continue;
-        /* نام آرشیو: مجموعهٔ موجود، یا نام تمیز عنوان */
-        let names = [...new Set([
-          cleanArchiveName(m.collection||""),
-          ...Object.keys(meta.collectionMemberships||{}).filter(n => collectionHasItem(n, m)).map(cleanArchiveName)
-        ].filter(Boolean))];
-        if (!names.length){
-          const guess = cleanArchiveName((m.titleFa||m.title||"").split(":")[0].trim());
-          if (guess){
-            putInArchive(m, guess, true);
-            names = [guess];
-          }
-        }
-        for (const name of names){
-          if (!name) continue;
-          archiveExtrasStore(name, parts);
-          putInArchive(m, name, true);
-          archivesTouched++;
-          parts.forEach(p => {
-            const lib = findInLibrary(p.title, p.year) || (p.titleFa ? findInLibrary(p.titleFa, p.year) : null);
-            if (lib && archiveClassifyCandidate(name,p).eligible) putInArchive(lib, name, true);
-          });
-        }
-      }catch(err){ console.warn("discover", m.title, err); }
-      if (i % 4 === 0){ try{ persist(); saveMeta(); }catch{} }
-      await new Promise(r => setTimeout(r, 40));
-    }
-
-    jobUpdate("coll", "تکمیل جهان سرزمین میانه…", 89);
-    try{ externalN += await expandMiddleEarthUniverse(msg => jobUpdate("coll", msg, 90)); }catch(e){ console.warn(e); }
-    jobUpdate("coll", "گسترش فرنچایزهای بزرگ…", 91);
-    try{ externalN += await expandBigFranchisesOnline(msg => jobUpdate("coll", msg, 93)); }catch(e){ console.warn(e); }
-
+    meta.deletedArchives=meta.deletedArchives||{};
     buildLocalArchives();
-    try{ persist(); saveMeta(); smartArchiveAnalyze(true); }catch{}
-    const cols = allArchiveNames();
-    const msg = "تمام شد · " + cols.length + " آرشیو · " + externalN + " پیشنهاد";
-    jobDone("coll", msg, 3200);
-    toast(msg);
-    openCollectionsHub("collections");
-  }catch(e){
-    console.warn(e);
-    jobDone("coll", "خطا در ساخت آرشیو", 2500);
-    toast("ساخت آرشیو با خطا روبه‌رو شد");
-  }
+    const list=data.slice();
+    let proposals=0,checked=0,errors=0;
+    for(let i=0;i<list.length;i++){
+      const m=list[i],label=m.titleFa||m.title||"عنوان نامشخص";
+      jobUpdate("coll",(i+1)+" / "+list.length+" · "+label,Math.round((i+1)/Math.max(1,list.length)*84));
+      try{
+        const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/Math.max(1,list.length)*84)))||[];
+        const names=new Set([
+          cleanArchiveName(m.collection||""),
+          ...Object.keys(meta.collectionMemberships||{}).filter(n=>collectionHasItem(n,m)).map(cleanArchiveName)
+        ].filter(Boolean));
+        if(m.collectionId&&m.collection)names.add(cleanArchiveName(m.collection));
+        for(const name of names){
+          if(!name||meta.deletedArchives[name])continue;
+          ensureArchiveName(name);
+          archiveExtrasStore(name,parts);
+          proposals+=parts.length;
+        }
+      }catch(err){errors++;console.warn("archive discovery",m.title,err);}
+      checked++;
+      if(i%4===0){try{persist();saveMeta();}catch{}}
+      await new Promise(resolve=>setTimeout(resolve,80));
+    }
+    jobUpdate("coll","تکمیل پیشنهادهای سرزمین میانه…",88);
+    try{proposals+=await expandMiddleEarthUniverse(msg=>jobUpdate("coll",msg,91));}catch(err){errors++;}
+    jobUpdate("coll","تکمیل سرنخ‌های فرنچایز…",94);
+    try{proposals+=await expandBigFranchisesOnline(msg=>jobUpdate("coll",msg,96));}catch(err){errors++;}
+    const linked=buildLocalArchives();
+    try{persist();saveMeta();smartArchiveAnalyze(true);}catch{}
+    const names=allArchiveNames();
+    const message="پایان · "+names.length+" آرشیو · "+linked+" عضویت قطعی محلی · "+proposals+" پیشنهاد · "+errors+" خطا";
+    jobDone("coll",message,4500);toast(message);openCollectionsHub("collections");
+  }catch(err){console.warn(err);jobDone("coll","کشف آرشیو با خطا متوقف شد",3500);toast("کشف آرشیو با خطا روبه‌رو شد");}
 }
+
 function allArchiveNames(){
   /* Fast archive scan: compute local memberships once instead of repeatedly
      scanning the entire library for every archive. */
