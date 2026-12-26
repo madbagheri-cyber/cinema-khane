@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {classifyCandidate} from "../js/cineva-archive-relations-v285.js";
 test("TMDB collection requires numeric title and collection identities",()=>{
  assert.equal(classifyCandidate({source:"tmdb-collection",tmdbId:"123",collectionId:"456"}).confidence,"verified");
@@ -20,4 +21,10 @@ test("Wikidata franchise membership remains a proposal, not automatic membership
 test("similarity sources are never promoted to verified relations",()=>{
  const r=classifyCandidate({source:"tmdb-recommendations",relationType:"sequel"});
  assert.equal(r.confidence,"similarity");assert.equal(r.eligible,false);
+});
+
+test("v285 activation preserves existing PWA shell caches",()=>{
+ const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
+ assert.match(sw,/const VERSION = '285'/);
+ assert.doesNotMatch(sw,/caches\\.delete\\(/);
 });
