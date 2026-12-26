@@ -12,6 +12,7 @@ on:
       - 'sw.js'
       - 'update.json'
       - 'tests/cineva-detail-v272-isolated.test.mjs'
+      - 'tests/cineva-download-finder-v282.test.mjs'
       - 'tests/cineva-v280-priority-drag.test.mjs'
       - '.github/workflows/cineva-v280-priority-checks.yml'
 jobs:
