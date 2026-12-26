@@ -38,9 +38,9 @@ test('download source UI has responsive and accessible dialog styling', () => {
 
 test('release metadata and service worker use v282 cache-safe asset paths', () => {
   assert.match(html, /cineva-download-finder-v282\.css\?v=282-legal-download-finder/);
-  assert.match(sw, /const VERSION = '282'/);
+  assert.match(sw, /const VERSION = '283'/);
   assert.match(sw, /cineva-download-finder-v282\.js\?v=282-legal-download-finder/);
   assert.match(sw, /cineva-download-finder-v282\.css\?v=282-legal-download-finder/);
-  assert.equal(update.version, '282');
-  assert.equal(update.name, 'سینوا 282');
+  assert.equal(update.version, '283');
+  assert.equal(update.name, 'سینوا 283');
 });
