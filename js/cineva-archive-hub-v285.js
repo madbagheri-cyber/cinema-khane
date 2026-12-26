@@ -120,7 +120,7 @@ function parseIntent(name){
  var directorPhrase=/^(?:فیلم(?:‌| )های|فیلم‌های|آثار)\s*/i.test(n);
  var compact=n.replace(/^(فیلم|فیلم‌های|فیلم های|آثار|مجموعه|آرشیو)\s*(از|های|:)?\s*/i,"").replace(/\s*(فیلم‌ها|فیلم ها|آثار|مجموعه)$/i,"").trim();
  var lower=compact.toLowerCase();
- if(/مارول|marvel/i.test(lower))return {type:"company",query:"Marvel Studios",queries:["Marvel Studios","Marvel Entertainment","Marvel Animation"]};
+ if(/مارول|marvel/i.test(lower))return {type:"company",query:"Marvel Studios",queries:["Marvel Studios","Marvel Entertainment","Marvel Animation","Marvel Enterprises"]};
  if(/نولان|nolan/i.test(lower))return {type:"director",query:"Christopher Nolan",media:directorPhrase?"movie":"all"};
  if(directorPhrase)return {type:"director",query:compact,media:"movie"};
  return {type:"collection",query:compact};
@@ -170,6 +170,19 @@ async function discoverByArchiveName(name){
       var rows=credits?.results||[];
       rows.forEach(function(x){if(!x.id)return;results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,kind:"movie",mediaType:"فیلم",source:"tmdb-company",relationType:"official-production",confidence:"probable",evidence:"در فهرست آثار شرکت "+co.name+" در TMDB؛ این رابطه تولیدی است، نه الزاماً داستانی.",companyId:co.id,companyName:co.name});});
       if(!credits?.total_pages||page>=Math.min(5,credits.total_pages)||!rows.length)break;
+     }
+    }
+   }
+   // TMDB topic tags broaden Marvel proposals beyond Marvel-owned production companies.
+   for(var keywordQuery of ["Marvel Comics","Marvel"]){
+    var keywordSearch=await shotsGet("https://api.themoviedb.org/3/search/keyword?api_key="+key+"&query="+encodeURIComponent(keywordQuery),9000);
+    var keyword=(keywordSearch?.results||[]).map(function(x){return {x:x,score:titleMatchScore(x.name||"",keywordQuery)};}).filter(function(x){return /marvel/i.test(x.x.name||"")&&x.score>=82;}).sort(function(a,b){return b.score-a.score;})[0]?.x;
+    if(keyword?.id){
+     for(var page=1;page<=4;page++){
+      var keywordMovies=await shotsGet("https://api.themoviedb.org/3/keyword/"+keyword.id+"/movies?api_key="+key+"&page="+page,9000);
+      var keywordRows=keywordMovies?.results||[];
+      keywordRows.forEach(function(x){if(!x.id)return;results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,kind:"movie",mediaType:"فیلم",source:"tmdb-keyword",relationType:"franchise-membership",confidence:"tentative",evidence:"برچسب موضوعی «"+keyword.name+"» در TMDB؛ ارتباط نیازمند بررسی کاربر است.",keywordId:keyword.id,keywordName:keyword.name});});
+      if(!keywordMovies?.total_pages||page>=Math.min(4,keywordMovies.total_pages)||!keywordRows.length)break;
      }
     }
    }
