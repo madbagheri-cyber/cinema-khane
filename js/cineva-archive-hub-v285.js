@@ -170,7 +170,6 @@ async function discoverByArchiveName(name){
      });
     }
    }catch(wdError){console.warn("Wikidata archive-name discovery",wdError);}
-   }
   }
   var seen=new Set();results=results.filter(function(x){var k=String(x.tmdbId||"")+"|"+x.kind;if(!x.title||seen.has(k))return false;seen.add(k);return true;});
   if(results.length&&typeof archiveExtrasStore==="function"){archiveExtrasStore(name,results);saveMeta();persist();}
