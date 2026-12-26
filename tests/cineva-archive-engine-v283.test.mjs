@@ -113,6 +113,7 @@ test('application wiring disables legacy auto-add and keeps archive discovery on
   assert.match(app, /function archiveSortCatalog/);
   assert.doesNotMatch(app, /async function archiveSortCatalog/);
   assert.match(app, /registerVerifiedWikidataRelations/);
+  assert.match(app, /ARCHIVE_RELATION_TYPES[\s\S]*?franchise-membership/);
   assert.match(app, /registerVerifiedTmdbCollectionMatches/);
   assert.match(app, /sourceLabel/);
   assert.match(app, /عضویت‌های قبلی عمداً حذف یا بازنویسی نمی‌شوند/);
