@@ -1,0 +1,22 @@
+/* CINÉVA v280 — remove only heading icons; preserve the shared header treatment. */
+main .page-head h1::before, main .page-head h1::after { content:none !important; display:none !important; }
+main .page-head h1 { gap:0 !important; }
+main .page-head h1 > svg, main .page-head h1 > img, main .page-head h1 > i, main .page-head h1 > .icon { display:none !important; }
+main.cineva-fav-view #dash { display:none !important; }
+main.cineva-watchlist-view #grid .card { position:relative; }
+main.cineva-watchlist-view #grid .cineva-priority-grip {
+ position:absolute; z-index:30; inset-inline-end:8px; top:8px; display:grid; place-items:center;
+ width:30px; height:30px; border:1px solid rgba(37,197,192,.38); border-radius:9px;
+ color:#f5dfad; background:rgba(12,17,23,.88); box-shadow:0 4px 12px rgba(0,0,0,.24);
+ font-size:19px; line-height:1; cursor:grab; touch-action:none; user-select:none;
+ -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+}
+main.cineva-watchlist-view #grid .cineva-title-list-item { position:relative; padding-inline-end:44px !important; }
+main.cineva-watchlist-view #grid .cineva-title-list-item .cineva-priority-grip { top:50%; transform:translateY(-50%); }
+main.cineva-watchlist-view #grid .cineva-priority-grip:active { cursor:grabbing; }
+main.cineva-watchlist-view #grid .cineva-priority-dragging {
+ position:relative; z-index:40; opacity:.78; transform:scale(1.025);
+ outline:2px solid rgba(37,197,192,.72); box-shadow:0 16px 38px rgba(0,0,0,.36);
+}
+body.cineva-priority-drag-active { cursor:grabbing !important; }
+@media (prefers-reduced-motion:reduce) { main.cineva-watchlist-view #grid .cineva-priority-dragging { transform:none; } }
