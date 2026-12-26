@@ -14,4 +14,4 @@ jobs:
           node-version: 22
       - run: node --check js/cineva-archive-relations-v283.js
       - run: node --check js/cinema-app-v283-archive-engine.js
-      - run: node --test tests/cineva-archive-engine-v283.test.mjs
+      - run: node --test tests/cineva-archive-engine-v283.test.mjs tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
