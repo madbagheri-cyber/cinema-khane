@@ -96,6 +96,26 @@ test('openDetail commits fresh sections before returning and never clears visibl
 });
 
 
+
+test('hashchange does not reopen a detail page that is already open for the same title', () => {
+  const fn = sourceBetween('function fromHash(){', '/* ================= شروع ================= */');
+  const modal = element('modal');
+  modal.classList.add('open');
+  const calls = [];
+  const context = {
+    location: { hash: '#movie/42' },
+    detailId: 42,
+    $: () => modal,
+    openDetail: id => calls.push(id)
+  };
+  vm.runInNewContext(fn + '\\nfromHash();', context);
+  assert.deepEqual(calls, [], 'the hashchange caused by openDetail itself must not render the same title twice');
+
+  context.detailId = 41;
+  vm.runInNewContext(fn + '\\nfromHash();', context);
+  assert.deepEqual(calls, [42], 'a genuinely different hash must still open its requested title');
+});
+
 const gallery = sourceBetween('/* CINÉVA 269 — persistent photo nodes and smooth top-layer swipe. */', 'function closeEpisodeActionCard(card){');
 
 test('shot gallery keeps the complete shot list but caps live card and image nodes at four', () => {
