@@ -4121,6 +4121,7 @@ async function refreshCollectionOnly(key){
       jobUpdate("coll",(i+1)+" / "+seeds.length+" · "+label,Math.round((i+1)/seeds.length*85));
       try{
         const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/seeds.length*85)),true)||[];
+        registerVerifiedTmdbCollectionMatches(m,parts);
         registerVerifiedWikidataRelations(key,m,parts);
         archiveExtrasStore(key,parts);
         proposals+=parts.length;
@@ -4133,6 +4134,24 @@ async function refreshCollectionOnly(key){
     jobDone("coll","پایان · "+checked+" عضو بررسی · "+proposals+" پیشنهاد · "+errors+" خطا",4500);
     openCollectionView(key);
   }catch(err){console.error("collection scan",err);jobDone("coll","جستجوی مجموعه متوقف شد",3500);}
+}
+function registerVerifiedTmdbCollectionMatches(seed,parts){
+  const collectionId=String(seed?.collectionId||parts?.find(p=>p.source==="tmdb-collection"&&p.collectionId)?.collectionId||"");
+  if(!/^\d+$/.test(collectionId))return 0;
+  const name=String(seed.collection||seed.tmdbCollectionName||parts?.find(p=>p.collectionName)?.collectionName||"");
+  let matched=0;
+  for(const candidate of parts||[]){
+    if(candidate.source!=="tmdb-collection"||String(candidate.collectionId||"")!==collectionId)continue;
+    const tmdbId=String(candidate.tmdbId||candidate.id||"");
+    if(!/^\d+$/.test(tmdbId))continue;
+    const local=data.find(row=>Number(row.id)!==Number(seed.id)&&String(row.tmdbId||"")===tmdbId);
+    if(!local)continue;
+    if(local.collectionId&&String(local.collectionId)!==collectionId)continue;
+    local.collectionId=collectionId;
+    if(name)local.tmdbCollectionName=name;
+    matched++;
+  }
+  return matched;
 }
 function registerVerifiedWikidataRelations(name,seed,parts){
   if(!seed?.wikidataQid)return 0;
@@ -4169,6 +4188,7 @@ async function discoverForOpenedTitle(id){
     }
     const existing=Object.keys(meta.collectionMemberships||{}).filter(name=>collectionHasItem(name,item)).map(cleanArchiveName);
     const archiveName=cleanArchiveName(item.collection||item.wikidataFranchiseName||(existing[0]||("آثار مرتبط با "+(item.titleFa||item.title))));
+    registerVerifiedTmdbCollectionMatches(item,parts);
     registerVerifiedWikidataRelations(archiveName,item,parts);
     ensureArchiveName(archiveName);
     if(item.collectionId)putInArchive(item,archiveName,true);
@@ -4291,6 +4311,7 @@ async function discoverAllCollections(){
       jobUpdate("coll",(i+1)+" / "+list.length+" · "+label,Math.round((i+1)/Math.max(1,list.length)*84));
       try{
         const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/Math.max(1,list.length)*84)))||[];
+        registerVerifiedTmdbCollectionMatches(m,parts);
         registerVerifiedWikidataRelations("",m,parts);
         const names=new Set([
           cleanArchiveName(m.collection||""),
@@ -10895,13 +10916,14 @@ async function addCollectionParts(saved,source){
   if(!saved||!parts.length)return;
   const name=cleanArchiveName(saved.collection||"");
   if(!name)return;
-  if(saved.collectionId)putInArchive(saved,name,true);
+  const collectionId=String(saved.collectionId||parts[0]?.collectionId||"");
+  if(collectionId){saved.collectionId=collectionId;putInArchive(saved,name,true);}
   ensureArchiveName(name);
   archiveExtrasStore(name,parts.map(p=>({
     title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),
     poster:p.poster||"",rate:p.rate||"",kind:"movie",
     tmdbId:p.id||p.tmdbId||"",id:p.id||p.tmdbId||"",
-    collectionId:String(saved.collectionId||""),
+    collectionId:String(saved.collectionId||p.collectionId||""),collectionName:saved.collection||"",
     source:"tmdb-collection",relationType:"direct-story",
     confidence:"verified",evidence:"عضویت در همان شناسه مجموعه TMDB"
   })));
