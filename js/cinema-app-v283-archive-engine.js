@@ -3371,7 +3371,7 @@ function archiveClassifyCandidate(name,p){
  const engine=window.CinevaArchiveRelationsV283;
  if(engine?.classifyCandidate)return engine.classifyCandidate(p||{});
  const src=String(p?.source||"").toLowerCase();
- if(/similar|recommendation|recommended|\brec\b|related|cinemeta|imdb-suggest/.test(src))return {relationType:"similarity-only",confidence:"similarity",eligible:false,autoGroup:false,evidence:"شباهت یا توصیه؛ رابطه اثبات نشده"};
+ if(/similar|recommendation|recommended|\brec\b|cinemeta|imdb-suggest/.test(src))return {relationType:"similarity-only",confidence:"similarity",eligible:false,autoGroup:false,evidence:"شباهت یا توصیه؛ رابطه اثبات نشده"};
  if(src==="tmdb-collection" && /^\d+$/.test(String(p?.tmdbId||p?.id||"")) && /^\d+$/.test(String(p?.collectionId||"")))return {relationType:"direct-story",confidence:"verified",eligible:true,autoGroup:true,evidence:"شناسه مجموعه رسمی TMDB"};
  if(src==="wikidata-franchise" && /^Q\d+$/.test(String(p?.qid||"")))return {relationType:"shared-universe",confidence:"probable",eligible:true,autoGroup:false,evidence:"ادعای فرنچایز در Wikidata"};
  if(src==="wikidata-direct" && ["prequel","sequel"].includes(String(p?.relationType||"")))return {relationType:p.relationType,confidence:"probable",eligible:true,autoGroup:false,evidence:"رابطه جهت‌دار Wikidata"};
