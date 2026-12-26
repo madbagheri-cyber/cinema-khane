@@ -1712,6 +1712,7 @@ function cinevaPileRender(host,state,options={}){
     card.style.transform='';
     card.style.opacity='';
     card.classList.remove('is-top','is-dragging','is-leaving','is-consumed','is-dropping','is-settled');
+    if(index===state.index)card.classList.add('is-top');
     if(options.drop){
       const seed=index+state.cycle*97;
       const spread=(n,scale)=>{const v=Math.sin((n+1)*91.7+seed*17.3)*43758.5453;return (v-Math.floor(v))*scale;};
@@ -1719,8 +1720,6 @@ function cinevaPileRender(host,state,options={}){
       card.style.setProperty('--drop-y',(spread(index+2,108)-54).toFixed(2)+'px');
       card.style.setProperty('--drop-rot',(spread(index+3,38)-19).toFixed(2)+'deg');
       card.classList.add('is-dropping');
-    }else if(index===state.index){
-      card.classList.add('is-top');
     }else if(index<state.index){
       card.classList.add('is-consumed');
       card.style.zIndex='0';
