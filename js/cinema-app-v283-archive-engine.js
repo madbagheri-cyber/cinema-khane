@@ -4518,6 +4518,15 @@ function collectionCatalog(key){
   });
   return [...map.values()].sort((a,b) => Number(a.year||9999)-Number(b.year||9999) || String(a.title).localeCompare(String(b.title)));
 }
+function archiveMemberProofHTML(row,key){
+  const m=row?.m||row||{},relations=meta.archiveLifecycle?.[key||window.__collKey]?.relations||[];
+  const qid=String(m.wikidataQid||""),tmdbId=String(m.tmdbId||"");
+  const edge=relations.find(item=>(qid&&(item.from===qid||item.to===qid))||(tmdbId&&(item.to===tmdbId||item.from===tmdbId)));
+  if(!edge)return "";
+  const relation={prequel:"پیش‌درآمد",sequel:"دنباله","shared-universe":"جهان مشترک","direct-story":"عضو مجموعه"}[edge.type]||"رابطه ثبت‌شده";
+  const source=String(edge.source||"").startsWith("wikidata")?"Wikidata":String(edge.source||"").startsWith("tmdb")?"TMDB":edge.source||"نامشخص";
+  return '<small class="af6-relation-proof" style="display:block;margin-top:4px;opacity:.72;font-size:.68rem">'+esc(relation)+' · '+esc(edge.confidence||"نامطمئن")+' · '+esc(source)+': '+esc(edge.explanation||"")+'</small>';
+}
 function renderCollMember(row){
   const posterUrl = normalizePosterUrl(row.poster|| (row.m && row.m.poster) || "");
   const openAttrs = row.inLib
@@ -4657,7 +4666,7 @@ function openCollectionView(key){
     return `<article class="af6-card af6-library-card" data-open-detail="${m.id}" data-title-search="${esc((fa+" "+en).toLowerCase())}" data-status="${esc(row.status||m.status||"")}" data-year="${esc(year)}" data-rate="${esc(rate)}">
       <label class="af6-select-wrap" title="انتخاب عنوان"><input type="checkbox" data-af6-select="${m.id}"><span></span></label>
       <div class="af6-poster">${poster?`<img src="${esc(poster)}" loading="lazy" referrerpolicy="no-referrer" alt="">`:`<div class="af6-placeholder">🎬</div>`}</div>
-      <div class="af6-card-info"><b>${esc(titleFa)}</b>${titleEn?`<small class="af6-title-en">${esc(titleEn)}</small>`:""}<span>${esc(String(year))} · ${kind}</span><em>${esc(st.label||"")}</em></div></article>`;
+      <div class="af6-card-info"><b>${esc(titleFa)}</b>${titleEn?`<small class="af6-title-en">${esc(titleEn)}</small>`:""}<span>${esc(String(year))} · ${kind}</span><em>${esc(st.label||"")}</em>${archiveMemberProofHTML(row,key)}</div></article>`;
   }).join("");
   const sugHTML=`<div class="af6-empty af6-poster-checking"><b>در حال بررسی و پیدا کردن پوسترهای معتبر…</b><p>هیچ پیشنهاد بدون کاور نمایش داده نمی‌شود.</p></div>`;
   const titleText=esc(key);
