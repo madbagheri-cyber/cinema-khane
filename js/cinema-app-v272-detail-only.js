@@ -685,7 +685,7 @@ function loadPosterImage(src){
     image.onerror=()=>{
       if(!retried){
         retried=true;
-        const proxy="https://images.weserv.nl/?url="+encodeURIComponent(src.replace(/^https?:\\/\\//,""));
+        const proxy="https://images.weserv.nl/?url="+encodeURIComponent(src.replace(/^https?:\/\//,""));
         if(proxy!==image.src){image.src=proxy;return;}
       }
       resolve(null);
