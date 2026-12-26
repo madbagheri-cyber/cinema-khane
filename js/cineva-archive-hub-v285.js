@@ -131,8 +131,8 @@ async function discoverByArchiveName(name){
  function chooseOne(rows,label){
   if(!rows.length)return null;
   if(rows.length===1)return rows[0];
-  var list=rows.slice(0,4).map(function(x,i){return (i+1)+") "+label(x);}).join("\\n");
-  var answer=window.prompt("چند تطبیق معتبر برای «"+name+"» پیدا شد. لطفاً محدوده درست را انتخاب کن:\\n"+list+"\\nشماره گزینه را وارد کن؛ لغو یعنی فعلاً هیچ‌کدام انتخاب نشود.");
+  var list=rows.slice(0,4).map(function(x,i){return (i+1)+") "+label(x);}).join("\n");
+  var answer=window.prompt("چند تطبیق معتبر برای «"+name+"» پیدا شد. لطفاً محدوده درست را انتخاب کن:\n"+list+"\nشماره گزینه را وارد کن؛ لغو یعنی فعلاً هیچ‌کدام انتخاب نشود.");
   var index=Number(answer)-1;
   return Number.isInteger(index)&&index>=0&&index<Math.min(rows.length,4)?rows[index]:null;
  }
