@@ -3,7 +3,7 @@
 "use strict";
 if(window.__cinevaArchiveHubV285)return;
 window.__cinevaArchiveHubV285=true;
-var state={mode:"list",query:"",scrollY:0,openedFrom:"archives"};
+var state={mode:"list",query:"",scrollY:0,openedFrom:null};
 var originalOpen=window.openArchivesPage;
 function safe(v){return typeof esc==="function"?esc(String(v==null?"":v)):String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function summaryList(){try{return collectArchiveSummariesFast()||[];}catch(e){console.error("v285 archive summaries",e);return [];}}
@@ -141,8 +141,12 @@ async function discoverByArchiveName(name){
     var found=await shotsGet("https://api.themoviedb.org/3/search/company?api_key="+key+"&query="+encodeURIComponent(q),10000);
     var companies=(found?.results||[]).filter(function(x){return /marvel/i.test(x.name||"")&&String(x.name||"").toLowerCase().includes(q.toLowerCase().split(" ")[1]||"marvel");}).slice(0,3);
     for(var co of companies){
-     var credits=await shotsGet("https://api.themoviedb.org/3/company/"+co.id+"/movies?api_key="+key,10000);
-     (credits?.results||[]).forEach(function(x){if(!x.id)return;results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,kind:"movie",mediaType:"فیلم",source:"tmdb-company",relationType:"official-production",confidence:"verified",evidence:"در فهرست آثار شرکت "+co.name+" در TMDB",companyId:co.id,companyName:co.name});});
+     for(var page=1;page<=5;page++){
+      var credits=await shotsGet("https://api.themoviedb.org/3/company/"+co.id+"/movies?api_key="+key+"&page="+page,10000);
+      var rows=credits?.results||[];
+      rows.forEach(function(x){if(!x.id)return;results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,kind:"movie",mediaType:"فیلم",source:"tmdb-company",relationType:"official-production",confidence:"probable",evidence:"در فهرست آثار شرکت "+co.name+" در TMDB؛ این رابطه تولیدی است، نه الزاماً داستانی.",companyId:co.id,companyName:co.name});});
+      if(!credits?.total_pages||page>=Math.min(5,credits.total_pages)||!rows.length)break;
+     }
     }
    }
   }else{
@@ -152,6 +156,20 @@ async function discoverByArchiveName(name){
     var detail=await shotsGet("https://api.themoviedb.org/3/collection/"+match.x.id+"?api_key="+key+"&language=en-US",10000);
     var all=[...(detail?.parts||[])];
     all.forEach(function(x){results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,collectionId:String(match.x.id),collectionName:detail.name||match.x.name,kind:"movie",source:"tmdb-collection",relationType:"direct-story",confidence:"verified",evidence:"عضویت در مجموعه رسمی TMDB با تطبیق دقیق نام آرشیو"});});
+   }
+   try{
+    var wdSearch=await shotsGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(intent.query)+"&language=en&uselang=en&format=json&origin=*",10000);
+    var entity=(wdSearch?.search||[]).map(function(x){return {x:x,score:titleMatchScore(x.label||"",intent.query)};}).filter(function(x){return x.score>=90&&/franchise|film series|television series|fictional universe|media franchise|book series/i.test(x.x.description||"");}).sort(function(a,b){return b.score-a.score;})[0]?.x;
+    if(entity?.id&&/^Q\\d+$/.test(entity.id)){
+     var sparql='SELECT ?item ?itemLabel ?itemDescription ?date WHERE { ?item wdt:P179 wd:'+entity.id+'. OPTIONAL { ?item wdt:P577 ?date. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } } LIMIT 100';
+     var wdRows=await shotsGet("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(sparql),12000);
+     (wdRows?.results?.bindings||[]).forEach(function(b){
+      var desc=b.itemDescription?.value||"",title=b.itemLabel?.value||"",qid=b.item?.value?.split("/").pop()||"";
+      if(!title||!/^Q\\d+$/.test(qid))return;
+      results.push({title:title,year:String(b.date?.value||"").slice(0,4),qid:qid,kind:/television|tv series|animated series/i.test(desc)?"series":"movie",mediaType:/television|tv series|animated series/i.test(desc)?"سریال":"فیلم",source:"wikidata-franchise",relationType:"franchise-membership",confidence:"probable",evidence:"عضویت Wikidata P179 در "+entity.label+"؛ برای بررسی کاربر، نه افزودن خودکار.",franchiseQid:entity.id});
+     });
+    }
+   }catch(wdError){console.warn("Wikidata archive-name discovery",wdError);}
    }
   }
   var seen=new Set();results=results.filter(function(x){var k=String(x.tmdbId||"")+"|"+x.kind;if(!x.title||seen.has(k))return false;seen.add(k);return true;});
