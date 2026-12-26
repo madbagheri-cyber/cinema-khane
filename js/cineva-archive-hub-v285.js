@@ -208,9 +208,11 @@ async function discoverByArchiveName(name){
 window.CinevaArchiveDiscoverByName=discoverByArchiveName;
 window.openArchivesPage=openPage;
 document.addEventListener("click",function(e){
- var back=e.target.closest?.("#smart-back");if(back&&state.openedFrom==="archives"&&!document.body.classList.contains("cineva-archives-isolated-active")){
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();backToList();
+ var back=e.target.closest?.("#smart-back");
+ if(back&&state.openedFrom==="archives"&&!document.body.classList.contains("cineva-archives-isolated-active")){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();backToList();return;
  }
+ if(state.openedFrom==="archives"&&!e.target.closest?.(".af6-page"))state.openedFrom=null;
 },true);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installHostHandlers,{once:true});else installHostHandlers();
 })();
