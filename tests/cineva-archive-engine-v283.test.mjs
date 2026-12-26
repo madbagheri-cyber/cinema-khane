@@ -50,6 +50,7 @@ test('provider identity matching never falls back to title-only fuzzy matching',
   assert.equal(exactProviderMatch({ tmdbId: 12 }, { tmdbId: 12 }), true);
   assert.equal(exactProviderMatch({ tmdbId: 12 }, { tmdbId: 13, title: 'Same title' }), false);
   assert.equal(exactProviderMatch({ title: 'Batman' }, { title: 'Batman' }), false);
+  assert.equal(exactProviderMatch({ tmdbId: 12 }, { id: 12, title: 'Local row ID collision' }), false);
 });
 
 test('application wiring disables legacy auto-add and keeps archive discovery on the current app bundle', () => {
