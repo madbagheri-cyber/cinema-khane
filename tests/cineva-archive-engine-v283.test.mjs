@@ -59,6 +59,9 @@ test('application wiring disables legacy auto-add and keeps archive discovery on
   const sw = read('sw.js');
   const update = JSON.parse(read('update.json'));
   assert.match(app, /async function addCollectionParts[\s\S]*?archiveExtrasStore/);
+  assert.match(app, /async function discoverForOpenedTitle/);
+  assert.match(app, /data-archive-discover-item/);
+  assert.match(app, /async function archiveDiscoverCached\(item,progress,force=false\)/);
   assert.doesNotMatch(app, /data\.splice\(at,0,\.\.\.fresh\)/);
   assert.match(html, /cinema-app-v283-archive-engine\.js\?v=283-archive-engine/);
   assert.match(html, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
