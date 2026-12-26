@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { classifyCandidate, groupByVerifiedCollection, wikidataRelationEdges, exactProviderMatch } from '../js/cineva-archive-relations-v283.js';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('recommendation and similarity results remain suggestions, never verified membership', () => {
+  for (const source of ['tmdb-recommendations', 'tmdb-similar', 'tvmaze-related']) {
+    const result = classifyCandidate({ source, tmdbId: 42, title: 'Candidate' });
+    assert.equal(result.eligible, false, source);
+    assert.equal(result.autoGroup, false, source);
+  }
+});
+
+test('only explicit TMDB collection evidence is eligible for verified local grouping', () => {
+  const valid = classifyCandidate({ source: 'tmdb-collection', tmdbId: 42, collectionId: 7 });
+  const incomplete = classifyCandidate({ source: 'tmdb-collection', tmdbId: 42 });
+  assert.equal(valid.confidence, 'verified');
+  assert.equal(valid.eligible, true);
+  assert.equal(valid.autoGroup, true);
+  assert.equal(incomplete.autoGroup, false);
+});
+
+test('local grouping requires at least two library titles with the same provider collection ID', () => {
+  const items = [
+    { id: 1, title: 'The Fellowship of the Ring', collectionId: 119 },
+    { id: 2, title: 'The Two Towers', collectionId: 119 },
+    { id: 3, title: 'The Hobbit', collectionId: 123 },
+    { id: 4, title: 'Unrelated film', titleFa: 'هابیت', collectionId: '' }
+  ];
+  const groups = groupByVerifiedCollection(items);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].collectionId, '119');
+  assert.deepEqual(groups[0].items.map(x => x.id), [1, 2]);
+});
+
+test('Wikidata P155 and P156 directions distinguish prequel from sequel', () => {
+  const edges = wikidataRelationEdges('Q100', {
+    P155: [{ mainsnak: { datavalue: { value: { id: 'Q90' } } } }],
+    P156: [{ mainsnak: { datavalue: { value: { id: 'Q110' } } } }]
+  });
+  assert.deepEqual(edges, [
+    { qid: 'Q90', relationType: 'prequel' },
+    { qid: 'Q110', relationType: 'sequel' }
+  ]);
+});
+
+test('provider identity matching never falls back to title-only fuzzy matching', () => {
+  assert.equal(exactProviderMatch({ tmdbId: 12 }, { tmdbId: 12 }), true);
+  assert.equal(exactProviderMatch({ tmdbId: 12 }, { tmdbId: 13, title: 'Same title' }), false);
+  assert.equal(exactProviderMatch({ title: 'Batman' }, { title: 'Batman' }), false);
+});
+
+test('application wiring disables legacy auto-add and keeps archive discovery on the current app bundle', () => {
+  const app = read('js/cinema-app-v283-archive-engine.js');
+  const html = read('index.html');
+  const sw = read('sw.js');
+  const update = JSON.parse(read('update.json'));
+  assert.match(app, /async function addCollectionParts[\s\S]*?archiveExtrasStore/);
+  assert.doesNotMatch(app, /data\.splice\(at,0,\.\.\.fresh\)/);
+  assert.match(html, /cinema-app-v283-archive-engine\.js\?v=283-archive-engine/);
+  assert.match(html, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
+  assert.match(sw, /const VERSION = '283'/);
+  assert.match(sw, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
+  assert.equal(update.version, '283');
+});
