@@ -3475,7 +3475,7 @@ function archiveExtrasStore(name, parts){
       map.set(k, {
       title, titleFa: p.titleFa||"", year: String(p.year||""),
       poster, rate: p.rate||"", kind: p.kind||"movie",
-      tmdbId: p.tmdbId||p.id||"", id: p.tmdbId||p.id||"", source: p.source||"web",
+      tmdbId: p.tmdbId||p.id||"", id: p.tmdbId||p.id||"", collectionId:String(p.collectionId||""), qid:p.qid||"", source: p.source||"web",
       relationType:classification.relationType,
       confidence:classification.confidence,
       evidence:p.evidence||classification.evidence, revivalEligible:classification.eligible, evidenceKey:archiveEvidenceKey(p),
@@ -4077,7 +4077,7 @@ async function enrichCollectionByExternalSources(m,progress){
   }
   if(parts.length){
     m.collectionMembers=parts.map(p=>`${p.titleFa||p.title} (${p.year||"—"})`);
-    m._collectionParts=parts.map(p=>({id:p.tmdbId||p.qid||"",title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),poster:p.poster||"",rate:p.rate||"",kind:p.kind||kind,source:p.source||(p.qid?"wikidata":"tmdb"),relationType:p.relationType||"unknown",confidence:p.confidence||"unverified",evidence:p.evidence||""}));
+    m._collectionParts=parts.map(p=>({id:p.tmdbId||p.qid||"",tmdbId:p.tmdbId||"",qid:p.qid||"",collectionId:String(p.collectionId||m.collectionId||""),title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),poster:p.poster||"",rate:p.rate||"",kind:p.kind||kind,source:p.source||(p.qid?"wikidata":"tmdb"),relationType:p.relationType||"unknown",confidence:archiveClassifyCandidate(m.collection||"",p).confidence,evidence:p.evidence||archiveClassifyCandidate(m.collection||"",p).evidence}));
   }
   return parts;
 }
@@ -4400,7 +4400,7 @@ function collectionCatalog(key){
           } else {
           map.set(k, {
             inLib: false, title: p.titleFa || p.title, titleEn: p.title, year: p.year, poster: p.poster,
-            status: "", rate: p.rate, kind: p.kind||"movie", tmdbId: p.id, collection: key, collectionId: m.collectionId
+            status: "", rate: p.rate, kind: p.kind||"movie", tmdbId: p.tmdbId||p.id, collection: key, collectionId: p.collectionId||m.collectionId, relationType:p.relationType||"unknown", confidence:p.confidence||"unverified", evidence:p.evidence||"", source:p.source||"unknown"
           });
           }
         }
@@ -4429,7 +4429,7 @@ function collectionCatalog(key){
     const self = data.some(m => isSameLibraryTitle(p.title, p.titleFa, p.year, m.title, m.titleFa, m.year));
     if (self) return;
     const k="ext:"+(p.tmdbId||p.id||normName(p.title));
-    if(!map.has(k))map.set(k,{inLib:false,title:p.title,titleEn:p.title,titleFa:p.titleFa||"",year:p.year,poster:normalizePosterUrl(p.poster||""),status:"",rate:p.rate||"",kind:p.kind||"movie",collection:key,collectionId:p.collectionId||"",tmdbId:p.tmdbId||p.id||""});
+    if(!map.has(k))map.set(k,{inLib:false,title:p.title,titleEn:p.title,titleFa:p.titleFa||"",year:p.year,poster:normalizePosterUrl(p.poster||""),status:"",rate:p.rate||"",kind:p.kind||"movie",collection:key,collectionId:p.collectionId||"",tmdbId:p.tmdbId||p.id||"",qid:p.qid||"",relationType:p.relationType||"unknown",confidence:p.confidence||"unverified",evidence:p.evidence||"",source:p.source||"unknown"});
   });
   return [...map.values()].sort((a,b) => Number(a.year||9999)-Number(b.year||9999) || String(a.title).localeCompare(String(b.title)));
 }
@@ -4449,6 +4449,10 @@ function renderCollMember(row){
   }
   const year = row.year ? String(row.year) : (row.m && row.m.year ? String(row.m.year) : "");
   const kind = (row.kind==="series" || (row.m && isSeries(row.m))) ? "سریال" : "فیلم";
+  const relationLabels={prequel:"پیش‌درآمد",sequel:"دنباله", "spin-off":"اسپین‌آف","parent-original":"اثر مادر","remake-reboot":"بازسازی/ریبوت",crossover:"کراس‌اور",adaptation:"اقتباس","side-story":"داستان جانبی","animation-live-action":"انیمیشن/لایو اکشن","shared-universe":"جهان مشترک","direct-story":"عضو مجموعه"};
+  const confidenceLabels={verified:"تأییدشده",probable:"محتمل",tentative:"نیازمند بررسی",unverified:"نامطمئن",similarity:"صرفاً مشابه"};
+  const sourceLabel=String(row.source||"").startsWith("tmdb")?"TMDB":String(row.source||"").startsWith("wikidata")?"Wikidata":String(row.source||"").startsWith("tvmaze")?"TVMaze":row.source||"نامشخص";
+  const proofHTML=`<div class="sg-proof" style="display:grid;gap:3px;margin-top:5px;opacity:.78"><small>${esc(relationLabels[row.relationType]||"رابطه نامشخص")} · ${esc(confidenceLabels[row.confidence]||"نیازمند بررسی")}</small><small>منبع: ${esc(sourceLabel)} · ${esc(row.evidence||"شاهد تکمیلی ثبت نشده")}</small></div>`;
   if (row.inLib){
     const posterHtml = posterUrl
       ? `<img src="${esc(posterUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
@@ -4472,7 +4476,7 @@ function renderCollMember(row){
   return `<article class="coll-suggest-card af6-horizontal-suggestion ${posterUrl?"has-poster":"poster-pending"}" ${openAttrs}>
     <button type="button" class="sg-dismiss" title="این مورد مرتبط نیست" data-coll-dismiss="1" data-coll-title="${esc(row.titleEn||row.title)}" data-coll-year="${esc(row.year||"")}" data-coll-name="${esc(row.collection||"")}">✕</button>
     <button type="button" class="sg-poster sg-poster-open" aria-label="باز کردن پیشنهاد" ${openAttrs}>${posterHtml}</button>
-    <button type="button" class="sg-title-open" ${openAttrs}><b>${titleLine}</b><small>${esc(year||"—")} · ${kind}</small></button>
+    <button type="button" class="sg-title-open" ${openAttrs}><b>${titleLine}</b><small>${esc(year||"—")} · ${kind}</small>${proofHTML}</button>
   </article>`;
 }
 /* Archive identity card: bilingual name, scope/type, and clear discovery boundaries. */
