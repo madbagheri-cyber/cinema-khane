@@ -186,14 +186,12 @@ test('small episode maps complete in the opening turn; large maps still yield in
 
 test('settings panel does not force layout work on every page scroll', () => {
   assert.equal(app.includes('window.addEventListener("scroll",()=>{if(v111SettingsPanel'), false);
-  assert.match(app, /window\\.addEventListener\\(["']resize["']/);
+  assert.ok(app.includes('window.addEventListener("resize"'));
 });
 
 test('application version matches the published update manifest', () => {
   const updateInfo = JSON.parse(readFileSync(new URL('../update.json', import.meta.url), 'utf8'));
-  const match = app.match(/const APP_VERSION = (\\d+);/);
-  assert.ok(match, 'APP_VERSION declaration exists');
-  assert.equal(Number(match[1]), Number(updateInfo.version));
+  assert.ok(app.includes(`const APP_VERSION = ${Number(updateInfo.version)};`));
 });
 
 test('detail stylesheet uses a new cache-safe path in HTML and the PWA shell', () => {
