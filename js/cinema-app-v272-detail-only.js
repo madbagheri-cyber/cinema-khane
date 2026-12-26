@@ -236,9 +236,39 @@ const imgMem = new Map(), imgFail = new Set();
 const imgSrc = p => !p ? "" : imgMem.has(p) ? imgMem.get(p) : /^idb:/.test(p) ? "" : https(p);
 async function imgPut(k, d){ imgMem.set(k, d); try{ const db = await idb(); db.transaction("img","readwrite").objectStore("img").put({ k, d }); }catch{} }
 async function loadImgs(){ try{ const db = await idb(); await new Promise(ok => { const q = db.transaction("img").objectStore("img").getAll(); q.onsuccess = () => { q.result.forEach(x => imgMem.set(x.k, x.d)); ok(); }; q.onerror = ok; }); }catch{} }
+let cachePauseUntil = 0;
+const pauseImageCacheDuringScroll = () => {
+  cachePauseUntil = Math.max(cachePauseUntil, performance.now() + 500);
+};
+window.addEventListener("scroll", pauseImageCacheDuringScroll, { passive:true, capture:true });
+function runImageCacheWhenIdle(task){
+  const schedule = () => {
+    const run = deadline => {
+      if(document.hidden || performance.now() < cachePauseUntil){
+        window.setTimeout(schedule, document.hidden ? 1000 : 140);
+        return;
+      }
+      if(deadline && !deadline.didTimeout && deadline.timeRemaining() < 5){
+        window.setTimeout(schedule, 80);
+        return;
+      }
+      task();
+    };
+    if(typeof window.requestIdleCallback === "function"){
+      window.requestIdleCallback(run, { timeout:900 });
+    }else{
+      window.setTimeout(() => run({ didTimeout:true, timeRemaining:()=>50 }), 180);
+    }
+  };
+  schedule();
+}
+const waitForImageCacheIdle = () => new Promise(resolve => runImageCacheWhenIdle(resolve));
 const loadCanvas = src => new Promise((ok,no) => { const im = new Image(); im.crossOrigin = "anonymous";
-  im.onload = () => { try{ const sc = Math.min(1, 360/im.width), c = document.createElement("canvas"); c.width = Math.round(im.width*sc); c.height = Math.round(im.height*sc);
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height); ok(c.toDataURL("image/jpeg",.8)); }catch(e){ no(e); } };
+  im.onload = () => runImageCacheWhenIdle(() => {
+    try{ const sc = Math.min(1, 360/im.width), c = document.createElement("canvas"); c.width = Math.round(im.width*sc); c.height = Math.round(im.height*sc);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height); ok(c.toDataURL("image/jpeg",.8)); }
+    catch(e){ no(e); }
+  });
   im.onerror = no; im.src = src; });
 async function fetchImg(u){
   try{ return await loadCanvas(https(u)); }catch{}
@@ -247,13 +277,23 @@ async function fetchImg(u){
 }
 let caching = false;
 async function cacheImages(){
-  if (caching) return; caching = true;
+  if (caching) return;
+  caching = true;
   try{
-    const urls = [...new Set([...data.map(m => m.poster), ...Object.values(photos)].filter(u => u && /^https?:/i.test(u) && !imgMem.has(u) && !imgFail.has(u)))];
-    let n = 0;
-    for (const u of urls){ const d = await fetchImg(u); if (d){ await imgPut(u, d); n++; } else imgFail.add(u); }
-    if (n) render();
-  } finally { caching = false; }
+    const urls = [...new Set([...data.map(m => m.poster), ...Object.values(photos)]
+      .filter(u => u && /^https?:/i.test(u) && !imgMem.has(u) && !imgFail.has(u)))];
+    for (const u of urls){
+      await waitForImageCacheIdle();
+      if(imgMem.has(u) || imgFail.has(u)) continue;
+      const d = await fetchImg(u);
+      if(d) await imgPut(u,d);
+      else imgFail.add(u);
+    }
+    // Caching only populates IndexedDB/in-memory sources for future renders.
+    // Rebuilding the visible page here is unnecessary and can interrupt scrolling.
+  } finally {
+    caching = false;
+  }
 }
 async function snapSave(label){
   /* حداکثر ۱۰ نسخه چرخشی داخل IndexedDB — قدیمی‌ها پاک می‌شوند */
