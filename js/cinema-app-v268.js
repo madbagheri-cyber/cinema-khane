@@ -1696,7 +1696,7 @@ function cinevaPileRender(host,state,options={}){
     card.style.setProperty('--pile-z',String(remaining-pos));
     if(options.drop){
       const seed=index+state.cycle*97;
-      const spread=(n,scale)=>((Math.sin((n+1)*91.7+seed*17.3)*43758.5453)%1)*scale;
+      const spread=(n,scale)=>{const v=Math.sin((n+1)*91.7+seed*17.3)*43758.5453;return (v-Math.floor(v))*scale;};
       card.style.setProperty('--drop-x',(spread(index+1,84)-42).toFixed(2)+'px');
       card.style.setProperty('--drop-y',(spread(index+2,100)-50).toFixed(2)+'px');
       card.style.setProperty('--drop-rot',(spread(index+3,34)-17).toFixed(2)+'deg');
