@@ -13,7 +13,7 @@
       searchDomain: "parsimondo.de/fa",
       access: "رایگان، بدون ثبت‌نام و اشتراک",
       mode: "پخش آنلاین از کانال‌های رسمی صاحبان اثر",
-      note: "این پلتفرم می‌گوید ویدئوها را فقط از کانال‌های رسمی صاحبان حقوق، تهیه‌کنندگان و شبکه‌ها نمایش می‌دهد. دانلود مستقیم از خود پارسی‌موندو ارائه نمی‌شود و بدون‌سانسور بودن هر عنوان باید در صفحه همان اثر بررسی شود."
+      note: "این پلتفرم می‌گوید ویدئوها را فقط از کانال‌های رسمی صاحبان حقوق، تهیه‌کنندگان و شبکه‌ها نمایش می‌دهد. دانلود مستقیم از خود پارسی‌موندو ارائه نمی‌شود و بدون سانسور بودن هر عنوان باید در صفحه همان اثر بررسی شود."
     },
     {
       id: "nmedia",
@@ -23,17 +23,17 @@
       searchDomain: "nmedia.ir",
       access: "برخی عنوان‌ها رایگان؛ برخی خرید قانونی",
       mode: "دانلود و پخش در صورت ارائه لینک رایگان",
-      note: "ندا مدیا اعلام می‌کند لینک‌ها از فهرست قانونی سکوی فروش همکار می‌آیند. طبق راهنمای سایت، لینک رایگان و پخش آنلاین فقط با اینترنت ایران کار می‌کند؛ بنابراین از آلمان ممکن است در دسترس نباشد. بدون‌سانسور بودن هر عنوان جداگانه باید بررسی شود."
+      note: "ندا مدیا اعلام می‌کند لینک‌ها از فهرست قانونی سکوی فروش همکار می‌آیند. طبق راهنمای سایت، لینک رایگان و پخش آنلاین فقط با اینترنت ایران کار می‌کند؛ بنابراین از آلمان ممکن است در دسترس نباشد. بدون سانسور بودن هر عنوان جداگانه باید بررسی شود."
     }
   ]);
 
   const normalizeDigits = value => String(value || "").replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
-  const cleanText = value => String(value || "").replace(/\\s+/g, " ").trim();
+  const cleanText = value => String(value || "").replace(/\s+/g, " ").trim();
 
   function getContext(button) {
     const title = cleanText(document.getElementById("d-title")?.textContent);
     const meta = cleanText(document.getElementById("d-meta")?.textContent);
-    const yearMatch = normalizeDigits(meta).match(/\\b(?:19|20)\\d{2}\\b/);
+    const yearMatch = normalizeDigits(meta).match(/\b(?:19|20)\d{2}\b/);
     const season = button?.dataset?.season ? normalizeDigits(button.dataset.season) : "";
     const episode = button?.dataset?.episode ? normalizeDigits(button.dataset.episode) : "";
     const isEpisode = Boolean(season && episode);
