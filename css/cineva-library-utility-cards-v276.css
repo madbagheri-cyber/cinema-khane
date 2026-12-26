@@ -1,0 +1,45 @@
+/* CINÉVA v276 — match non-media utility cards to the homepage surface on library tabs.
+   Movie/series cards, posters, queue entries and issue-media cards are intentionally excluded. */
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-section,
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-empty {
+  min-width: 0;
+  padding: 19px !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(37,197,192,.055), transparent 45%),
+    linear-gradient(145deg, #1a1d25, #13161d 72%) !important;
+  color: #f2f4f6;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035);
+}
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-section h5 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: #f1f3f5;
+  font-size: .94rem;
+  font-weight: 900;
+}
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-section h5::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 21px;
+  flex: 0 0 5px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #25c5c0, #8d294d);
+  box-shadow: 0 0 13px rgba(37,197,192,.2);
+}
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-section .empty-hint,
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-empty .empty-hint {
+  color: #a4adb8;
+  line-height: 2.1;
+}
+@media (max-width: 760px) {
+  main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-section,
+  main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-empty {
+    padding: 15px !important;
+    border-radius: 18px !important;
+  }
+}
