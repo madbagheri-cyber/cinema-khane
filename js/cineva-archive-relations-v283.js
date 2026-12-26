@@ -44,7 +44,7 @@ export function groupByVerifiedCollection(items = []) {
     const franchiseQid = String(item?.wikidataFranchiseQid || "").trim();
     if (/^Q\d+$/.test(franchiseQid)) add("wikidata:" + franchiseQid, item, "wikidata-franchise", item.wikidataFranchiseName || "", "", franchiseQid);
   }
-  return [...groups.values()].filter(group => group.items.length >= 2 && group.name);
+  return [...groups.values()].filter(group => group.items.length >= 2);
 }
 
 export function wikidataRelationEdges(qid, claims = {}) {
