@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const app=read('js/cinema-app-v283-archive-engine.js');
+const app=read('js/cinema-app-v284-archive-hub.js');
 const drag=read('js/cineva-priority-drag-v280.js');
 const css=read('css/cineva-global-header-priority-v280.css');
 const html=read('index.html');
@@ -33,14 +33,14 @@ test('previous priority queue view remains available',()=>{
  assert.match(app,/queue:\(a,b\)=>\(a\.prio\s*\?\?\s*1e9\)-\(b\.prio\s*\?\?\s*1e9\)/);
 });
 test('v280 assets remain loaded and precached in the v283 release',()=>{
- assert.match(html,/cinema-app-v283-archive-engine\.js\?v=283-archive-engine/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
  assert.match(html,/cineva-global-header-priority-v280\.css\?v=280-global-header-priority/);
  assert.match(html,/cineva-priority-drag-v280\.js\?v=280-priority-drag/);
- assert.match(sw,/const VERSION = '283'/);
- assert.ok(sw.includes('cinema-app-v283-archive-engine.js?v=283-archive-engine'));
+ assert.match(sw,/const VERSION = '284'/);
+ assert.ok(sw.includes('cinema-app-v284-archive-hub.js?v=284-archive-hub'));
  assert.ok(sw.includes('cineva-global-header-priority-v280.css?v=280-global-header-priority'));
  assert.ok(sw.includes('cineva-priority-drag-v280.js?v=280-priority-drag'));
- assert.equal(update.version,'283');assert.equal(update.name,'سینوا 283');
+ assert.equal(update.version,'284');assert.equal(update.name,'سینوا 284');
  assert.ok(sw.includes('cineva-download-finder-v282.js?v=282-legal-download-finder'));
  assert.ok(sw.includes('cineva-download-finder-v282.css?v=282-legal-download-finder'));
 });
