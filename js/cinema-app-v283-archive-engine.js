@@ -3475,7 +3475,7 @@ function archiveExtrasStore(name, parts){
       map.set(k, {
       title, titleFa: p.titleFa||"", year: String(p.year||""),
       poster, rate: p.rate||"", kind: p.kind||"movie",
-      tmdbId: p.tmdbId||p.id||"", id: p.tmdbId||p.id||"", collectionId:String(p.collectionId||""), qid:p.qid||"", source: p.source||"web",
+      tmdbId: p.tmdbId||p.id||"", id: p.tmdbId||p.id||"", collectionId:String(p.collectionId||""), qid:p.qid||"", releaseDate:p.date||p.releaseDate||"", source: p.source||"web",
       relationType:classification.relationType,
       confidence:classification.confidence,
       evidence:p.evidence||classification.evidence, revivalEligible:classification.eligible, evidenceKey:archiveEvidenceKey(p),
@@ -4106,7 +4106,7 @@ async function enrichCollectionByExternalSources(m,progress){
   }
   if(parts.length){
     m.collectionMembers=parts.map(p=>`${p.titleFa||p.title} (${p.year||"—"})`);
-    m._collectionParts=parts.map(p=>({id:p.tmdbId||p.qid||"",tmdbId:p.tmdbId||"",qid:p.qid||"",collectionId:String(p.collectionId||m.collectionId||""),title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),poster:p.poster||"",rate:p.rate||"",kind:p.kind||kind,source:p.source||(p.qid?"wikidata":"tmdb"),relationType:p.relationType||"unknown",confidence:archiveClassifyCandidate(m.collection||"",p).confidence,evidence:p.evidence||archiveClassifyCandidate(m.collection||"",p).evidence}));
+    m._collectionParts=parts.map(p=>({id:p.tmdbId||p.qid||"",tmdbId:p.tmdbId||"",qid:p.qid||"",collectionId:String(p.collectionId||m.collectionId||""),title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),date:p.date||"",releaseDate:p.date||"",poster:p.poster||"",rate:p.rate||"",kind:p.kind||kind,source:p.source||(p.qid?"wikidata":"tmdb"),relationType:p.relationType||"unknown",confidence:archiveClassifyCandidate(m.collection||"",p).confidence,evidence:p.evidence||archiveClassifyCandidate(m.collection||"",p).evidence}));
   }
   return parts;
 }
@@ -4462,7 +4462,7 @@ function collectionCatalog(key){
   const map = new Map();
   members.forEach(m => {
     map.set("lib:"+m.id, {
-      inLib: true, m, title: m.titleFa || m.title, year: m.year || "",
+      inLib: true, m, title: m.titleFa || m.title, year: m.year || "", releaseDate:m.tmdbReleaseDate||"",
       poster: m.poster || "", status: m.status, rate: m.rate || "", kind: isSeries(m) ? "series" : "movie"
     });
   });
@@ -4485,7 +4485,7 @@ function collectionCatalog(key){
           } else {
           map.set(k, {
             inLib: false, title: p.titleFa || p.title, titleEn: p.title, year: p.year, poster: p.poster,
-            status: "", rate: p.rate, kind: p.kind||"movie", tmdbId: p.tmdbId||p.id, collection: key, collectionId: p.collectionId||m.collectionId, relationType:p.relationType||"unknown", confidence:p.confidence||"unverified", evidence:p.evidence||"", source:p.source||"unknown"
+            status: "", rate: p.rate, kind: p.kind||"movie", tmdbId: p.tmdbId||p.id, collection: key, collectionId: p.collectionId||m.collectionId, releaseDate:p.releaseDate||p.date||"", relationType:p.relationType||"unknown", confidence:p.confidence||"unverified", evidence:p.evidence||"", source:p.source||"unknown"
           });
           }
         }
@@ -4514,7 +4514,7 @@ function collectionCatalog(key){
     const self = data.some(m => isSameLibraryTitle(p.title, p.titleFa, p.year, m.title, m.titleFa, m.year));
     if (self) return;
     const k="ext:"+(p.tmdbId||p.id||normName(p.title));
-    if(!map.has(k))map.set(k,{inLib:false,title:p.title,titleEn:p.title,titleFa:p.titleFa||"",year:p.year,poster:normalizePosterUrl(p.poster||""),status:"",rate:p.rate||"",kind:p.kind||"movie",collection:key,collectionId:p.collectionId||"",tmdbId:p.tmdbId||p.id||"",qid:p.qid||"",relationType:p.relationType||"unknown",confidence:p.confidence||"unverified",evidence:p.evidence||"",source:p.source||"unknown"});
+    if(!map.has(k))map.set(k,{inLib:false,title:p.title,titleEn:p.title,titleFa:p.titleFa||"",year:p.year,poster:normalizePosterUrl(p.poster||""),status:"",rate:p.rate||"",kind:p.kind||"movie",collection:key,collectionId:p.collectionId||"",tmdbId:p.tmdbId||p.id||"",qid:p.qid||"",releaseDate:p.releaseDate||p.date||"",relationType:p.relationType||"unknown",confidence:p.confidence||"unverified",evidence:p.evidence||"",source:p.source||"unknown"});
   });
   return [...map.values()].sort((a,b) => Number(a.year||9999)-Number(b.year||9999) || String(a.title).localeCompare(String(b.title)));
 }
@@ -10852,7 +10852,7 @@ async function enrichMovieMetaCore(item, opts={}){
   ]);
   if(!det){const fallback=await enrichMovieWikiFallback(item);if(!fallback)item.metaError='TMDB پاسخ نداد و اطلاعات آزاد ناقص بود';return fallback;}
   item.tmdbId=det.id;item.imdbId=det.imdb_id||item.imdbId||'';
-  item.year=(det.release_date||item.year||'').slice(0,4);item.runtime=Number(det.runtime)||item.runtime||0;
+  item.year=(det.release_date||item.year||'').slice(0,4);item.tmdbReleaseDate=det.release_date||item.tmdbReleaseDate||'';item.runtime=Number(det.runtime)||item.runtime||0;
   item.rate=det.vote_average?Number(det.vote_average).toFixed(1):item.rate||'';item.tmdbVotes=Number(det.vote_count)||0;
   const kwNames=(det.keywords?.keywords||[]).map(x=>String(x.name||'').toLowerCase());
   const kwBlob=kwNames.join(' | ');
