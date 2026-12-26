@@ -10,8 +10,8 @@ function summaryList(){try{return collectArchiveSummariesFast()||[];}catch(e){co
 function postersFor(row){return (row.posters||[]).filter(Boolean).slice(0,5);}
 function image(p){return p?(typeof imgSrc==="function"?imgSrc(p):p):"";}
 function card(row){
- var posters=postersFor(row),hero=posters[0]||"",pct=row.count?Math.round(row.watched/row.count*100):0;
- var mini=posters.slice(1,5).map(function(p){return '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+safe(image(p))+'" alt="">';}).join("");
+ var posters=postersFor(row),custom=typeof collectionCoverGet==="function"?collectionCoverGet(row.name):"",hero=custom||posters[0]||"",pct=row.count?Math.round(row.watched/row.count*100):0;
+ var mini=posters.filter(function(p){return p!==hero;}).slice(0,4).map(function(p){return '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+safe(image(p))+'" alt="">';}).join("");
  var heroHtml=hero?'<img class="v285-hero-img" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+safe(image(hero))+'" alt="کاور '+safe(row.name)+'">':'<div class="v285-hero-placeholder">✦<small>CINÉVA COLLECTION</small></div>';
  return '<article class="v285-archive-row" role="button" tabindex="0" data-v285-open="'+safe(row.name)+'" data-v285-search="'+safe((normName(row.name)||row.name).toLowerCase())+'">'+
  '<div class="v285-cover">'+heroHtml+'</div>'+
