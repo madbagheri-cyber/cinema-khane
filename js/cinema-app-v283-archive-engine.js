@@ -4317,7 +4317,6 @@ async function discoverAllCollections(){
       try{
         const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/Math.max(1,list.length)*84)))||[];
         registerVerifiedTmdbCollectionMatches(m,parts);
-        registerVerifiedWikidataRelations("",m,parts);
         const names=new Set([
           cleanArchiveName(m.collection||m.tmdbCollectionName||""),
           cleanArchiveName(m.wikidataFranchiseName||""),
@@ -4325,6 +4324,7 @@ async function discoverAllCollections(){
         ].filter(Boolean));
         if(m.collectionId&&m.collection)names.add(cleanArchiveName(m.collection));
         if(m.wikidataFranchiseName)names.add(cleanArchiveName(m.wikidataFranchiseName));
+        if(!names.size)registerVerifiedWikidataRelations("",m,parts);
         for(const name of names){
           if(!name||meta.deletedArchives[name])continue;
           registerVerifiedWikidataRelations(name,m,parts);
