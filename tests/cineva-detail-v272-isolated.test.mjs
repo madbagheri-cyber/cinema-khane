@@ -23,12 +23,12 @@ test('detail content is staged and stale work is cancelled', () => {
 });
 
 test('poster loading is viewport-aware, request-deduplicated and preserves detail poster behavior', () => {
-  assert.match(app, /function paintPoster\\(el,m,idx,loadImage=true\\)/);
-  assert.match(app, /function loadPosterImage\\(src\\)/);
-  assert.match(app, /rootMargin:"360px 0px"/);
-  assert.match(app, /posterLoadCache/);
-  assert.match(app, /paintPoster\\(\\$\\("d-poster"\\), m, data\\.indexOf\\(m\\), false\\)/);
-  assert.match(app, /hiPosterUrl/);
+  assert.ok(app.includes('function paintPoster(el,m,idx,loadImage=true)'));
+  assert.ok(app.includes('function loadPosterImage(src)'));
+  assert.ok(app.includes('rootMargin:"360px 0px"'));
+  assert.ok(app.includes('posterLoadCache'));
+  assert.ok(app.includes('paintPoster($("d-poster"), m, data.indexOf(m), false)'));
+  assert.ok(app.includes('hiPosterUrl'));
 });
 
 test('HTML loads the isolated v272 script only', () => {
@@ -46,6 +46,6 @@ test('service worker cache version and shell point to isolated v272 performance 
 test('release metadata declares v272 detail-only scope', () => {
   assert.equal(update.version, '272');
   assert.equal(update.name, 'سینوا 272');
-  assert.match(update.notes, /صفحه فیلم و سریال/);
-  assert.match(update.notes, /گالری|شات/);
+  assert.ok(update.notes.includes('صفحه فیلم و سریال'));
+  assert.ok(update.notes.includes('گالری شات‌ها'));
 });
