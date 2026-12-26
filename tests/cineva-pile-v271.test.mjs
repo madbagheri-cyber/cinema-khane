@@ -43,8 +43,8 @@ test('cycle reset uses the retained first-cycle images and bounded card loop', (
 });
 
 test('PWA shell and HTML load the active uniquely versioned v271 or v272 assets', () => {
-  assert.match(indexHtml, /cinema-app-v27[12]\\.js\\?v=27[12]-(?:bounded-four-card-pool|progressive-detail-render)/);
+  assert.match(indexHtml, /cinema-app-v27[12]\.js\?v=27[12]-(?:bounded-four-card-pool|progressive-detail-render)/);
   assert.match(sw, /const VERSION = '27[12]'/);
-  assert.match(sw, /cineva-detail-v271\\.css\\?v=271-bounded-four-card-pool/);
-  assert.match(sw, /cinema-app-v27[12]\\.js\\?v=27[12]-(?:bounded-four-card-pool|progressive-detail-render)/);
+  assert.match(sw, /cineva-detail-v271\.css\?v=271-bounded-four-card-pool/);
+  assert.match(sw, /cinema-app-v27[12]\.js\?v=27[12]-(?:bounded-four-card-pool|progressive-detail-render)/);
 });
