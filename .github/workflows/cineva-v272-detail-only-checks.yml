@@ -1,0 +1,29 @@
+name: CINÉVA v272 isolated detail checks
+
+on:
+  pull_request:
+    paths:
+      - 'js/cinema-app-v272-detail-only.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'update.json'
+      - 'tests/cineva-detail-v272-isolated.test.mjs'
+      - '.github/workflows/cineva-v272-detail-only-checks.yml'
+  push:
+    branches:
+      - work/272-detail-only
+
+jobs:
+  isolated-detail-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse isolated v272 application
+        run: node --check js/cinema-app-v272-detail-only.js
+      - name: Run isolated detail regression tests
+        run: node --test tests/cineva-detail-v272-isolated.test.mjs
