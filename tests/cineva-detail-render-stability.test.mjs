@@ -95,6 +95,37 @@ test('openDetail commits fresh sections before returning and never clears visibl
   }
 });
 
+
+const gallery = sourceBetween('/* CINÉVA 269 — persistent photo nodes and smooth top-layer swipe. */', 'function closeEpisodeActionCard(card){');
+
+test('shot gallery keeps the complete shot list but caps live card and image nodes at four', () => {
+  assert.match(gallery, /CINEVA_PILE_POOL_SIZE=4/);
+  assert.match(gallery, /Math\.min\(CINEVA_PILE_POOL_SIZE,state\.items\.length\)/);
+  assert.doesNotMatch(gallery, /state\.items\.forEach/);
+  assert.doesNotMatch(gallery, /state\.items\.shift\(/);
+});
+
+test('gallery advances by recycling existing card nodes without rebuilding the pile', () => {
+  assert.match(gallery, /state\.cards\.shift\(\);\s*state\.cards\.push\(card\)/);
+  assert.match(gallery, /card\.replaceChildren\(img\)/);
+  assert.match(gallery, /is-recycling/);
+  assert.equal((gallery.match(/layer\.replaceChildren\(/g) || []).length, 1);
+});
+
+test('gallery preloads at most two future images and retains first-cycle images for reset', () => {
+  assert.match(gallery, /CINEVA_PILE_PRELOAD_SIZE=2/);
+  assert.match(gallery, /cinevaPileClearPreloads\(state,wanted\)/);
+  assert.match(gallery, /cycleStartImages:new Map\(\)/);
+  assert.match(gallery, /state\.cycleStartImages\.get\(slot\)/);
+});
+
+test('gallery batches pointer movement and cleans up interrupted drags', () => {
+  assert.match(gallery, /drag\.raf=window\.requestAnimationFrame/);
+  assert.match(gallery, /window\.cancelAnimationFrame\(drag\.raf\)/);
+  assert.match(gallery, /pointercancel/);
+  assert.match(gallery, /cinevaPileActiveDrag=null/);
+});
+
 test('small episode maps complete in the opening turn; large maps still yield in bounded chunks', () => {
   const fn = sourceBetween('function cinevaEnsureEpisodeMapInChunks(m,token,onDone){', 'function cinevaDetailRenderNow');
   function run(episodes) {
