@@ -35,6 +35,18 @@ test('local grouping requires at least two library titles with the same provider
   assert.deepEqual(groups[0].items.map(x => x.id), [1, 2]);
 });
 
+test('verified Wikidata franchise IDs group exact library members without title guessing', () => {
+  const groups = groupByVerifiedCollection([
+    { id: 11, title: 'The Fellowship of the Ring', wikidataFranchiseQid: 'Q500', wikidataFranchiseName: 'Middle-earth' },
+    { id: 12, title: 'The Two Towers', wikidataFranchiseQid: 'Q500', wikidataFranchiseName: 'Middle-earth' },
+    { id: 13, title: 'The Hobbit', wikidataFranchiseQid: 'Q501', wikidataFranchiseName: 'The Hobbit' }
+  ]);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].groupType, 'wikidata-franchise');
+  assert.equal(groups[0].name, 'Middle-earth');
+  assert.deepEqual(groups[0].items.map(x => x.id), [11, 12]);
+});
+
 test('Wikidata P155 and P156 directions distinguish prequel from sequel', () => {
   const edges = wikidataRelationEdges('Q100', {
     P155: [{ mainsnak: { datavalue: { value: { id: 'Q90' } } } }],
