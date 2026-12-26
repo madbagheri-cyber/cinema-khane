@@ -81,7 +81,7 @@ test('openDetail commits fresh sections before returning and never clears visibl
     }
   };
   const openStart = app.indexOf('function openDetail(id){');
-  const openEnd = app.indexOf('\n}\nfunction refreshOneTitle', openStart);
+  const openEnd = app.indexOf('\n}\n$("d-close")', openStart);
   assert.notEqual(openEnd, -1, 'openDetail end marker exists');
   const openDetail = app.slice(openStart, openEnd + 2);
   vm.runInNewContext(openDetail + '\nopenDetail(1);', context);
