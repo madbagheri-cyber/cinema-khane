@@ -80,7 +80,10 @@ test('openDetail commits fresh sections before returning and never clears visibl
       throw new Error('detail rendering was deferred instead of committed synchronously');
     }
   };
-  const openDetail = sourceBetween('function openDetail(id){', 'function refreshOneTitle(');
+  const openStart = app.indexOf('function openDetail(id){');
+  const openEnd = app.indexOf('\\n}\\nfunction refreshOneTitle', openStart);
+  assert.notEqual(openEnd, -1, 'openDetail end marker exists');
+  const openDetail = app.slice(openStart, openEnd + 2);
   vm.runInNewContext(openDetail + '\nopenDetail(1);', context);
 
   assert.equal(els['d-tags'].innerHTML, 'fresh tags');
