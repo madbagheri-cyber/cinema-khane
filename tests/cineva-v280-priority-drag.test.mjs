@@ -36,11 +36,11 @@ test('v280 assets remain loaded and precached in the v283 release',()=>{
  assert.match(html,/cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
  assert.match(html,/cineva-global-header-priority-v280\.css\?v=280-global-header-priority/);
  assert.match(html,/cineva-priority-drag-v280\.js\?v=280-priority-drag/);
- assert.match(sw,/const VERSION = '285'/);
+ assert.match(sw,/const VERSION = '286'/);
  assert.ok(sw.includes('cinema-app-v284-archive-hub.js?v=284-archive-hub'));
  assert.ok(sw.includes('cineva-global-header-priority-v280.css?v=280-global-header-priority'));
  assert.ok(sw.includes('cineva-priority-drag-v280.js?v=280-priority-drag'));
- assert.equal(update.version,'285');assert.equal(update.name,'سینوا 285');
+ assert.equal(update.version,'286');assert.equal(update.name,'سینوا 286');
  assert.ok(sw.includes('cineva-download-finder-v282.js?v=282-legal-download-finder'));
  assert.ok(sw.includes('cineva-download-finder-v282.css?v=282-legal-download-finder'));
 });
