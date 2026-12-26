@@ -85,7 +85,7 @@ function backToList(){
  var modal=document.getElementById("modal");if(modal)modal.classList.remove("open","archive-view","archive-manage-view");
  document.getElementById("cinevaArchivesIsolated")?.removeAttribute("hidden");
  var host=document.getElementById("cinevaArchivesIsolated");if(host){host.hidden=false;host.style.display="";}
- document.body.classList.add("cineva-archives-isolated-active");window.__collMode="simple-hub";window.__collKey="";
+ document.body.classList.add("cineva-archives-isolated-active");window.__collMode="simple-hub";window.__collKey="";state.openedFrom=null;
  render();requestAnimationFrame(function(){window.scrollTo(0,state.scrollY||0);});
 }
 function clickHandler(e){
