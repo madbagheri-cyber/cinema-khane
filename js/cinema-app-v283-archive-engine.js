@@ -3524,7 +3524,7 @@ function buildLocalArchives(){
         archiveRecord(name).history.push({action:"member-added",at:Date.now(),itemId:Number(item.id),source:group.groupType||"verified-provider-group"});
       }
       if(group.groupType==="wikidata-franchise"){
-        archiveRegisterRelation(name,String(item.wikidataQid||item.tmdbId||item.id),group.wikidataFranchiseQid,"shared-universe","verified","wikidata-franchise","عضویت مشترک در شناسه فرنچایز Wikidata "+group.wikidataFranchiseQid);
+        archiveRegisterRelation(name,String(item.wikidataQid||item.tmdbId||item.id),group.wikidataFranchiseQid,"franchise-membership","verified","wikidata-franchise","عضویت مشترک در شناسه فرنچایز Wikidata "+group.wikidataFranchiseQid);
       }else{
         archiveRegisterRelation(name,"tmdb-collection:"+group.collectionId,String(item.tmdbId||item.id),"direct-story","verified","tmdb-collection","شناسه مجموعه مشترک TMDB: "+group.collectionId);
       }
@@ -4524,7 +4524,7 @@ function archiveMemberProofHTML(row,key){
   const qid=String(m.wikidataQid||""),tmdbId=String(m.tmdbId||"");
   const edge=relations.find(item=>(qid&&(item.from===qid||item.to===qid))||(tmdbId&&(item.to===tmdbId||item.from===tmdbId)));
   if(!edge)return "";
-  const relation={prequel:"پیش‌درآمد",sequel:"دنباله","shared-universe":"جهان مشترک","direct-story":"عضو مجموعه"}[edge.type]||"رابطه ثبت‌شده";
+  const relation={prequel:"پیش‌درآمد",sequel:"دنباله","shared-universe":"جهان مشترک","franchise-membership":"عضو فرنچایز/سری","direct-story":"عضو مجموعه"}[edge.type]||"رابطه ثبت‌شده";
   const source=String(edge.source||"").startsWith("wikidata")?"Wikidata":String(edge.source||"").startsWith("tmdb")?"TMDB":edge.source||"نامشخص";
   return '<small class="af6-relation-proof" style="display:block;margin-top:4px;opacity:.72;font-size:.68rem">'+esc(relation)+' · '+esc(edge.confidence||"نامطمئن")+' · '+esc(source)+': '+esc(edge.explanation||"")+'</small>';
 }
@@ -4544,7 +4544,7 @@ function renderCollMember(row){
   }
   const year = row.year ? String(row.year) : (row.m && row.m.year ? String(row.m.year) : "");
   const kind = (row.kind==="series" || (row.m && isSeries(row.m))) ? "سریال" : "فیلم";
-  const relationLabels={prequel:"پیش‌درآمد",sequel:"دنباله", "spin-off":"اسپین‌آف","parent-original":"اثر مادر","remake-reboot":"بازسازی/ریبوت",crossover:"کراس‌اور",adaptation:"اقتباس","side-story":"داستان جانبی","animation-live-action":"انیمیشن/لایو اکشن","shared-universe":"جهان مشترک","direct-story":"عضو مجموعه"};
+  const relationLabels={prequel:"پیش‌درآمد",sequel:"دنباله", "spin-off":"اسپین‌آف","parent-original":"اثر مادر","remake-reboot":"بازسازی/ریبوت",crossover:"کراس‌اور",adaptation:"اقتباس","side-story":"داستان جانبی","animation-live-action":"انیمیشن/لایو اکشن","shared-universe":"جهان مشترک","franchise-membership":"عضو فرنچایز/سری","direct-story":"عضو مجموعه"};
   const confidenceLabels={verified:"تأییدشده",probable:"محتمل",tentative:"نیازمند بررسی",unverified:"نامطمئن",similarity:"صرفاً مشابه"};
   const sourceLabel=String(row.source||"").startsWith("tmdb")?"TMDB":String(row.source||"").startsWith("wikidata")?"Wikidata":String(row.source||"").startsWith("tvmaze")?"TVMaze":row.source||"نامشخص";
   const proofHTML=`<div class="sg-proof" style="display:grid;gap:3px;margin-top:5px;opacity:.78"><small>${esc(relationLabels[row.relationType]||"رابطه نامشخص")} · ${esc(confidenceLabels[row.confidence]||"نیازمند بررسی")}</small><small>منبع: ${esc(sourceLabel)} · ${esc(row.evidence||"شاهد تکمیلی ثبت نشده")}</small></div>`;
