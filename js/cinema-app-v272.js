@@ -1992,6 +1992,83 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=document.getElementById("cinevaActionOverlay");if(o?.classList.contains("is-open")){o.classList.remove("is-open");o.setAttribute("aria-hidden","true");}}});
 
+function cinevaDetailRenderDeferred(m, st, token){
+  if (token !== window.__cinevaDetailRenderToken || Number(detailId) !== Number(m.id)) return;
+  const isCurrent=()=>token===window.__cinevaDetailRenderToken && Number(detailId)===Number(m.id) && $("modal")?.classList.contains("open");
+  const tasks=[
+    () => {
+      $("d-tags").innerHTML = \`<span class="tag \${st.cls}">\${st.label}</span>\` +
+        (progressOf(m) > 0 ? \`<span class="chip">\${progressOf(m)}٪</span>\` : "") +
+        genresOf(m).map(g => \`<span class="chip">\${esc(g)}</span>\`).join("") +
+        (m.collection ? \`<span class="chip">\${esc(m.collection)}</span>\` : "") +
+        [...new Set(m.tags||[])].filter(t => !genresOf(m).includes(t)).slice(0,10).map(t => \`<span class="chip" style="font-size:.72rem;padding:3px 10px;opacity:.8">#\${esc(t)}</span>\`).join("");
+      const relatedList = Array.isArray(m.related) ? m.related : (m.related ? String(m.related).split(/[،,]/).map(x=>x.trim()).filter(Boolean) : []);
+      $("d-related").innerHTML = relatedList.length
+        ? \`<span class="chip" style="cursor:default;opacity:.9">🔗 مرتبط با</span>\` + relatedList.map(title => {
+            const hit = data.find(x => x.id !== m.id && (normName(x.title) === normName(title) || (x.titleFa && normName(x.titleFa) === normName(title))));
+            return hit
+              ? \`<span class="chip" data-open-detail="\${hit.id}">\${esc(hit.titleFa || hit.title)}</span>\`
+              : \`<span class="chip" style="cursor:default">\${esc(title)}</span>\`;
+          }).join("")
+        : "";
+    },
+    () => {
+      $("d-people").innerHTML =
+        personChipsHTML(m) +
+        ((() => { const dates = typeof watchDatesOf === "function" ? watchDatesOf(m) : (m.rewatch||[]); const n = typeof watchCountOf === "function" ? watchCountOf(m) : dates.length; return n ? \`<span class="chip">تعداد تماشا: \${n.toLocaleString("fa-IR")}\${dates.length ? " · " + esc(dates.join("، ")) : ""}</span>\` : ""; })()) +
+        (m.date ? \`<span class="chip">📅 \${esc(m.date)}\${m.withWhom?" با "+esc(m.withWhom):""}</span>\` : "") +
+        (m.awards ? \`<div class="note" style="margin-top:10px"><b>🏆 جوایز و افتخارات</b><div>\${esc(m.awards)}</div></div>\` : "") +
+        (m.imdbRank ? \`<span class="chip">⭐ رتبه IMDb Top 250: \${esc(m.imdbRank)}</span>\` : "") +
+        (archiveMembershipHTML(m));
+      if($("d-people")) $("d-people").innerHTML = \`<details class="cineva-accordion cineva-people-accordion"><summary><span class="cineva-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6m2 3c2 .8 3 2.5 3 5"/></svg></span><span>کارگردان و بازیگران</span><svg class="cineva-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cineva-accordion-content">\${$("d-people").innerHTML}</div></details>\`;
+      try{ ensurePersonPhotos(m); }catch{}
+    },
+    () => {
+      $("d-resume").innerHTML = resumeHTML(m);
+      if($("d-media-actions")) { $("d-media-actions").innerHTML = mediaActionOptionsHTML(m); $("d-media-actions").style.display=isSeries(m)?"none":""; }
+      similarInit(m);
+    },
+    () => {
+      $("d-shots").innerHTML = shotsHTML(m);
+      cinevaPilePrime($("d-shots"));
+    },
+    () => {
+      $("d-eps").innerHTML = isSeries(m) ? \`<div class="note">\${m.status === "watching" ? \`الان این‌جایی: فصل <b>\${m.season||1}</b> قسمت <b>\${m.episode||1}</b> • \` : ""}\${m.totalSeasons ? \`فصل‌های موجود: <b>\${m.totalSeasons}</b> • \` : ""}\${m.totalEpisodes ? \`قسمت‌های منتشرشده/ثبت‌شده: <b>\${m.totalEpisodes}</b> • \` : ""}\${m.nextAir ? \`قسمت بعدی: <b>\${esc(m.nextAir)}</b>\${m.nextAirName?\` — \${esc(m.nextAirName)}\`:""}\${m.nextAirSeason?\` (فصل \${m.nextAirSeason}، قسمت \${m.nextAirEpisode})\`: ""}\` : \`تاریخ قسمت بعد هنوز اعلام/دریافت نشده\`}</div>\` : "";
+      if(isSeries(m)){
+        ensureEpisodeMap(m);
+        m.progress = seriesProgress(m);
+        $("d-eps").insertAdjacentHTML("beforeend",episodeTrackerHTML(m));
+      }
+    },
+    () => {
+      $("d-note").innerHTML =
+        (m.quote ? \`<div class="field"><label>نقل‌قول</label><small>« \${esc(m.quote)} »</small></div>\` : "") +
+        (m.note ? \`<div class="field"><label>یادداشت</label><small>\${esc(m.note)}</small></div>\` : "");
+    }
+  ];
+  const runNext=()=>{
+    if(!isCurrent() || !tasks.length) return;
+    const task=tasks.shift();
+    try{ task(); }catch(error){ console.warn("detail section render",error); }
+    if(tasks.length){
+      const schedule=callback=>{
+        if(typeof window.requestIdleCallback==="function") window.requestIdleCallback(callback,{timeout:180});
+        else window.setTimeout(callback,32);
+      };
+      schedule(runNext);
+    }
+  };
+  const schedule=callback=>{
+    if(typeof window.requestIdleCallback==="function") window.requestIdleCallback(callback,{timeout:120});
+    else window.setTimeout(callback,40);
+  };
+  schedule(runNext);
+}
+function cinevaDetailScheduleDeferred(m, st, token){
+  const start=()=>cinevaDetailRenderDeferred(m,st,token);
+  if(typeof window.requestAnimationFrame==="function") window.requestAnimationFrame(start);
+  else window.setTimeout(start,16);
+}
 function openDetail(id){
   /* خروج تمیز از قاب آرشیو قبل از نمایش جزئیات یک عنوان */
   if (window.__cinevaInlineToolPages?.activePage === "modal" && window.__collMode === "hub"){
@@ -1999,25 +2076,26 @@ function openDetail(id){
     window.__collMode = "";
     $("modal")?.classList.remove("cineva-archive-hub-mode");
   }
-  /* جزئیات فیلم: نوار پایین لازم است (بستن/ویرایش) */
   setArchiveChrome(false);
   const m = data.find(x => x.id === Number(id));
   if (!m) return;
+  const token=(Number(window.__cinevaDetailRenderToken)||0)+1;
+  window.__cinevaDetailRenderToken=token;
   detailId = id;
   const st = STATUS[m.status];
   paintPoster($("d-poster"), m, data.indexOf(m));
   detailCover(m);
-  const detailBox=$("modal")?.querySelector(".box.detail"); if(detailBox) detailBox.style.setProperty("--cineva-detail-backdrop",m.poster?`url("${String(imgSrc(m.poster)).replace(/"/g,"%22")}")`:"none");
+  const detailBox=$("modal")?.querySelector(".box.detail");
+  if(detailBox) detailBox.style.setProperty("--cineva-detail-backdrop",m.poster?\`url("\${String(imgSrc(m.poster)).replace(/"/g,"%22")}")\`:"none");
   $("d-title").innerHTML = ttl(m);
-  if ($("d-kicker")) $("d-kicker").innerHTML = `<span class="k-pill ${st.cls}">${st.icon} ${st.label}</span>` +
-    (isSeries(m) ? `<span class="k-pill muted">سریال</span>` : `<span class="k-pill muted">فیلم</span>`) +
-    (m.fav ? `<span class="k-pill fav">محبوب</span>` : "");
+  if ($("d-kicker")) $("d-kicker").innerHTML = \`<span class="k-pill \${st.cls}">\${st.icon} \${st.label}</span>\` +
+    (isSeries(m) ? \`<span class="k-pill muted">سریال</span>\` : \`<span class="k-pill muted">فیلم</span>\`) +
+    (m.fav ? \`<span class="k-pill fav">محبوب</span>\` : "");
   $("d-meta").innerHTML =
-    (m.year || m.releaseDate ? `<span class="m-chip">${esc(yearWithJalali(m))}</span>` : "") +
-    (m.country ? `<span class="m-chip">${esc(m.country)}</span>` : "") +
-    (m.runtime ? `<span class="m-chip">${esc(m.runtime)} دقیقه</span>` : "") +
-    (m.myRate ? `<span class="m-chip mine">امتیاز من ${esc(m.myRate)}</span>` : "");
-  /* امتیاز جهانی جدا و خواناتر */
+    (m.year || m.releaseDate ? \`<span class="m-chip">\${esc(yearWithJalali(m))}</span>\` : "") +
+    (m.country ? \`<span class="m-chip">\${esc(m.country)}</span>\` : "") +
+    (m.runtime ? \`<span class="m-chip">\${esc(m.runtime)} دقیقه</span>\` : "") +
+    (m.myRate ? \`<span class="m-chip mine">امتیاز من \${esc(m.myRate)}</span>\` : "");
   const rateBox = $("d-rate-box") || (() => {
     const el = document.createElement("div"); el.id = "d-rate-box"; el.className = "d-rate-box";
     const meta = $("d-meta"); if (meta && meta.parentNode) meta.parentNode.insertBefore(el, meta.nextSibling);
@@ -2025,56 +2103,26 @@ function openDetail(id){
   })();
   if (rateBox){
     rateBox.style.display = "";
-    rateBox.innerHTML = m.rate ? `<span class="d-rate-val">★ ${esc(String(m.rate))}</span>` : "";
+    rateBox.innerHTML = m.rate ? \`<span class="d-rate-val">★ \${esc(String(m.rate))}</span>\` : "";
     rateBox.style.display=m.rate?"":"none";
   }
   $("d-desc").textContent = m.desc || "";
-  $("d-tags").innerHTML = `<span class="tag ${st.cls}">${st.label}</span>` +
-    (progressOf(m) > 0 ? `<span class="chip">${progressOf(m)}٪</span>` : "") +
-    genresOf(m).map(g => `<span class="chip">${esc(g)}</span>`).join("") +
-    (m.collection ? `<span class="chip">${esc(m.collection)}</span>` : "") +
-    [...new Set(m.tags||[])].filter(t => !genresOf(m).includes(t)).slice(0,10).map(t => `<span class="chip" style="font-size:.72rem;padding:3px 10px;opacity:.8">#${esc(t)}</span>`).join("");
-  const relatedList = Array.isArray(m.related) ? m.related : (m.related ? String(m.related).split(/[،,]/).map(x=>x.trim()).filter(Boolean) : []);
-  $("d-related").innerHTML = relatedList.length
-    ? `<span class="chip" style="cursor:default;opacity:.9">🔗 مرتبط با</span>` + relatedList.map(title => {
-        const hit = data.find(x => x.id !== m.id && (normName(x.title) === normName(title) || (x.titleFa && normName(x.titleFa) === normName(title))));
-        return hit
-          ? `<span class="chip" data-open-detail="${hit.id}">${esc(hit.titleFa || hit.title)}</span>`
-          : `<span class="chip" style="cursor:default">${esc(title)}</span>`;
-      }).join("")
-    : "";
-  $("d-people").innerHTML =
-    personChipsHTML(m) +
-    ((() => { const dates = typeof watchDatesOf === "function" ? watchDatesOf(m) : (m.rewatch||[]); const n = typeof watchCountOf === "function" ? watchCountOf(m) : dates.length; return n ? `<span class="chip">تعداد تماشا: ${n.toLocaleString("fa-IR")}${dates.length ? " · " + esc(dates.join("، ")) : ""}</span>` : ""; })()) +
-    (m.date ? `<span class="chip">📅 ${esc(m.date)}${m.withWhom?" با "+esc(m.withWhom):""}</span>` : "") +
-    (m.awards ? `<div class="note" style="margin-top:10px"><b>🏆 جوایز و افتخارات</b><div>${esc(m.awards)}</div></div>` : "") +
-    (m.imdbRank ? `<span class="chip">⭐ رتبه IMDb Top 250: ${esc(m.imdbRank)}</span>` : "") +
-    (archiveMembershipHTML(m));
-  if($("d-people")) $("d-people").innerHTML = `<details class="cineva-accordion cineva-people-accordion"><summary><span class="cineva-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6m2 3c2 .8 3 2.5 3 5"/></svg></span><span>کارگردان و بازیگران</span><svg class="cineva-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cineva-accordion-content">${$("d-people").innerHTML}</div></details>`;
-  $("d-resume").innerHTML = resumeHTML(m);
-  if($("d-media-actions")) { $("d-media-actions").innerHTML = mediaActionOptionsHTML(m); $("d-media-actions").style.display=isSeries(m)?"none":""; }
-  similarInit(m);
-  try{ ensurePersonPhotos(m); }catch{}
-  $("d-shots").innerHTML = shotsHTML(m);
-  cinevaPilePrime($("d-shots"));
-  $("d-eps").innerHTML = isSeries(m) ? `<div class="note">${m.status === "watching" ? `الان این‌جایی: فصل <b>${m.season||1}</b> قسمت <b>${m.episode||1}</b> • ` : ""}${m.totalSeasons ? `فصل‌های موجود: <b>${m.totalSeasons}</b> • ` : ""}${m.totalEpisodes ? `قسمت‌های منتشرشده/ثبت‌شده: <b>${m.totalEpisodes}</b> • ` : ""}${m.nextAir ? `قسمت بعدی: <b>${esc(m.nextAir)}</b>${m.nextAirName?` — ${esc(m.nextAirName)}`:""}${m.nextAirSeason?` (فصل ${m.nextAirSeason}، قسمت ${m.nextAirEpisode})`: ""}` : `تاریخ قسمت بعد هنوز اعلام/دریافت نشده`}</div>` : "";
-  if(isSeries(m)){
-    ensureEpisodeMap(m);
-    m.progress = seriesProgress(m);
-    $("d-eps").insertAdjacentHTML("beforeend",episodeTrackerHTML(m));
-  }
+  /* خالی‌کردن بخش‌های غیرفوری مانع نمایش اطلاعات عنوان قبلی می‌شود. */
+  ["d-tags","d-related","d-people","d-resume","d-shots","d-eps","d-note"].forEach(id=>{const el=$(id);if(el)el.replaceChildren();});
+  if($("d-media-actions")){$("d-media-actions").replaceChildren();$("d-media-actions").style.display=isSeries(m)?"none":"";}
   $("d-next").style.display = (isSeries(m) && m.status === "watching") ? "block" : "none";
   $("d-edit").style.display = $("d-del").style.display = $("d-fav").style.display = "block";
   if($("d-refresh")) $("d-refresh").style.display = "block";
   if($("d-cine")) $("d-cine").style.display = isSeries(m) ? "none" : "flex";
   const detailDock=$("d-edit")?.closest(".detail-dock");
   if(detailDock){const main=detailDock.querySelector(".dock-main"),tools=detailDock.querySelector(".dock-tools");if(main)main.style.gridTemplateColumns=isSeries(m)?"repeat(3,minmax(0,1fr))":"repeat(2,minmax(0,1fr))";if(tools)tools.style.gridTemplateColumns=isSeries(m)?"repeat(2,minmax(0,1fr))":"repeat(3,minmax(0,1fr))";}
-  $("d-fav").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5-8.2 9.8-8.2 9.8S3.8 13.8 3.8 8.8a4.5 4.5 0 0 1 8.2-2.6 4.5 4.5 0 0 1 8.2 2.6Z"/></svg><span>علاقه‌مندی</span>'; $("d-fav").classList.toggle("is-favorite",!!m.fav); $("d-fav").title = m.fav ? "حذف از محبوب‌ها" : "افزودن به محبوب‌ها"; $("d-fav").setAttribute("aria-label", $("d-fav").title);
-  $("d-note").innerHTML =
-    (m.quote ? `<div class="field"><label>نقل‌قول</label><small>« ${esc(m.quote)} »</small></div>` : "") +
-    (m.note ? `<div class="field"><label>یادداشت</label><small>${esc(m.note)}</small></div>` : "");
+  $("d-fav").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5-8.2 9.8-8.2 9.8S3.8 13.8 3.8 8.8a4.5 4.5 0 0 1 8.2-2.6 4.5 4.5 0 0 1 8.2 2.6Z"/></svg><span>علاقه‌مندی</span>';
+  $("d-fav").classList.toggle("is-favorite",!!m.fav);
+  $("d-fav").title = m.fav ? "حذف از محبوب‌ها" : "افزودن به محبوب‌ها";
+  $("d-fav").setAttribute("aria-label", $("d-fav").title);
   $("modal").classList.add("open");
   location.hash = "movie/" + id;
+  cinevaDetailScheduleDeferred(m,st,token);
 }
 $("d-close").onclick = (e) => { try{e&&e.preventDefault();}catch{} smartCloseOneStep(); };
 $("modal").onclick = e => { if (e.target.id === "modal") $("d-close").onclick(); };
@@ -7943,15 +7991,20 @@ function detailCover(m){
   const dp = $("d-poster"), hero = dp.parentElement;
   hero.style.removeProperty("--pimg");
   dp.style.removeProperty("aspect-ratio"); dp.style.removeProperty("width");
-  const apply = u => { if (!u) return; const im = new Image();
-    im.onload = () => { if (Number(detailId) !== m.id) return;
-      dp.style.backgroundImage = `url("${u.replace(/"/g,"%22")}")`; dp.querySelector(".fallback")?.remove();
-      hero.style.setProperty("--pimg", `url("${u.replace(/"/g,"%22")}")`);
-      const r = im.naturalWidth / im.naturalHeight;
-      if (r > 0){ const rr = Math.min(1.9, Math.max(0.55, r)); dp.style.setProperty("aspect-ratio", String(rr), "important"); dp.style.setProperty("width", rr > 1 ? "min(92%,420px)" : "min(54vw,230px)", "important"); } };
-    im.src = u; };
-  const base = imgSrc(m.poster), hi = hiPosterUrl(m.poster);
-  apply(base); if (hi && hi !== base && /^https?:/.test(hi)) apply(hi);
+  const base=imgSrc(m.poster),hi=hiPosterUrl(m.poster);
+  /* paintPoster قبلاً تصویر پایه را بارگذاری می‌کند؛ اینجا فقط نسخهٔ واقعاً متفاوت و باکیفیت‌تر را می‌گیریم. */
+  if(!hi || hi===base || !/^https?:/.test(hi)) return;
+  const im=new Image();
+  im.onload=()=>{
+    if(Number(detailId)!==m.id) return;
+    const u=hi;
+    dp.style.backgroundImage=\`url("\${u.replace(/"/g,"%22")}")\`;
+    dp.querySelector(".fallback")?.remove();
+    hero.style.setProperty("--pimg",\`url("\${u.replace(/"/g,"%22")}")\`);
+    const r=im.naturalWidth/im.naturalHeight;
+    if(r>0){const rr=Math.min(1.9,Math.max(.55,r));dp.style.setProperty("aspect-ratio",String(rr),"important");dp.style.setProperty("width",rr>1?"min(92%,420px)":"min(54vw,230px)","important");}
+  };
+  im.src=hi;
 }
 /* ---------- لحظه‌شمار تابلو اعلانات ---------- */
 const faDigits = v => String(v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
