@@ -32,20 +32,19 @@ export function classifyCandidate(candidate = {}) {
 
 export function groupByVerifiedCollection(items = []) {
   const groups = new Map();
+  const add = (key, row, type, name, collectionId = "", franchiseQid = "") => {
+    if (!groups.has(key)) groups.set(key, { collectionId, wikidataFranchiseQid: franchiseQid, groupType: type, name: String(name || "").trim(), items: [] });
+    const group = groups.get(key);
+    if (!group.name && name) group.name = String(name).trim();
+    if (!group.items.some(item => String(item.id) === String(row.id))) group.items.push(row);
+  };
   for (const item of items) {
     const collectionId = String(item?.collectionId || "").trim();
-    if (!/^\d+$/.test(collectionId)) continue;
-    if (!groups.has(collectionId)) groups.set(collectionId, []);
-    const group = groups.get(collectionId);
-    if (!group.some(row => String(row.id) === String(item.id))) group.push(item);
+    if (/^\d+$/.test(collectionId)) add("tmdb:" + collectionId, item, "tmdb-collection", item.collection || item.tmdbCollectionName || "", collectionId, "");
+    const franchiseQid = String(item?.wikidataFranchiseQid || "").trim();
+    if (/^Q\d+$/.test(franchiseQid)) add("wikidata:" + franchiseQid, item, "wikidata-franchise", item.wikidataFranchiseName || "", "", franchiseQid);
   }
-  return [...groups.entries()]
-    .filter(([, rows]) => rows.length >= 2)
-    .map(([collectionId, rows]) => ({
-      collectionId,
-      name: rows.map(row => String(row.collection || "").trim()).find(Boolean) || "",
-      items: rows
-    }));
+  return [...groups.values()].filter(group => group.items.length >= 2 && group.name);
 }
 
 export function wikidataRelationEdges(qid, claims = {}) {
