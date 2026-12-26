@@ -4082,70 +4082,49 @@ async function enrichCollectionByExternalSources(m,progress){
   return parts;
 }
 async function refreshCollectionOnly(key){
-  jobStart("coll", "جستجوی ارتباطات مجموعه", "آماده‌سازی آرشیو…");
-  const seeds=data.filter(m=>m.collection===key);
-  if(!seeds.length){jobDone("coll","این مجموعه عضو آرشیوی ندارد؛ ابتدا عنوانی به آن اضافه کن.",4000);return;}
-  const seedNames=new Set(seeds.flatMap(m=>[m.title,m.titleFa].filter(Boolean).map(normName)));
-  let checked=0, matched=0, errors=0, external=[];
-  const archive=data.slice();
+  jobStart("coll","جستجوی ارتباطات مجموعه","آماده‌سازی…");
+  const seeds=data.filter(m=>collectionHasItem(key,m));
+  if(!seeds.length){jobDone("coll","این مجموعه عضو آرشیوی ندارد.",3500);return;}
+  let checked=0,proposals=0,errors=0;
   try{
-    jobUpdate("coll",`شروع جستجوی ${archive.length} فیلم و سریال آرشیو`,3);
-    for(let i=0;i<archive.length;i++){
-      const m=archive[i], title=m.titleFa||m.title||"عنوان نامشخص";
-      jobUpdate("coll",`بررسی آرشیو ${i+1}/${archive.length}: ${title}`,Math.round(5+(i/Math.max(1,archive.length))*68));
-      let tmParts=[];
-      if(!isSeries(m)){try{tmParts=await fetchCollectionPartsFor(m)||[];}catch{errors++;}}
-      let found=[];
-      try{found=await enrichCollectionByExternalSources(m,msg=>jobUpdate("coll",`${i+1}/${archive.length} · ${msg}`,Math.round(10+(i/Math.max(1,archive.length))*68)))||[];}catch{errors++;}
+    for(let i=0;i<seeds.length;i++){
+      const m=seeds[i],label=m.titleFa||m.title||"عنوان نامشخص";
+      jobUpdate("coll",(i+1)+" / "+seeds.length+" · "+label,Math.round((i+1)/seeds.length*85));
+      try{
+        const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/seeds.length*85)))||[];
+        archiveExtrasStore(key,parts);
+        proposals+=parts.length;
+      }catch{errors++;}
       checked++;
-      const candidates=[...(tmParts||[]).map(x=>({...x,kind:"movie"})),...(found||[])];
-      const seedMatch=seedNames.has(normName(m.title))||seedNames.has(normName(m.titleFa||""));
-      const linked=candidates.some(x=>seedNames.has(normName(x.title))||seedNames.has(normName(x.titleFa||"")));
-      if(seedMatch||linked){
-        if(!m.collection||m.collection===key)m.collection=key;
-        if(m.collectionId) seeds.forEach(z=>{if(!z.collectionId)z.collectionId=m.collectionId;});
-        for(const x of candidates){
-          const name=x.titleFa||x.title;if(!name)continue;
-          const inArchive=findInLibrary(x.title,x.year)||(x.titleFa?findInLibrary(x.titleFa,x.year):null);
-          if(inArchive){
-            const rel=archiveClassifyCandidate(key,x);
-            if(collectionHasItem(key,inArchive)||rel.eligible){if(!inArchive.collection||inArchive.collection===key)inArchive.collection=key;matched++;}
-          }
-          else if(!external.some(z=>titleMatchScore(z.title,x.title)>=90&&(!z.year||!x.year||z.year===x.year)))external.push({...x,title:name,kind:x.kind||(isSeries(m)?"series":"movie")});
-        }
-      }
-      if(i%4===0)persist();
+      await new Promise(resolve=>setTimeout(resolve,80));
     }
-    // Generic franchise-prefix expansion: e.g. "The Conjuring: Last Rites" searches the TMDB collection "The Conjuring".
-    const tmKeyValue=typeof tmKey==="function"?tmKey():"";
-    if(tmKeyValue){
-      const prefixes=[...new Set(seeds.flatMap(m=>[m.title,m.titleFa].filter(Boolean).map(v=>String(v).split(":")[0].trim()).filter(v=>v.length>=4&&/[A-Za-z]/.test(v))))];
-      for(const prefix of prefixes){
-        try{
-          const sr=await safeJsonFetch(`${TM}/search/collection?api_key=${tmKeyValue}&language=en-US&query=${encodeURIComponent(prefix)}`,10000);
-          const hit=(sr?.results||[]).find(c=>titleMatchScore(c.name||"",prefix)>=75)||(sr?.results||[])[0];
-          if(!hit?.id)continue;
-          const detail=await safeJsonFetch(`${TM}/collection/${hit.id}?api_key=${tmKeyValue}&language=en-US`,10000);
-          const items=[...(detail?.parts||[])].map(x=>({title:x.title||x.name||"",titleFa:"",year:(x.release_date||x.first_air_date||"").slice(0,4),poster:x.poster_path?TMI+"w342"+x.poster_path:"",kind:"movie",tmdbId:x.id,id:x.id,source:"tmdb-prefix-collection",confidence:"verified",relationType:"franchise",evidence:`TMDB collection match from title prefix: ${prefix}`})).filter(x=>x.title);
-          for(const seed of seeds){seed._collectionParts=seed._collectionParts||[];for(const item of items){if(!seed._collectionParts.some(z=>String(z.tmdbId||z.id)===String(item.tmdbId)))seed._collectionParts.push(item);}}
-          external.push(...items.filter(x=>!external.some(z=>String(z.tmdbId||z.id)===String(x.tmdbId))));
-        }catch(err){console.warn("prefix collection lookup",prefix,err);}
-      }
-    }
-    // Consolidate known library members and discovered external works for the selected collection.
-    const group=data.filter(m=>m.collection===key);
-    group.forEach(m=>{
-      const combined=new Map();
-      (m._collectionParts||[]).forEach(x=>combined.set(`${normName(x.title)}|${x.year||""}`,x));
-      external.forEach(x=>combined.set(`${normName(x.title)}|${x.year||""}`,x));
-      m._collectionParts=[...combined.values()];
-      m.collectionMembers=m._collectionParts.map(x=>`${x.titleFa||x.title} (${x.year||"—"})`);
-    });
-    autoLinkCollections();persist();
-    jobDone("coll",`جستجو پایان یافت · ${checked} عنوان بررسی · ${matched} ارتباط آرشیوی · ${external.length} عنوان خارج آرشیو · ${errors} خطای منبع`,5500);
-    openCollectionView(key);toast("جستجوی کامل آرشیو برای این مجموعه پایان یافت");
-  }catch(err){console.error("collection scan",err);jobDone("coll","جستجوی مجموعه با خطا متوقف شد؛ گزارش کنسول را بررسی کن",4500);}
+    buildLocalArchives();
+    try{persist();saveMeta();}catch{}
+    jobDone("coll","پایان · "+checked+" عضو بررسی · "+proposals+" پیشنهاد · "+errors+" خطا",4500);
+    openCollectionView(key);
+  }catch(err){console.error("collection scan",err);jobDone("coll","جستجوی مجموعه متوقف شد",3500);}
 }
+async function archiveDiscoverCached(item,progress){
+  const key=String(item.tmdbId||"")+"|"+(isSeries(item)?"series":"movie")+"|"+String(item.year||"")+"|"+normName(item.title||item.titleFa||"");
+  meta.archiveDiscoveryCache=meta.archiveDiscoveryCache||{};
+  const cached=meta.archiveDiscoveryCache[key];
+  if(cached&&Date.now()-Number(cached.at||0)<86400000&&Array.isArray(cached.parts)){
+    item.collectionMembers=cached.collectionMembers||item.collectionMembers||[];
+    item._collectionParts=cached.collectionParts||item._collectionParts||[];
+    progress?.("استفاده از کش معتبر");
+    return cached.parts.map(x=>({...x}));
+  }
+  const parts=await enrichCollectionByExternalSources(item,progress)||[];
+  meta.archiveDiscoveryCache[key]={at:Date.now(),parts:parts.map(x=>({...x,match:undefined})),collectionMembers:item.collectionMembers||[],collectionParts:item._collectionParts||[]};
+  const keys=Object.keys(meta.archiveDiscoveryCache);
+  if(keys.length>250){
+    keys.sort((a,b)=>Number(meta.archiveDiscoveryCache[a]?.at||0)-Number(meta.archiveDiscoveryCache[b]?.at||0));
+    keys.slice(0,keys.length-250).forEach(k=>delete meta.archiveDiscoveryCache[k]);
+  }
+  try{saveMeta();}catch{}
+  return parts;
+}
+
 async function refreshExistingArchives(){
   const names = (typeof allArchiveNames==="function"?allArchiveNames():[]);
   if (!names.length){ smartArchiveAnalyze(true); toast("علاقه‌ها به‌روزرسانی شدند؛ هنوز مجموعه‌ای برای پیشنهادهای وابسته نیست."); openCollectionsHub("interest"); return; }
