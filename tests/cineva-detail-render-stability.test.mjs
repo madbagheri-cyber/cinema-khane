@@ -70,7 +70,7 @@ test('openDetail commits fresh sections before returning and never clears visibl
     esc: value => String(value ?? ''),
     yearWithJalali: () => '2024',
     isSeries: () => false,
-    cinevaDetailRenderDeferred(m, st, token) {
+    cinevaDetailRenderNow(m, st, token) {
       calls.push({ id: m.id, token });
       els['d-tags'].innerHTML = 'fresh tags';
       els['d-people'].innerHTML = 'fresh people';
@@ -124,6 +124,6 @@ test('small episode maps complete in the opening turn; large maps still yield in
 
   const large = run(160);
   assert.equal(large.completed, false, 'a large season must yield instead of monopolizing the main thread');
-  assert.equal(Object.keys(large.movie.watchedEpisodes).length, 0);
+  assert.equal(Object.keys(large.movie.watchedEpisodes).length, 80, 'the first bounded chunk should be processed immediately');
   assert.equal(large.scheduled.length, 1);
 });
