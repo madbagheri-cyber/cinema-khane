@@ -18,7 +18,7 @@ test('detail content is staged and stale work is cancelled', () => {
   assert.match(app, /CINEVA_DETAIL_EPISODES_PER_CHUNK=80/);
   assert.match(app, /window\.__cinevaDetailRenderToken/);
   assert.match(app, /requestIdleCallback/);
-  assert.match(app, /cinevaDetailScheduleDeferred/);
+  assert.match(app, /cinevaDetailRenderNow/);
 });
 
 test('poster loading uses one request path and retains fallback handling', () => {
