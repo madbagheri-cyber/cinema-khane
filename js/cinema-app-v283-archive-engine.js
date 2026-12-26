@@ -4235,7 +4235,6 @@ async function archiveDiscoverCached(item,progress,force=false){
     keys.sort((a,b)=>Number(meta.archiveDiscoveryCache[a]?.at||0)-Number(meta.archiveDiscoveryCache[b]?.at||0));
     keys.slice(0,keys.length-80).forEach(k=>delete meta.archiveDiscoveryCache[k]);
   }
-  try{saveMeta();}catch{}
   return parts;
 }
 
