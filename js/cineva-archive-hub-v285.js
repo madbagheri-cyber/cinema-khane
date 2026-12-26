@@ -183,8 +183,9 @@ async function discoverByArchiveName(name){
     all.forEach(function(x){results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,collectionId:String(match.x.id),collectionName:detail.name||match.x.name,kind:"movie",source:"tmdb-collection",relationType:"direct-story",confidence:"verified",evidence:"عضویت در مجموعه رسمی TMDB با تطبیق دقیق نام آرشیو"});});
    }
    try{
-    var wdSearch=await shotsGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(intent.query)+"&language=en&uselang=en&format=json&origin=*",10000);
-    var wdRanked=(wdSearch?.search||[]).map(function(x){return {x:x,score:titleMatchScore(x.label||"",intent.query)};}).filter(function(x){return x.score>=90&&/franchise|film series|television series|fictional universe|media franchise|book series/i.test(x.x.description||"");}).sort(function(a,b){return b.score-a.score;});
+    var wdSearches=await Promise.all(["en","fa"].map(function(language){return shotsGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(intent.query)+"&language="+language+"&uselang="+language+"&format=json&origin=*",10000).catch(function(){return null;});}));
+    var wdMap=new Map();wdSearches.forEach(function(response){(response?.search||[]).forEach(function(x){if(x.id&&!wdMap.has(x.id))wdMap.set(x.id,x);});});
+    var wdRanked=[...wdMap.values()].map(function(x){return {x:x,score:titleMatchScore(x.label||"",intent.query)};}).filter(function(x){return x.score>=90&&/franchise|film series|television series|fictional universe|media franchise|book series|فرنچایز|مجموعه فیلم|مجموعه تلویزیونی/i.test(x.x.description||"");}).sort(function(a,b){return b.score-a.score;});
     var entityChoice=chooseOne(wdRanked,function(x){return x.x.label+" · "+(x.x.description||"")+" · "+x.score+"٪";});
     var entity=entityChoice?.x;
     if(entity?.id&&/^Q\d+$/.test(entity.id)){
