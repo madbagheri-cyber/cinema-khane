@@ -128,6 +128,14 @@ function parseIntent(name){
 async function discoverByArchiveName(name){
  var key=typeof tmKey==="function"?tmKey():"";if(!key){toast("کلید دسترسی TMDB در تنظیمات برنامه موجود نیست؛ جستجوی نام‌محور انجام نشد.");return;}
  var intent=parseIntent(name),results=[],progress=typeof jobStart==="function";
+ function chooseOne(rows,label){
+  if(!rows.length)return null;
+  if(rows.length===1)return rows[0];
+  var list=rows.slice(0,4).map(function(x,i){return (i+1)+") "+label(x);}).join("\\n");
+  var answer=window.prompt("چند تطبیق معتبر برای «"+name+"» پیدا شد. لطفاً محدوده درست را انتخاب کن:\\n"+list+"\\nشماره گزینه را وارد کن؛ لغو یعنی فعلاً هیچ‌کدام انتخاب نشود.");
+  var index=Number(answer)-1;
+  return Number.isInteger(index)&&index>=0&&index<Math.min(rows.length,4)?rows[index]:null;
+ }
  if(progress)jobStart("coll","کشف آثار آرشیو",name);
  try{
   if(intent.type==="director"){
@@ -167,14 +175,17 @@ async function discoverByArchiveName(name){
   }else{
    var foundCollection=await shotsGet("https://api.themoviedb.org/3/search/collection?api_key="+key+"&language=en-US&query="+encodeURIComponent(intent.query),12000);
    var ranked=(foundCollection?.results||[]).map(function(x){return {x:x,score:titleMatchScore(x.name||"",intent.query)};}).filter(function(x){return x.score>=88;}).sort(function(a,b){return b.score-a.score;});
-   for(var match of ranked.slice(0,3)){
+   var chosenCollection=chooseOne(ranked,function(x){return (x.x.name||"")+" · تطبیق "+x.score+"٪";});
+   for(var match of (chosenCollection?[chosenCollection]:[])){
     var detail=await shotsGet("https://api.themoviedb.org/3/collection/"+match.x.id+"?api_key="+key+"&language=en-US",10000);
     var all=[...(detail?.parts||[])];
     all.forEach(function(x){results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,collectionId:String(match.x.id),collectionName:detail.name||match.x.name,kind:"movie",source:"tmdb-collection",relationType:"direct-story",confidence:"verified",evidence:"عضویت در مجموعه رسمی TMDB با تطبیق دقیق نام آرشیو"});});
    }
    try{
     var wdSearch=await shotsGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(intent.query)+"&language=en&uselang=en&format=json&origin=*",10000);
-    var entity=(wdSearch?.search||[]).map(function(x){return {x:x,score:titleMatchScore(x.label||"",intent.query)};}).filter(function(x){return x.score>=90&&/franchise|film series|television series|fictional universe|media franchise|book series/i.test(x.x.description||"");}).sort(function(a,b){return b.score-a.score;})[0]?.x;
+    var wdRanked=(wdSearch?.search||[]).map(function(x){return {x:x,score:titleMatchScore(x.label||"",intent.query)};}).filter(function(x){return x.score>=90&&/franchise|film series|television series|fictional universe|media franchise|book series/i.test(x.x.description||"");}).sort(function(a,b){return b.score-a.score;});
+    var entityChoice=chooseOne(wdRanked,function(x){return x.x.label+" · "+(x.x.description||"")+" · "+x.score+"٪";});
+    var entity=entityChoice?.x;
     if(entity?.id&&/^Q\d+$/.test(entity.id)){
      var sparql='SELECT ?item ?itemLabel ?itemDescription ?date WHERE { ?item wdt:P179 wd:'+entity.id+'. OPTIONAL { ?item wdt:P577 ?date. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } } LIMIT 100';
      var wdRows=await shotsGet("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(sparql),12000);
