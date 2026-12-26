@@ -160,12 +160,12 @@ async function discoverByArchiveName(name){
    try{
     var wdSearch=await shotsGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(intent.query)+"&language=en&uselang=en&format=json&origin=*",10000);
     var entity=(wdSearch?.search||[]).map(function(x){return {x:x,score:titleMatchScore(x.label||"",intent.query)};}).filter(function(x){return x.score>=90&&/franchise|film series|television series|fictional universe|media franchise|book series/i.test(x.x.description||"");}).sort(function(a,b){return b.score-a.score;})[0]?.x;
-    if(entity?.id&&/^Q\\d+$/.test(entity.id)){
+    if(entity?.id&&/^Q\d+$/.test(entity.id)){
      var sparql='SELECT ?item ?itemLabel ?itemDescription ?date WHERE { ?item wdt:P179 wd:'+entity.id+'. OPTIONAL { ?item wdt:P577 ?date. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } } LIMIT 100';
      var wdRows=await shotsGet("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(sparql),12000);
      (wdRows?.results?.bindings||[]).forEach(function(b){
       var desc=b.itemDescription?.value||"",title=b.itemLabel?.value||"",qid=b.item?.value?.split("/").pop()||"";
-      if(!title||!/^Q\\d+$/.test(qid))return;
+      if(!title||!/^Q\d+$/.test(qid))return;
       results.push({title:title,year:String(b.date?.value||"").slice(0,4),qid:qid,kind:/television|tv series|animated series/i.test(desc)?"series":"movie",mediaType:/television|tv series|animated series/i.test(desc)?"سریال":"فیلم",source:"wikidata-franchise",relationType:"franchise-membership",confidence:"probable",evidence:"عضویت Wikidata P179 در "+entity.label+"؛ برای بررسی کاربر، نه افزودن خودکار.",franchiseQid:entity.id});
      });
     }
