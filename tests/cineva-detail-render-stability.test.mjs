@@ -124,6 +124,9 @@ test('small episode maps complete in the opening turn; large maps still yield in
 
   const large = run(160);
   assert.equal(large.completed, false, 'a large season must yield instead of monopolizing the main thread');
-  assert.equal(Object.keys(large.movie.watchedEpisodes).length, 80, 'the first bounded chunk should be processed immediately');
-  assert.equal(large.scheduled.length, 1);
+  assert.equal(Object.keys(large.movie.watchedEpisodes).length, 0, 'partial maps must not be committed before completion');
+  assert.equal(large.scheduled.length, 1, 'the first bounded chunk must yield to idle time');
+  while (large.scheduled.length) large.scheduled.shift()();
+  assert.equal(large.completed, true);
+  assert.equal(Object.keys(large.movie.watchedEpisodes).length, 160);
 });
