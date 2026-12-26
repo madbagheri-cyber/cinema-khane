@@ -34,7 +34,7 @@
   transform:translate3d(var(--pile-x,0px),var(--pile-y,0px),0) rotate(var(--pile-rot,0deg));
   will-change:auto;
 }
-.cineva-pile-card.is-top{will-change:transform,opacity}
+.cineva-pile-card.is-top{z-index:var(--pile-z,1);will-change:transform,opacity}
 .cineva-pile-card.is-dropping{
   opacity:.12;
   transform:translate3d(var(--drop-x,0px),var(--drop-y,0px),0) rotate(var(--drop-rot,0deg)) scale(.92);
