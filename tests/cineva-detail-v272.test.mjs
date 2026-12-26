@@ -26,3 +26,20 @@ test('deferred detail work is cancelled or ignored when the user opens another t
   assert.match(source, /cinevaDetailRenderDeferred\s*\(m,\s*st,\s*token\)/);
   assert.match(source, /Number\(detailId\)\s*!==\s*Number\(m\.id\)/);
 });
+
+test('deferred renderer retains the full existing detail sections in staged tasks', () => {
+  const deferred = source.slice(source.indexOf('function cinevaDetailRenderDeferred'), source.indexOf('function cinevaDetailScheduleDeferred'));
+  for (const feature of ['personChipsHTML(m)', 'resumeHTML(m)', 'mediaActionOptionsHTML(m)', 'cinevaPilePrime($("d-shots"))', 'ensureEpisodeMap(m)', 'episodeTrackerHTML(m)']) {
+    assert.ok(deferred.includes(feature), `existing detail feature remains: ${feature}`);
+  }
+  assert.match(deferred, /requestIdleCallback/);
+});
+
+test('poster enhancement loads only a distinct high-resolution URL instead of loading the base image twice', () => {
+  const start = source.indexOf('function detailCover(m){');
+  const end = source.indexOf('\\n}', start) > -1 ? source.indexOf('\\n}', start) + 2 : source.indexOf('\n}', start) + 2;
+  const cover = source.slice(start, end);
+  assert.match(cover, /hi===base/);
+  assert.match(cover, /im\.src=hi/);
+  assert.doesNotMatch(cover, /im\.src=base|apply\(base\)/);
+});
