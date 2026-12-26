@@ -12,12 +12,12 @@ test('active application bundle preserves the bounded four-card gallery', () => 
   assert.match(app, /CINÉVA 272 — bounded four-card recycling pool/);
   assert.match(app, /CINEVA_PILE_POOL_SIZE=4/);
   assert.match(app, /CINEVA_PILE_PRELOAD_SIZE=2/);
-  assert.doesNotMatch(html, /cinema-app-v271\\.js/);
+  assert.doesNotMatch(html, /cinema-app-v271\.js/);
 });
 
 test('detail content is staged and stale work is cancelled', () => {
   assert.match(app, /CINEVA_DETAIL_EPISODES_PER_CHUNK=80/);
-  assert.match(app, /window\\.__cinevaDetailRenderToken/);
+  assert.match(app, /window\.__cinevaDetailRenderToken/);
   assert.match(app, /requestIdleCallback/);
   assert.match(app, /cinevaDetailRenderNow/);
 });
@@ -32,20 +32,20 @@ test('poster loading remains viewport-aware and request-deduplicated', () => {
 });
 
 test('HTML loads the active application bundle and new watchlist page assets', () => {
-  assert.match(html, /cinema-app-v277-watched-page\\.js\\?v=277-watched-page/);
-  assert.match(html, /cineva-watchlist-page-v279\\.css\\?v=279-watchlist-page/);
-  assert.match(html, /cineva-watchlist-page-v279\\.js\\?v=279-watchlist-page/);
-  assert.doesNotMatch(html, /cinema-app-v271\\.js/);
+  assert.match(html, /cinema-app-v277-watched-page\.js\?v=277-watched-page/);
+  assert.match(html, /cineva-watchlist-page-v279\.css\?v=279-watchlist-page/);
+  assert.match(html, /cineva-watchlist-page-v279\.js\?v=279-watchlist-page/);
+  assert.doesNotMatch(html, /cinema-app-v271\.js/);
 });
 
 test('service worker uses the current release and precaches active assets', () => {
   assert.match(sw, /const VERSION = '279'/);
-  assert.match(sw, /cinema-app-v277-watched-page\\.js\\?v=277-watched-page/);
+  assert.match(sw, /cinema-app-v277-watched-page\.js\?v=277-watched-page/);
   assert.ok(html.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-watchlist-page-v279.css?v=279-watchlist-page'));
   assert.ok(sw.includes('cineva-watchlist-page-v279.js?v=279-watchlist-page'));
-  assert.doesNotMatch(sw, /cinema-app-v271\\.js|cineva-detail-v271\\.css/);
+  assert.doesNotMatch(sw, /cinema-app-v271\.js|cineva-detail-v271\.css/);
 });
 
 test('release metadata matches v279 watchlist-only scope', () => {
