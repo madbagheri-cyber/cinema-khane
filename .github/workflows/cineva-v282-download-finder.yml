@@ -1,0 +1,23 @@
+name: CINÉVA v282 legal download finder checks
+on:
+  pull_request:
+    paths:
+      - 'js/cineva-download-finder-v282.js'
+      - 'css/cineva-download-finder-v282.css'
+      - 'index.html'
+      - 'sw.js'
+      - 'update.json'
+      - 'tests/cineva-download-finder-v282.test.mjs'
+      - '.github/workflows/cineva-v282-download-finder.yml'
+jobs:
+  verify-v282:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse download finder
+        run: node --check js/cineva-download-finder-v282.js
+      - name: Run download finder and release checks
+        run: node --test tests/cineva-download-finder-v282.test.mjs tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs

@@ -1,0 +1,73 @@
+/* CINÉVA v282 — legal download source finder, scoped to the existing action dialog. */
+#cinevaActionOverlay .cineva-action-dialog:has(.cineva-download-heading){
+  width:min(620px,calc(100vw - 28px));
+  max-height:min(86dvh,820px);
+  overflow:auto;
+  padding:clamp(20px,4vw,30px);
+  text-align:right;
+}
+#cinevaActionOverlay .cineva-download-dialog-icon{
+  display:grid;place-items:center;
+  width:54px;height:54px;margin:0 auto 12px;
+  border:1px solid rgba(195,155,94,.35);border-radius:17px;
+  color:#e4bd7b;background:linear-gradient(145deg,rgba(190,145,78,.18),rgba(40,49,61,.38));
+  font-size:30px;font-weight:800;
+}
+#cinevaActionOverlay .cineva-download-heading{text-align:center;margin:0 0 8px;font-size:1.2rem}
+#cinevaActionOverlay .cineva-download-subtitle{
+  margin:0 0 12px;text-align:center;color:#e5c58e;font-weight:750;
+  direction:auto;overflow-wrap:anywhere;
+}
+#cinevaActionOverlay .cineva-download-intro,
+#cinevaActionOverlay .cineva-download-notice,
+#cinevaActionOverlay .cineva-download-foot{
+  color:#b9c3cf;font-size:.82rem;line-height:1.85;margin:10px 0;
+}
+#cinevaActionOverlay .cineva-download-notice{
+  padding:11px 13px;border-radius:12px;
+  background:rgba(193,143,70,.10);border:1px solid rgba(193,143,70,.22);
+  color:#e4d1b3;
+}
+#cinevaActionOverlay .cineva-download-source-list{display:grid;gap:12px;margin:14px 0}
+#cinevaActionOverlay .cineva-download-source{
+  padding:14px;border:1px solid rgba(151,169,190,.18);
+  border-radius:15px;background:linear-gradient(145deg,rgba(42,53,67,.68),rgba(19,26,36,.88));
+}
+#cinevaActionOverlay .cineva-download-source-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+#cinevaActionOverlay .cineva-download-source-name{font-size:.98rem;color:#f5eee4}
+#cinevaActionOverlay .cineva-download-source-access{
+  font-size:.72rem;color:#c9d5c8;background:rgba(83,137,101,.15);
+  border:1px solid rgba(83,137,101,.24);padding:4px 8px;border-radius:99px;
+}
+#cinevaActionOverlay .cineva-download-source-mode{
+  color:#e1c18b;font-size:.8rem;margin:8px 0 4px;line-height:1.7;
+}
+#cinevaActionOverlay .cineva-download-source-note{
+  color:#aeb9c7;font-size:.76rem;line-height:1.8;margin:4px 0 12px;
+}
+#cinevaActionOverlay .cineva-download-source-actions{display:flex;gap:9px;flex-wrap:wrap}
+#cinevaActionOverlay .cineva-download-source-link,
+#cinevaActionOverlay .cineva-download-source-home{
+  display:inline-flex;align-items:center;justify-content:center;min-height:39px;
+  padding:8px 13px;border-radius:10px;text-decoration:none;font-size:.78rem;font-weight:750;
+}
+#cinevaActionOverlay .cineva-download-source-link{
+  background:linear-gradient(135deg,#d9b477,#a77b42);color:#171b20;
+}
+#cinevaActionOverlay .cineva-download-source-home{
+  border:1px solid rgba(168,185,204,.25);color:#d7e0e9;background:rgba(255,255,255,.035);
+}
+#cinevaActionOverlay .cineva-download-source-link:focus-visible,
+#cinevaActionOverlay .cineva-download-source-home:focus-visible{
+  outline:2px solid #e6c58e;outline-offset:3px;
+}
+@media(max-width:480px){
+  #cinevaActionOverlay .cineva-download-source-top{align-items:flex-start;flex-direction:column}
+  #cinevaActionOverlay .cineva-download-source-actions>*{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+  #cinevaActionOverlay .cineva-download-source-link,
+  #cinevaActionOverlay .cineva-download-source-home{transition:none!important}
+}

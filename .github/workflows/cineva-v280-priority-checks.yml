@@ -1,14 +1,18 @@
-name: CINÉVA v280 header and priority checks
+name: CINÉVA v282 download finder and regression checks
 on:
   pull_request:
     paths:
       - 'js/cinema-app-v280-priority-order.js'
+      - 'js/cineva-download-finder-v282.js'
+      - 'css/cineva-download-finder-v282.css'
+      - 'tests/cineva-download-finder-v282.test.mjs'
       - 'js/cineva-priority-drag-v280.js'
       - 'css/cineva-global-header-priority-v280.css'
       - 'index.html'
       - 'sw.js'
       - 'update.json'
       - 'tests/cineva-detail-v272-isolated.test.mjs'
+      - 'tests/cineva-download-finder-v282.test.mjs'
       - 'tests/cineva-v280-priority-drag.test.mjs'
       - '.github/workflows/cineva-v280-priority-checks.yml'
 jobs:
@@ -23,5 +27,7 @@ jobs:
         run: node --check js/cinema-app-v280-priority-order.js
       - name: Parse drag controller
         run: node --check js/cineva-priority-drag-v280.js
+      - name: Parse legal download finder
+        run: node --check js/cineva-download-finder-v282.js
       - name: Run release and priority regression tests
-        run: node --test tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs
+        run: node --test tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
