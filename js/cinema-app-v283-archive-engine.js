@@ -4121,6 +4121,7 @@ async function refreshCollectionOnly(key){
       jobUpdate("coll",(i+1)+" / "+seeds.length+" · "+label,Math.round((i+1)/seeds.length*85));
       try{
         const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/seeds.length*85)),true)||[];
+        registerVerifiedWikidataRelations(key,m,parts);
         archiveExtrasStore(key,parts);
         proposals+=parts.length;
       }catch{errors++;}
@@ -4133,12 +4134,35 @@ async function refreshCollectionOnly(key){
     openCollectionView(key);
   }catch(err){console.error("collection scan",err);jobDone("coll","جستجوی مجموعه متوقف شد",3500);}
 }
+function registerVerifiedWikidataRelations(name,seed,parts){
+  if(!seed?.wikidataQid)return 0;
+  let linked=0;
+  for(const candidate of parts||[]){
+    if(candidate.source!=="wikidata-direct"||!/^Q\d+$/.test(String(candidate.qid||""))||!["prequel","sequel"].includes(candidate.relationType)||!candidate.year)continue;
+    const match=data.find(row=>String(row.year||"")===String(candidate.year)&&isSeries(row)===isSeries(seed)&&(
+      normName(row.title)===normName(candidate.title)||normName(row.titleFa)===normName(candidate.title)||
+      normName(row.title)===normName(candidate.titleFa)||normName(row.titleFa)===normName(candidate.titleFa)
+    ));
+    if(!match||Number(match.id)===Number(seed.id))continue;
+    match.wikidataQid=candidate.qid;
+    const titles=[seed.titleFa||seed.title||"",match.titleFa||match.title||""].sort((a,b)=>a.localeCompare(b,"fa"));
+    const archiveName=cleanArchiveName(name||("آثار مرتبط با "+titles.join(" و ")));
+    if(!archiveName)continue;
+    ensureArchiveName(archiveName);
+    if(!collectionHasItem(archiveName,seed))collectionMemberAdd(archiveName,seed.id);
+    if(!collectionHasItem(archiveName,match))collectionMemberAdd(archiveName,match.id);
+    archiveRegisterRelation(archiveName,seed.wikidataQid,match.wikidataQid,candidate.relationType,"verified","wikidata-direct",candidate.evidence||"رابطه P155/P156 همراه با تطبیق دقیق عنوان، سال و نوع اثر");
+    linked++;
+  }
+  return linked;
+}
 async function discoverForOpenedTitle(id){
   const item=data.find(row=>Number(row.id)===Number(id));
   if(!item)return;
   jobStart("coll","کشف ارتباطات اثر",item.titleFa||item.title||"");
   try{
     const parts=await archiveDiscoverCached(item,msg=>jobUpdate("coll",msg,45))||[];
+    registerVerifiedWikidataRelations(item.wikidataFranchiseName||item.collection||"",item,parts);
     if(!parts.length){
       jobDone("coll","رابطه معتبر یا پیشنهاد تازه‌ای پیدا نشد",3500);
       toast("برای این اثر پیشنهاد تازه‌ای پیدا نشد");
@@ -4269,12 +4293,14 @@ async function discoverAllCollections(){
         const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/Math.max(1,list.length)*84)))||[];
         const names=new Set([
           cleanArchiveName(m.collection||""),
+          cleanArchiveName(m.wikidataFranchiseName||""),
           ...Object.keys(meta.collectionMemberships||{}).filter(n=>collectionHasItem(n,m)).map(cleanArchiveName)
         ].filter(Boolean));
         if(m.collectionId&&m.collection)names.add(cleanArchiveName(m.collection));
         if(m.wikidataFranchiseName)names.add(cleanArchiveName(m.wikidataFranchiseName));
         for(const name of names){
           if(!name||meta.deletedArchives[name])continue;
+          registerVerifiedWikidataRelations(name,m,parts);
           ensureArchiveName(name);
           archiveExtrasStore(name,parts);
           proposals+=parts.length;
