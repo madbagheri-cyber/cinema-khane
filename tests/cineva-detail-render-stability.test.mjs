@@ -96,7 +96,7 @@ test('openDetail commits fresh sections before returning and never clears visibl
 });
 
 test('small episode maps complete in the opening turn; large maps still yield in bounded chunks', () => {
-  const fn = sourceBetween('function cinevaEnsureEpisodeMapInChunks(m,token,onDone){', 'function cinevaDetailRenderDeferred');
+  const fn = sourceBetween('function cinevaEnsureEpisodeMapInChunks(m,token,onDone){', 'function cinevaDetailRenderNow');
   function run(episodes) {
     const scheduled = [];
     let completed = false;
