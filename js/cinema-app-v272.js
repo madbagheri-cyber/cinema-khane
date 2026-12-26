@@ -1992,6 +1992,40 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=document.getElementById("cinevaActionOverlay");if(o?.classList.contains("is-open")){o.classList.remove("is-open");o.setAttribute("aria-hidden","true");}}});
 
+const CINEVA_DETAIL_EPISODES_PER_CHUNK=80;
+function cinevaEnsureEpisodeMapInChunks(m,token,onDone){
+  if(!isSeries(m)){onDone?.();return;}
+  const base=m.watchedEpisodes&&typeof m.watchedEpisodes==="object"?m.watchedEpisodes:{};
+  const pending=Object.create(null),counts=seasonCounts(m);
+  let seasonIndex=0,episode=1,changed=false;
+  const isCurrent=()=>token===window.__cinevaDetailRenderToken && Number(detailId)===Number(m.id) && $("modal")?.classList.contains("open");
+  const schedule=callback=>{
+    if(typeof window.requestIdleCallback==="function") window.requestIdleCallback(callback,{timeout:180});
+    else window.setTimeout(callback,24);
+  };
+  const step=()=>{
+    if(!isCurrent()) return;
+    let budget=CINEVA_DETAIL_EPISODES_PER_CHUNK;
+    while(seasonIndex<counts.length && budget>0){
+      const season=counts[seasonIndex];
+      const seasonNumber=Number(season.season);
+      const total=Math.max(0,Number(season.episodes)||0);
+      if(episode>total){seasonIndex++;episode=1;continue;}
+      const key=epKey(seasonNumber,episode++);
+      if(base[key]===undefined){
+        pending[key]=m.status==="watched" || seasonNumber<Number(m.season||1) || (seasonNumber===Number(m.season||1) && Number(key.split("x")[1])<Number(m.episode||1));
+        changed=true;
+      }
+      budget--;
+    }
+    if(seasonIndex<counts.length){schedule(step);return;}
+    Object.assign(base,pending);
+    m.watchedEpisodes=base;
+    if(changed) invalidateWatchedEpisodeCount(m);
+    if(isCurrent()) onDone?.();
+  };
+  schedule(step);
+}
 function cinevaDetailRenderDeferred(m, st, token){
   if (token !== window.__cinevaDetailRenderToken || Number(detailId) !== Number(m.id)) return;
   const isCurrent=()=>token===window.__cinevaDetailRenderToken && Number(detailId)===Number(m.id) && $("modal")?.classList.contains("open");
@@ -2035,9 +2069,11 @@ function cinevaDetailRenderDeferred(m, st, token){
     () => {
       $("d-eps").innerHTML = isSeries(m) ? `<div class="note">${m.status === "watching" ? `الان این‌جایی: فصل <b>${m.season||1}</b> قسمت <b>${m.episode||1}</b> • ` : ""}${m.totalSeasons ? `فصل‌های موجود: <b>${m.totalSeasons}</b> • ` : ""}${m.totalEpisodes ? `قسمت‌های منتشرشده/ثبت‌شده: <b>${m.totalEpisodes}</b> • ` : ""}${m.nextAir ? `قسمت بعدی: <b>${esc(m.nextAir)}</b>${m.nextAirName?` — ${esc(m.nextAirName)}`:""}${m.nextAirSeason?` (فصل ${m.nextAirSeason}، قسمت ${m.nextAirEpisode})`: ""}` : `تاریخ قسمت بعد هنوز اعلام/دریافت نشده`}</div>` : "";
       if(isSeries(m)){
-        ensureEpisodeMap(m);
-        m.progress = seriesProgress(m);
-        $("d-eps").insertAdjacentHTML("beforeend",episodeTrackerHTML(m));
+        cinevaEnsureEpisodeMapInChunks(m,token,()=>{
+          if(!isCurrent()) return;
+          m.progress = seriesProgress(m);
+          $("d-eps").insertAdjacentHTML("beforeend",episodeTrackerHTML(m));
+        });
       }
     },
     () => {
