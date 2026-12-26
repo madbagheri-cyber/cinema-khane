@@ -1,0 +1,83 @@
+/* CINÉVA v279 — scoped exclusively to the «قرار است تماشا کنم» page. */
+main.cineva-watchlist-view #dash {
+  display: none !important;
+}
+
+/* Compact mode mirrors the watched page's approved three-column geometry. */
+main.cineva-watchlist-view #grid.density-compact {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: clamp(7px, 1.8vw, 14px) !important;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+main.cineva-watchlist-view #grid.density-compact .cineva-flip-card {
+  width: 100% !important;
+  min-width: 0;
+  aspect-ratio: 3 / 4 !important;
+}
+
+/* Custom CINÉVA film-reel + bookmark mark; no platform/system icon glyphs. */
+main.cineva-watchlist-view .page-head h1 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+main.cineva-watchlist-view .page-head h1::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='25' fill='%230e2028' fill-opacity='.78' stroke='%2337d6cc' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%238d3458' stroke-width='1.5' stroke-dasharray='3 5'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%231a343d' stroke='%23b9fff8' stroke-width='1.8'/%3E%3Cpath d='M29 26.5 38 32l-9 5.5Z' fill='%23f2d18a'/%3E%3Crect x='29' y='3.8' width='6' height='4' rx='1' fill='%23b9fff8'/%3E%3Crect x='29' y='56.2' width='6' height='4' rx='1' fill='%23b9fff8'/%3E%3Crect x='3.8' y='29' width='4' height='6' rx='1' fill='%23b9fff8'/%3E%3Crect x='56.2' y='29' width='4' height='6' rx='1' fill='%23b9fff8'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 5px 12px rgba(37,197,192,.2));
+  animation: cineva-watchlist-reel-spin 18s linear infinite;
+}
+main.cineva-watchlist-view .page-head h1::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 17px;
+  top: 14px;
+  width: 26px;
+  height: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 36'%3E%3Cpath d='M5 3.5h18v29l-9-6-9 6Z' fill='%238d3458' stroke='%23f2d18a' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='m11 11 8 5-8 5Z' fill='%23fff4d8'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.4));
+  pointer-events: none;
+  animation: cineva-watchlist-bookmark-float 3.8s ease-in-out infinite;
+}
+@keyframes cineva-watchlist-reel-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes cineva-watchlist-bookmark-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@media (max-width: 540px) {
+  main.cineva-watchlist-view #grid.density-compact {
+    gap: clamp(6px, 1.6vw, 10px) !important;
+  }
+  main.cineva-watchlist-view .page-head h1 {
+    gap: 9px;
+  }
+  main.cineva-watchlist-view .page-head h1::before {
+    flex-basis: 50px;
+    width: 50px;
+    height: 50px;
+  }
+  main.cineva-watchlist-view .page-head h1::after {
+    width: 22px;
+    height: 27px;
+    inset-inline-start: 14px;
+    top: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.cineva-watchlist-view .page-head h1::before,
+  main.cineva-watchlist-view .page-head h1::after {
+    animation: none !important;
+  }
+}

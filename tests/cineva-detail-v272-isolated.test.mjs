@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const app = read('js/cinema-app-v272-detail-only.js');
+const app = read('js/cinema-app-v277-watched-page.js');
 const html = read('index.html');
 const sw = read('sw.js');
 const update = JSON.parse(read('update.json'));
 
-test('v272 detail renderer includes the bounded four-card gallery without loading a second app bundle', () => {
+test('active application bundle preserves the bounded four-card gallery', () => {
   assert.match(app, /CINÉVA 272 — bounded four-card recycling pool/);
   assert.match(app, /CINEVA_PILE_POOL_SIZE=4/);
   assert.match(app, /CINEVA_PILE_PRELOAD_SIZE=2/);
@@ -17,12 +17,12 @@ test('v272 detail renderer includes the bounded four-card gallery without loadin
 
 test('detail content is staged and stale work is cancelled', () => {
   assert.match(app, /CINEVA_DETAIL_EPISODES_PER_CHUNK=80/);
-  assert.match(app, /window\.__cinevaDetailRenderToken/);
+  assert.match(app, /window\\.__cinevaDetailRenderToken/);
   assert.match(app, /requestIdleCallback/);
   assert.match(app, /cinevaDetailRenderNow/);
 });
 
-test('poster loading is viewport-aware, request-deduplicated and preserves detail poster behavior', () => {
+test('poster loading remains viewport-aware and request-deduplicated', () => {
   assert.ok(app.includes('function paintPoster(el,m,idx,loadImage=true)'));
   assert.ok(app.includes('function loadPosterImage(src)'));
   assert.ok(app.includes('rootMargin:"360px 0px"'));
@@ -31,22 +31,26 @@ test('poster loading is viewport-aware, request-deduplicated and preserves detai
   assert.ok(app.includes('hiPosterUrl'));
 });
 
-test('HTML loads the isolated v272 script only', () => {
-  assert.match(html, /cinema-app-v272-detail-only\.js\?v=272-detail-only/);
-  assert.doesNotMatch(html, /cinema-app-v271\.js/);
+test('HTML loads the active application bundle and new watchlist page assets', () => {
+  assert.match(html, /cinema-app-v277-watched-page\\.js\\?v=277-watched-page/);
+  assert.match(html, /cineva-watchlist-page-v279\\.css\\?v=279-watchlist-page/);
+  assert.match(html, /cineva-watchlist-page-v279\\.js\\?v=279-watchlist-page/);
+  assert.doesNotMatch(html, /cinema-app-v271\\.js/);
 });
 
-test('service worker cache version and shell point to isolated v272 performance assets', () => {
-  assert.match(sw, /const VERSION = '272'/);
-  assert.match(sw, /cinema-app-v272-detail-only\.js\?v=272-detail-only/);
+test('service worker uses the current release and precaches active assets', () => {
+  assert.match(sw, /const VERSION = '279'/);
+  assert.match(sw, /cinema-app-v277-watched-page\\.js\\?v=277-watched-page/);
   assert.ok(html.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
-  assert.doesNotMatch(sw, /cinema-app-v271\.js|cineva-detail-v271\.css/);
+  assert.ok(sw.includes('cineva-watchlist-page-v279.css?v=279-watchlist-page'));
+  assert.ok(sw.includes('cineva-watchlist-page-v279.js?v=279-watchlist-page'));
+  assert.doesNotMatch(sw, /cinema-app-v271\\.js|cineva-detail-v271\\.css/);
 });
 
-test('release metadata declares v272 detail-only scope', () => {
-  assert.equal(update.version, '272');
-  assert.equal(update.name, 'سینوا 272');
-  assert.ok(update.notes.includes('صفحه فیلم و سریال'));
-  assert.ok(update.notes.includes('گالری شات‌ها'));
+test('release metadata matches v279 watchlist-only scope', () => {
+  assert.equal(update.version, '279');
+  assert.equal(update.name, 'سینوا 279');
+  assert.ok(update.notes.includes('قرار است تماشا کنم'));
+  assert.ok(update.notes.includes('سایر صفحات و اطلاعات بدون تغییر'));
 });
