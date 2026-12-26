@@ -60,8 +60,8 @@ export function wikidataRelationEdges(qid, claims = {}) {
 }
 
 export function exactProviderMatch(candidate = {}, item = {}) {
-  const candidateTmdb = String(candidate.tmdbId || candidate.id || "");
-  const itemTmdb = String(item.tmdbId || item.id || "");
+  const candidateTmdb = String(candidate.tmdbId || (String(candidate.source || "").startsWith("tmdb-") ? candidate.id : "") || "");
+  const itemTmdb = String(item.tmdbId || "");
   if (/^\d+$/.test(candidateTmdb) && candidateTmdb === itemTmdb) return true;
   const candidateQid = String(candidate.qid || candidate.wikidataQid || "");
   const itemQid = String(item.qid || item.wikidataQid || "");
