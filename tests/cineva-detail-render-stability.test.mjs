@@ -184,6 +184,46 @@ test('small episode maps complete in the opening turn; large maps still yield in
 });
 
 
+
+test('poster images wait for proximity to the viewport and share in-flight requests', async () => {
+  const fn = sourceBetween('/* ================= عکس ================= */', '/* ================= پیشرفت ================= */');
+  const images = [];
+  class FakeImage {
+    constructor() { this.dataset = {}; this.onload = null; this.onerror = null; this.src = ''; images.push(this); }
+  }
+  class FakeObserver {
+    constructor(callback, options) { this.callback = callback; this.options = options; this.targets = new Set(); }
+    observe(target) { this.targets.add(target); }
+    unobserve(target) { this.targets.delete(target); }
+    disconnect() { this.targets.clear(); }
+  }
+  const makePoster = () => ({
+    dataset: {}, innerHTML: '', style: { backgroundImage: '' },
+    removedFallback: false,
+    querySelector() { return { remove: () => { this.removedFallback = true; } }; }
+  });
+  const first = makePoster(), second = makePoster();
+  const context = {
+    GRAD: ['gradient'], Image: FakeImage, IntersectionObserver: FakeObserver, window: {},
+    esc: value => String(value ?? ''), imgSrc: value => value
+  };
+  vm.runInNewContext(fn + `
+    paintPoster(first, {title:'A',poster:'https://img.example/poster.jpg'}, 0);
+    paintPoster(second, {title:'B',poster:'https://img.example/poster.jpg'}, 1);
+    posterObserver.callback([
+      {isIntersecting:true,target:first},
+      {isIntersecting:true,target:second}
+    ]);
+  `, { ...context, first, second });
+  assert.equal(images.length, 1, 'same poster URL should create only one image request');
+  images[0].onload();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(first.dataset.posterState, 'loaded');
+  assert.equal(second.dataset.posterState, 'loaded');
+  assert.equal(first.removedFallback, true);
+  assert.equal(second.removedFallback, true);
+});
+
 test('settings panel does not force layout work on every page scroll', () => {
   assert.equal(app.includes('window.addEventListener("scroll",()=>{if(v111SettingsPanel'), false);
   assert.ok(app.includes('window.addEventListener("resize"'));
