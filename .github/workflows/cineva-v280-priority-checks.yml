@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'js/cinema-app-v280-priority-order.js'
+      - 'js/cinema-app-v283-archive-engine.js'
+      - 'js/cineva-archive-relations-v283.js'
+      - 'tests/cineva-archive-engine-v283.test.mjs'
       - 'js/cineva-download-finder-v282.js'
       - 'css/cineva-download-finder-v282.css'
       - 'tests/cineva-download-finder-v282.test.mjs'
@@ -24,10 +27,12 @@ jobs:
         with:
           node-version: 22
       - name: Parse active application
-        run: node --check js/cinema-app-v280-priority-order.js
+        run: node --check js/cinema-app-v283-archive-engine.js
+      - name: Parse archive relation engine
+        run: node --check js/cineva-archive-relations-v283.js
       - name: Parse drag controller
         run: node --check js/cineva-priority-drag-v280.js
       - name: Parse legal download finder
         run: node --check js/cineva-download-finder-v282.js
       - name: Run release and priority regression tests
-        run: node --test tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
+        run: node --test tests/cineva-archive-engine-v283.test.mjs tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
