@@ -10921,7 +10921,7 @@ async function addCollectionParts(saved,source){
   const name=cleanArchiveName(saved.collection||saved.tmdbCollectionName||parts[0]?.collectionName||"");
   if(!name)return;
   const collectionId=String(saved.collectionId||parts[0]?.collectionId||"");
-  if(collectionId){saved.collectionId=collectionId;putInArchive(saved,name,true);}
+  if(collectionId){saved.collectionId=collectionId;putInArchive(saved,name,true);registerVerifiedTmdbCollectionMatches(saved,parts);}
   ensureArchiveName(name);
   archiveExtrasStore(name,parts.map(p=>({
     title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),
