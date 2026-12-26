@@ -121,8 +121,8 @@ function parseIntent(name){
  var compact=n.replace(/^(فیلم|فیلم‌های|فیلم های|آثار|مجموعه|آرشیو)\s*(از|های|:)?\s*/i,"").replace(/\s*(فیلم‌ها|فیلم ها|آثار|مجموعه)$/i,"").trim();
  var lower=compact.toLowerCase();
  if(/مارول|marvel/i.test(lower))return {type:"company",query:"Marvel Studios",queries:["Marvel Studios","Marvel Entertainment","Marvel Animation"]};
- if(/نولان|nolan/i.test(lower))return {type:"director",query:"Christopher Nolan"};
- if(directorPhrase)return {type:"director",query:compact};
+ if(/نولان|nolan/i.test(lower))return {type:"director",query:"Christopher Nolan",media:directorPhrase?"movie":"all"};
+ if(directorPhrase)return {type:"director",query:compact,media:"movie"};
  return {type:"collection",query:compact};
 }
 async function discoverByArchiveName(name){
@@ -148,7 +148,7 @@ async function discoverByArchiveName(name){
    }
    if(person){
     var credits=await shotsGet("https://api.themoviedb.org/3/person/"+person.id+"/combined_credits?api_key="+key+"&language=en-US",12000);
-    (credits?.crew||[]).filter(function(x){return String(x.job||"").toLowerCase()==="director"&&x.id;}).forEach(function(x){
+    (credits?.crew||[]).filter(function(x){return String(x.job||"").toLowerCase()==="director"&&x.id&&(intent.media!=="movie"||x.media_type==="movie");}).forEach(function(x){
      results.push({title:x.title||x.name,year:String(x.release_date||x.first_air_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,kind:x.media_type==="tv"?"series":"movie",mediaType:x.media_type==="tv"?"سریال":"فیلم",source:"tmdb-person-director",relationType:"director-filmography",confidence:"verified",evidence:"اعتبار کارگردانی در crew منبع TMDB برای "+person.name,personId:person.id,personName:person.name});});
    }
   }else if(intent.type==="company"){
