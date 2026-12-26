@@ -3550,7 +3550,7 @@ async function fetchCollectionPartsFor(m){
       const q = m.title || m.titleFa || "";
       if (q){
         const sr = await shotsGet(`https://api.themoviedb.org/3/search/movie?api_key=${k}&language=en-US&query=${encodeURIComponent(q)}${m.year?`&year=${encodeURIComponent(m.year)}`:""}`, 10000);
-        const ranked = (sr?.results||[]).map(x => ({x, sc: (typeof titleMatchScore==="function"?titleMatchScore(x.title, m.title||q):0)})).filter(r => r.sc >= 86).sort((a,b)=>b.sc-a.sc);
+        const ranked = (sr?.results||[]).map(x => ({x, sc: (typeof titleMatchScore==="function"?titleMatchScore(x.title, m.title||q):0)})).filter(r => r.sc >= 86 && (!m.year || !x.release_date || String(x.release_date).slice(0,4)===String(m.year))).sort((a,b)=>b.sc-a.sc);
         if (ranked[0]){ tmdbId = ranked[0].x.id; m.tmdbId = tmdbId; }
       }
     }
@@ -3577,7 +3577,7 @@ async function fetchCollectionPartsFor(m){
     m._collectionParts = parts.map(x => ({
       id: x.id,
       tmdbId: x.id,
-      collectionId: String(cid),
+      collectionId: String(cid), collectionName: m.collection||m.tmdbCollectionName||"",
       source: "tmdb-collection", relationType: "direct-story", confidence: "verified", evidence: "TMDB belongs_to_collection",
       title: x.title,
       titleFa: faT[x.id] || "",
@@ -4063,7 +4063,7 @@ async function enrichCollectionByExternalSources(m,progress){
   // مجموعه رسمی فیلم در TMDB
   if(kind==="movie")try{
     const old=await fetchCollectionPartsFor(m);
-    discovered=[...discovered,...(old||[]).map(x=>({title:x.title,titleFa:x.titleFa,year:x.year,poster:x.poster,qid:"",id:x.id,tmdbId:x.id,collectionId:String(x.collectionId||m.collectionId||""),kind:"movie",source:"tmdb-collection",relationType:"direct-story",confidence:"verified",evidence:"TMDB belongs_to_collection"}))];
+    discovered=[...discovered,...(old||[]).map(x=>({title:x.title,titleFa:x.titleFa,year:x.year,poster:x.poster,qid:"",id:x.id,tmdbId:x.id,collectionId:String(x.collectionId||m.collectionId||""),collectionName:x.collectionName||m.collection||"",kind:"movie",source:"tmdb-collection",relationType:"direct-story",confidence:"verified",evidence:"TMDB belongs_to_collection"}))];
   }catch{}
   // برای سریال: فقط آثار هم‌خانوادهٔ نام پایه از similar/recommendations + جستجوی اسپین‌آف
   if(kind==="series")try{
@@ -4139,6 +4139,7 @@ function registerVerifiedTmdbCollectionMatches(seed,parts){
   const collectionId=String(seed?.collectionId||parts?.find(p=>p.source==="tmdb-collection"&&p.collectionId)?.collectionId||"");
   if(!/^\d+$/.test(collectionId))return 0;
   const name=String(seed.collection||seed.tmdbCollectionName||parts?.find(p=>p.collectionName)?.collectionName||"");
+  if(!seed.collection&&name)seed.tmdbCollectionName=name;
   let matched=0;
   for(const candidate of parts||[]){
     if(candidate.source!=="tmdb-collection"||String(candidate.collectionId||"")!==collectionId)continue;
@@ -4187,7 +4188,7 @@ async function discoverForOpenedTitle(id){
       return;
     }
     const existing=Object.keys(meta.collectionMemberships||{}).filter(name=>collectionHasItem(name,item)).map(cleanArchiveName);
-    const archiveName=cleanArchiveName(item.collection||item.wikidataFranchiseName||(existing[0]||("آثار مرتبط با "+(item.titleFa||item.title))));
+    const archiveName=cleanArchiveName(item.collection||item.tmdbCollectionName||item.wikidataFranchiseName||(existing[0]||("آثار مرتبط با "+(item.titleFa||item.title))));
     registerVerifiedTmdbCollectionMatches(item,parts);
     registerVerifiedWikidataRelations(archiveName,item,parts);
     ensureArchiveName(archiveName);
@@ -4220,11 +4221,14 @@ async function archiveDiscoverCached(item,progress,force=false){
     if(cached.wikidataQid)item.wikidataQid=cached.wikidataQid;
     if(cached.wikidataFranchiseQid)item.wikidataFranchiseQid=cached.wikidataFranchiseQid;
     if(cached.wikidataFranchiseName)item.wikidataFranchiseName=cached.wikidataFranchiseName;
+    if(cached.collectionId)item.collectionId=cached.collectionId;
+    if(cached.collection)item.collection=cached.collection;
+    if(cached.tmdbCollectionName)item.tmdbCollectionName=cached.tmdbCollectionName;
     progress?.("استفاده از کش معتبر");
     return cached.parts.map(x=>({...x}));
   }
   const parts=await enrichCollectionByExternalSources(item,progress)||[];
-  meta.archiveDiscoveryCache[key]={at:Date.now(),parts:parts.slice(0,30).map(x=>({...x,match:undefined})),collectionMembers:(item.collectionMembers||[]).slice(0,30),collectionParts:(item._collectionParts||[]).slice(0,30),wikidataQid:item.wikidataQid||"",wikidataFranchiseQid:item.wikidataFranchiseQid||"",wikidataFranchiseName:item.wikidataFranchiseName||""};
+  meta.archiveDiscoveryCache[key]={at:Date.now(),parts:parts.slice(0,30).map(x=>({...x,match:undefined})),collectionMembers:(item.collectionMembers||[]).slice(0,30),collectionParts:(item._collectionParts||[]).slice(0,30),wikidataQid:item.wikidataQid||"",wikidataFranchiseQid:item.wikidataFranchiseQid||"",wikidataFranchiseName:item.wikidataFranchiseName||"",collectionId:item.collectionId||"",collection:item.collection||"",tmdbCollectionName:item.tmdbCollectionName||""};
   const keys=Object.keys(meta.archiveDiscoveryCache);
   if(keys.length>80){
     keys.sort((a,b)=>Number(meta.archiveDiscoveryCache[a]?.at||0)-Number(meta.archiveDiscoveryCache[b]?.at||0));
@@ -4314,7 +4318,7 @@ async function discoverAllCollections(){
         registerVerifiedTmdbCollectionMatches(m,parts);
         registerVerifiedWikidataRelations("",m,parts);
         const names=new Set([
-          cleanArchiveName(m.collection||""),
+          cleanArchiveName(m.collection||m.tmdbCollectionName||""),
           cleanArchiveName(m.wikidataFranchiseName||""),
           ...Object.keys(meta.collectionMemberships||{}).filter(n=>collectionHasItem(n,m)).map(cleanArchiveName)
         ].filter(Boolean));
@@ -10914,7 +10918,7 @@ async function addCollectionParts(saved,source){
   if(source)delete source._parts;
   if(saved)delete saved._parts;
   if(!saved||!parts.length)return;
-  const name=cleanArchiveName(saved.collection||"");
+  const name=cleanArchiveName(saved.collection||saved.tmdbCollectionName||parts[0]?.collectionName||"");
   if(!name)return;
   const collectionId=String(saved.collectionId||parts[0]?.collectionId||"");
   if(collectionId){saved.collectionId=collectionId;putInArchive(saved,name,true);}
