@@ -117,10 +117,12 @@ function openPage(){
 }
 function parseIntent(name){
  var n=String(name||"").trim();
+ var directorPhrase=/^(?:فیلم(?:‌| )های|فیلم‌های|آثار)\s*/i.test(n);
  var compact=n.replace(/^(فیلم|فیلم‌های|فیلم های|آثار|مجموعه|آرشیو)\s*(از|های|:)?\s*/i,"").replace(/\s*(فیلم‌ها|فیلم ها|آثار|مجموعه)$/i,"").trim();
  var lower=compact.toLowerCase();
  if(/مارول|marvel/i.test(lower))return {type:"company",query:"Marvel Studios",queries:["Marvel Studios","Marvel Entertainment","Marvel Animation"]};
- if(/نولان|nolan/i.test(lower))return {type:"director",query:/christopher/i.test(lower)?"Christopher Nolan":"Christopher Nolan"};
+ if(/نولان|nolan/i.test(lower))return {type:"director",query:"Christopher Nolan"};
+ if(directorPhrase)return {type:"director",query:compact};
  return {type:"collection",query:compact};
 }
 async function discoverByArchiveName(name){
@@ -129,8 +131,21 @@ async function discoverByArchiveName(name){
  if(progress)jobStart("coll","کشف آثار آرشیو",name);
  try{
   if(intent.type==="director"){
-   var people=await shotsGet("https://api.themoviedb.org/3/search/person?api_key="+key+"&language=en-US&query="+encodeURIComponent(intent.query),12000);
-   var person=(people?.results||[]).filter(function(p){return /christopher nolan/i.test(p.name||"");}).sort(function(a,b){return Number(b.popularity||0)-Number(a.popularity||0);})[0];
+   var personQuery=intent.query;
+   var people=await shotsGet("https://api.themoviedb.org/3/search/person?api_key="+key+"&language=en-US&query="+encodeURIComponent(personQuery),12000);
+   var person=(people?.results||[]).filter(function(p){return /christopher nolan/i.test(p.name||"")||((p.known_for_department==="Directing"||/direct/i.test(p.known_for_department||""))&&titleMatchScore(p.name||"",personQuery)>=82);}).sort(function(a,b){return Number(b.popularity||0)-Number(a.popularity||0);})[0];
+   if(!person&&!/nolan/i.test(personQuery)){
+    try{
+     var wdPerson=await shotsGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(personQuery)+"&language=fa&uselang=en&format=json&origin=*",9000);
+     var hit=(wdPerson?.search||[]).filter(function(x){return /film director|director|کارگردان/i.test(x.description||"")&&titleMatchScore(x.label||"",personQuery)>=78;})[0];
+     if(hit?.id){
+      var entity=await shotsGet("https://www.wikidata.org/wiki/Special:EntityData/"+hit.id+".json",9000);
+      var labels=entity?.entities?.[hit.id]?.labels||{},english=labels.en?.value||hit.label;
+      var fallback=await shotsGet("https://api.themoviedb.org/3/search/person?api_key="+key+"&language=en-US&query="+encodeURIComponent(english),10000);
+      person=(fallback?.results||[]).filter(function(p){return titleMatchScore(p.name||"",english)>=88&&(p.known_for_department==="Directing"||/direct/i.test(p.known_for_department||""));}).sort(function(a,b){return Number(b.popularity||0)-Number(a.popularity||0);})[0];
+     }
+    }catch(personError){console.warn("Wikidata director identity fallback",personError);}
+   }
    if(person){
     var credits=await shotsGet("https://api.themoviedb.org/3/person/"+person.id+"/combined_credits?api_key="+key+"&language=en-US",12000);
     (credits?.crew||[]).filter(function(x){return String(x.job||"").toLowerCase()==="director"&&x.id;}).forEach(function(x){
