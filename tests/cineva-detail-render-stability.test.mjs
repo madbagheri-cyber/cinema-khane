@@ -1,0 +1,125 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const app = readFileSync(new URL('../js/cinema-app-v272-detail-only.js', import.meta.url), 'utf8');
+
+function sourceBetween(startMarker, endMarker) {
+  const start = app.indexOf(startMarker);
+  assert.notEqual(start, -1, `missing source marker: ${startMarker}`);
+  const end = app.indexOf(endMarker, start + startMarker.length);
+  assert.notEqual(end, -1, `missing end marker: ${endMarker}`);
+  return app.slice(start, end);
+}
+
+function element(id) {
+  const classes = new Set();
+  return {
+    id,
+    innerHTML: 'previous content',
+    textContent: '',
+    title: '',
+    parentNode: { insertBefore() {} },
+    style: {
+      display: '',
+      setProperty() {},
+      removeProperty() {}
+    },
+    classList: {
+      add(...names) { names.forEach(name => classes.add(name)); },
+      remove(...names) { names.forEach(name => classes.delete(name)); },
+      contains(name) { return classes.has(name); },
+      toggle(name, force) {
+        const enabled = force === undefined ? !classes.has(name) : Boolean(force);
+        if (enabled) classes.add(name); else classes.delete(name);
+        return enabled;
+      }
+    },
+    replaceChildrenCalls: 0,
+    replaceChildren() { this.replaceChildrenCalls++; this.innerHTML = ''; },
+    querySelector() { return { remove() {}, style: {} }; },
+    setAttribute() {},
+    closest() { return null; }
+  };
+}
+
+test('openDetail commits fresh sections before returning and never clears visible sections first', () => {
+  const ids = ['modal','d-poster','d-title','d-kicker','d-meta','d-rate-box','d-desc','d-tags','d-related','d-people','d-resume','d-shots','d-eps','d-note','d-media-actions','d-next','d-edit','d-del','d-fav','d-refresh','d-cine'];
+  const els = Object.fromEntries(ids.map(id => [id, element(id)]));
+  const dock = {
+    querySelector(selector) {
+      return { style: {} };
+    }
+  };
+  els['d-edit'].closest = () => dock;
+  els.modal.querySelector = () => ({ style: { setProperty() {} } });
+  const calls = [];
+  const movie = { id: 1, title: 'Test Movie', status: 'watching', fav: false, year: 2024 };
+  const context = {
+    window: {},
+    document: {},
+    location: { hash: '' },
+    data: [movie],
+    STATUS: { watching: { cls: 'watching', icon: '▶', label: 'در حال تماشا' } },
+    $: id => els[id],
+    setArchiveChrome() {},
+    paintPoster() {},
+    detailCover() {},
+    ttl: () => 'Test Movie',
+    esc: value => String(value ?? ''),
+    yearWithJalali: () => '2024',
+    isSeries: () => false,
+    cinevaDetailRenderDeferred(m, st, token) {
+      calls.push({ id: m.id, token });
+      els['d-tags'].innerHTML = 'fresh tags';
+      els['d-people'].innerHTML = 'fresh people';
+      els['d-media-actions'].innerHTML = 'fresh actions';
+    },
+    cinevaDetailScheduleDeferred() {
+      throw new Error('detail rendering was deferred instead of committed synchronously');
+    }
+  };
+  const openDetail = sourceBetween('function openDetail(id){', 'function closeDetail');
+  vm.runInNewContext(openDetail + '\nopenDetail(1);', context);
+
+  assert.equal(els['d-tags'].innerHTML, 'fresh tags');
+  assert.equal(els['d-people'].innerHTML, 'fresh people');
+  assert.equal(els['d-media-actions'].innerHTML, 'fresh actions');
+  assert.equal(calls.length, 1);
+  for (const id of ['d-tags','d-related','d-people','d-resume','d-shots','d-eps','d-note','d-media-actions']) {
+    assert.equal(els[id].replaceChildrenCalls, 0, `${id} was cleared before replacement`);
+  }
+});
+
+test('small episode maps complete in the opening turn; large maps still yield in bounded chunks', () => {
+  const fn = sourceBetween('function cinevaEnsureEpisodeMapInChunks(m,token,onDone){', 'function cinevaDetailRenderDeferred');
+  function run(episodes) {
+    const scheduled = [];
+    let completed = false;
+    const modal = element('modal');
+    modal.classList.add('open');
+    const movie = { id: 7, status: 'watching', season: 1, episode: 1, watchedEpisodes: {} };
+    const context = {
+      window: { __cinevaDetailRenderToken: 9, requestIdleCallback: callback => scheduled.push(callback) },
+      detailId: 7,
+      $: () => modal,
+      isSeries: () => true,
+      seasonCounts: () => [{ season: 1, episodes }],
+      epKey: (season, episode) => `${season}-${episode}`,
+      invalidateWatchedEpisodeCount() {}
+    };
+    vm.runInNewContext(fn + '\ncinevaEnsureEpisodeMapInChunks(movie, 9, () => { completed = true; });', context);
+    return { movie, scheduled, completed };
+  }
+
+  const small = run(5);
+  assert.equal(small.completed, true, 'a normal short season should render without waiting for idle time');
+  assert.equal(Object.keys(small.movie.watchedEpisodes).length, 5);
+  assert.equal(small.scheduled.length, 0);
+
+  const large = run(160);
+  assert.equal(large.completed, false, 'a large season must yield instead of monopolizing the main thread');
+  assert.equal(Object.keys(large.movie.watchedEpisodes).length, 0);
+  assert.equal(large.scheduled.length, 1);
+});
