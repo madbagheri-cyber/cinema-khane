@@ -165,11 +165,11 @@ async function discoverByArchiveName(name){
     var found=await shotsGet("https://api.themoviedb.org/3/search/company?api_key="+key+"&query="+encodeURIComponent(q),10000);
     var companies=(found?.results||[]).filter(function(x){return /marvel/i.test(x.name||"")&&String(x.name||"").toLowerCase().includes(q.toLowerCase().split(" ")[1]||"marvel");}).slice(0,3);
     for(var co of companies){
-     for(var page=1;page<=5;page++){
+     for(var page=1;page<=3;page++){
       var credits=await shotsGet("https://api.themoviedb.org/3/company/"+co.id+"/movies?api_key="+key+"&page="+page,10000);
       var rows=credits?.results||[];
       rows.forEach(function(x){if(!x.id)return;results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,kind:"movie",mediaType:"فیلم",source:"tmdb-company",relationType:"official-production",confidence:"probable",evidence:"در فهرست آثار شرکت "+co.name+" در TMDB؛ این رابطه تولیدی است، نه الزاماً داستانی.",companyId:co.id,companyName:co.name});});
-      if(!credits?.total_pages||page>=Math.min(5,credits.total_pages)||!rows.length)break;
+      if(!credits?.total_pages||page>=Math.min(3,credits.total_pages)||!rows.length)break;
      }
     }
    }
@@ -178,11 +178,11 @@ async function discoverByArchiveName(name){
     var keywordSearch=await shotsGet("https://api.themoviedb.org/3/search/keyword?api_key="+key+"&query="+encodeURIComponent(keywordQuery),9000);
     var keyword=(keywordSearch?.results||[]).map(function(x){return {x:x,score:titleMatchScore(x.name||"",keywordQuery)};}).filter(function(x){return /marvel/i.test(x.x.name||"")&&x.score>=82;}).sort(function(a,b){return b.score-a.score;})[0]?.x;
     if(keyword?.id){
-     for(var page=1;page<=4;page++){
+     for(var page=1;page<=3;page++){
       var keywordMovies=await shotsGet("https://api.themoviedb.org/3/keyword/"+keyword.id+"/movies?api_key="+key+"&page="+page,9000);
       var keywordRows=keywordMovies?.results||[];
       keywordRows.forEach(function(x){if(!x.id)return;results.push({title:x.title||x.original_title,year:String(x.release_date||"").slice(0,4),poster:x.poster_path?"https://image.tmdb.org/t/p/w342"+x.poster_path:"",tmdbId:x.id,id:x.id,kind:"movie",mediaType:"فیلم",source:"tmdb-keyword",relationType:"franchise-membership",confidence:"tentative",evidence:"برچسب موضوعی «"+keyword.name+"» در TMDB؛ ارتباط نیازمند بررسی کاربر است.",keywordId:keyword.id,keywordName:keyword.name});});
-      if(!keywordMovies?.total_pages||page>=Math.min(4,keywordMovies.total_pages)||!keywordRows.length)break;
+      if(!keywordMovies?.total_pages||page>=Math.min(3,keywordMovies.total_pages)||!keywordRows.length)break;
      }
     }
    }
