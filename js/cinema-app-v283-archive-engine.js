@@ -3633,7 +3633,7 @@ function wikidataMediaKind(description){
 async function wikidataFranchiseMembers(qid){
   if(!qid)return [];
   try{
-    const sparql=`SELECT ?item ?itemLabel ?itemDescription ?year ?poster WHERE { ?item wdt:P179 wd:${qid}. OPTIONAL { ?item wdt:P577 ?date. BIND(YEAR(?date) AS ?year) } OPTIONAL { ?item wdt:P18 ?poster. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } }`;
+    const sparql=`SELECT ?item ?itemLabel ?itemDescription ?year ?poster WHERE { ?item wdt:P179 wd:${qid}. OPTIONAL { ?item wdt:P577 ?date. BIND(YEAR(?date) AS ?year) } OPTIONAL { ?item wdt:P18 ?poster. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } } LIMIT 100`;
     const url="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(sparql);
     const j=await safeJsonFetch(url,12000);return (j?.results?.bindings||[]).map(b=>{const type=wikidataMediaKind(b.itemDescription?.value||"");return {title:b.itemLabel?.value||"",year:b.year?.value||"",poster:b.poster?.value||"",qid:b.item?.value?.split("/").pop()||"",description:b.itemDescription?.value||"",kind:type.kind,mediaType:type.mediaType};}).filter(x=>x.title);
   }catch{return [];}
@@ -3647,7 +3647,7 @@ async function wikidataDirectRelated(qid){
       '{ ?item wdt:P155 wd:'+qid+'. BIND("sequel" AS ?relation) } UNION '+
       '{ ?item wdt:P156 wd:'+qid+'. BIND("prequel" AS ?relation) } '+
       'OPTIONAL { ?item wdt:P577 ?date. } OPTIONAL { ?item wdt:P18 ?poster. } '+
-      'SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } }';
+      'SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } } LIMIT 100';
     const endpoint="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(sparql);
     const j=await safeJsonFetch(endpoint,12000);
     return (j?.results?.bindings||[]).map(b=>({
