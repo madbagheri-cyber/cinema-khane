@@ -99,11 +99,11 @@ test('small episode maps complete in the opening turn; large maps still yield in
   const fn = sourceBetween('function cinevaEnsureEpisodeMapInChunks(m,token,onDone){', 'function cinevaDetailRenderNow');
   function run(episodes) {
     const scheduled = [];
-    let completed = false;
     const modal = element('modal');
     modal.classList.add('open');
     const movie = { id: 7, status: 'watching', season: 1, episode: 1, watchedEpisodes: {} };
     const context = {
+      completed: false,
       movie,
       CINEVA_DETAIL_EPISODES_PER_CHUNK: 80,
       window: { __cinevaDetailRenderToken: 9, requestIdleCallback: callback => scheduled.push(callback) },
@@ -115,7 +115,7 @@ test('small episode maps complete in the opening turn; large maps still yield in
       invalidateWatchedEpisodeCount() {}
     };
     vm.runInNewContext(fn + '\ncinevaEnsureEpisodeMapInChunks(movie, 9, () => { completed = true; });', context);
-    return { movie, scheduled, completed };
+    return { movie, scheduled, get completed() { return context.completed; } };
   }
 
   const small = run(5);
