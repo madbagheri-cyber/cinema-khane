@@ -206,7 +206,7 @@ test('poster images wait for viewport proximity and share in-flight requests', a
   const context = {
     GRAD: ['gradient'], Image: FakeImage, IntersectionObserver: FakeObserver, window: {},
     esc: value => String(value ?? ''), imgSrc: value => value,
-    first, second, imagesBeforeIntersection: -1
+    first, second, images, imagesBeforeIntersection: -1
   };
   vm.runInNewContext(fn + `
     paintPoster(first, {title:'A',poster:'https://img.example/poster.jpg'}, 0);
