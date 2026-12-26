@@ -4585,7 +4585,36 @@ function archiveIdentityInfo(key, members=[]){
     const isPerson=members.length&&members.every(m=>/character|person|شخصیت/i.test(String(m.archiveType||m.collectionType||'')));    info={en:'نام انگلیسی در صورت تطبیق دقیق منبع تکمیل می‌شود',type:isCompany?'کمپانی / استودیو':isPerson?'آرشیو شخصیت':'مجموعه / فرنچایز (نیازمند بررسی محدوده)',scope:isCompany?'تمام آثار همان کمپانی/استودیو با تفکیک فرنچایزها و جهان‌های داستانی؛ بازیگر مشترک به‌تنهایی ملاک نیست.':rules?'آثار منطبق با عنوان مجموعه و روابط رسمی/داستانی آن؛ نتایج مشابه صرف حذف می‌شوند.':'آثار مستقیم، دنباله، پیش‌درآمد، اسپین‌آف و ارتباط‌های تأییدشده؛ اگر نام چندمعنایی باشد، محدوده با احتیاط بررسی می‌شود.',note:'نام انگلیسی و نوع آرشیو در صورت نبود داده قطعی، حدس زده نمی‌شوند؛ جستجو با نام‌های جایگزین و تطبیق عنوان/سال انجام می‌شود.'};
   }  const libCount=members.filter(x=>x.inLib).length, outside=members.filter(x=>!x.inLib).length;
   return `<details class="archive-identity-panel archive-identity-fold"><summary class="archive-identity-heading"><b>شناسه و محدوده این آرشیو</b><span>Archive Profile · باز/بسته</span></summary><div class="archive-identity-grid"><div><small>نام فارسی</small><strong>${esc(n)}</strong></div><div><small>نام انگلیسی</small><strong>${esc(info.en)}</strong></div><div><small>نوع آرشیو</small><strong>${esc(info.type)}</strong></div><div><small>محدوده جستجو</small><p>${esc(info.scope)}</p></div><div class="archive-identity-note"><small>قواعد تشخیص</small><p>${esc(info.note)}</p></div><div class="archive-identity-counts"><span>در لیست من: ${libCount.toLocaleString('fa-IR')}</span><span>پیشنهاد بیرونی: ${outside.toLocaleString('fa-IR')}</span></div></div></details>`;}
-async function openCollectionView(key){
+async function archiveSortCatalog(key,rows,mode){
+  const releaseValue=row=>String(row.releaseDate||row.date||row.m?.tmdbReleaseDate||((row.year||row.m?.year)?String(row.year||row.m?.year)+"-01-01":"9999-12-31"));
+  const releaseSort=(a,b)=>releaseValue(a).localeCompare(releaseValue(b))||String(a.title||"").localeCompare(String(b.title||""),"fa");
+  const release=[...rows].sort(releaseSort);
+  if(mode!=="story"&&mode!=="suggested")return {rows:release,storyAvailable:false,notice:"مرتب‌سازی بر اساس تاریخ انتشار ثبت‌شده."};
+  const relations=meta.archiveLifecycle?.[key]?.relations||[];
+  const byQid=new Map();
+  rows.forEach(row=>{const qid=String(row.m?.wikidataQid||row.qid||"");if(/^Q\d+$/.test(qid))byQid.set(qid,row);});
+  const outgoing=new Map(),indegree=new Map();
+  rows.forEach(row=>{const qid=String(row.m?.wikidataQid||row.qid||"");if(qid){outgoing.set(qid,new Set());indegree.set(qid,0);}});
+  let edgeCount=0;
+  relations.filter(edge=>edge.source==="wikidata-direct"&&edge.confidence==="verified"&&["prequel","sequel"].includes(edge.type)).forEach(edge=>{
+    let from=String(edge.from||""),to=String(edge.to||"");
+    if(edge.type==="prequel"){const swap=from;from=to;to=swap;}
+    if(!byQid.has(from)||!byQid.has(to)||from===to)return;
+    const set=outgoing.get(from);if(!set||set.has(to))return;
+    set.add(to);indegree.set(to,(indegree.get(to)||0)+1);edgeCount++;
+  });
+  if(!edgeCount)return {rows:release,storyAvailable:false,notice:mode==="story"?"ترتیب داستانی معتبر در منابع فعلی پیدا نشد؛ ترتیب انتشار نمایش داده می‌شود.":"ترتیب پیشنهادی فعلاً بر پایه تاریخ انتشار است؛ رابطه داستانی کافی ثبت نشده."};
+  const ready=[...indegree.entries()].filter(([,n])=>n===0).map(([qid])=>qid),ordered=[];
+  const sortReady=()=>ready.sort((a,b)=>releaseSort(byQid.get(a),byQid.get(b)));
+  while(ready.length){
+    sortReady();const qid=ready.shift(),row=byQid.get(qid);if(row)ordered.push(row);
+    for(const next of outgoing.get(qid)||[]){indegree.set(next,indegree.get(next)-1);if(indegree.get(next)===0)ready.push(next);}
+  }
+  if(ordered.length!==byQid.size)return {rows:release,storyAvailable:false,notice:"روابط داستانی منابع با هم تعارض دارند؛ ترتیب انتشار به‌عنوان جایگزین نمایش داده می‌شود."};
+  const orderedSet=new Set(ordered);
+  return {rows:[...ordered,...release.filter(row=>!orderedSet.has(row))],storyAvailable:true,notice:mode==="story"?"ترتیب داستانی بر اساس روابط جهت‌دار Wikidata؛ آثار بدون رابطه در انتهای فهرست آمده‌اند.":"ترتیب پیشنهادی از روابط داستانی معتبر و تاریخ انتشار برای آثار بدون رابطه استفاده می‌کند."};
+}
+function openCollectionView(key){
   if (window.__collMode === "hub" || !window.__collMode){    navPush("hub", () => openCollectionsHub("collections"));
   }
   window.__collMode = "view"; window.__collKey = key;
@@ -4593,7 +4622,9 @@ async function openCollectionView(key){
   setArchiveChrome(true);
   detailId = null;
 
-  const catalog = collectionCatalog(key);
+  const orderMode=localStorage.getItem(KEY+":archiveOrder:"+key)||"release";
+  const orderedCatalog=archiveSortCatalog(key,collectionCatalog(key),orderMode);
+  const catalog=orderedCatalog.rows;
   const inLib = catalog.filter(x => x.inLib);
   let missing = catalog.filter(x => !x.inLib);
   // Clean recommendations: collapse bilingual/title aliases and exclude any library item.
@@ -4639,6 +4670,13 @@ async function openCollectionView(key){
         <div class="af6-hero-copy"><span class="af6-eyebrow">PERSONAL CINEMA COLLECTION</span><h1>${titleText}</h1><p class="af6-desc">مجموعه‌ای از فیلم‌ها و سریال‌های انتخاب‌شده با حال‌وهوای مشترک.</p>
         <div class="af6-hero-buttons"><button type="button" class="af6-secondary" data-coll-refresh="${esc(key)}">⟳ به‌روزرسانی پیشنهادها</button></div></div>
     </section>
+    <div class="af6-order-toolbar" style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0;padding:10px 12px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.035)">
+      <b style="font-size:.82rem">ترتیب آثار:</b>
+      <button type="button" data-archive-order="release" class="af6-secondary \${orderMode==="release"?"active":""}">انتشار</button>
+      <button type="button" data-archive-order="story" class="af6-secondary \${orderMode==="story"?"active":""}">داستانی</button>
+      <button type="button" data-archive-order="suggested" class="af6-secondary \${orderMode==="suggested"?"active":""}">پیشنهادی</button>
+      <small style="flex-basis:100%;opacity:.72">\${esc(orderedCatalog.notice)}</small>
+    </div>
     ${archiveIdentityInfo(key,[...inLib,...missing])}
     <section class="af6-section af6-library-section" data-af6-section="library"><div class="af6-section-heading af6-library-heading"><div><h2>فیلم‌های لیست من</h2><span class="af6-section-kicker">YOUR COLLECTION PICKS</span></div></div>
       <div class="af6-library-grid density-${sgDens}" id="af6-library-grid">${libraryHTML||`<div class="af6-empty"><b>این مجموعه هنوز خالیه</b><p>فیلم‌ها و سریال‌های موردنظرت را به این مجموعه اضافه کن.</p><button class="af6-primary" data-manage-collection="${esc(key)}">شروع افزودن عنوان</button></div>`}</div><div class="af6-no-results" id="af6-no-results" hidden>با این فیلتر عنوانی پیدا نشد.</div></section>
@@ -4663,6 +4701,8 @@ async function openCollectionView(key){
   host.__af6Input=applyFilters;host.addEventListener("input",applyFilters);
   host.__af6Change=e=>{if(e.target.matches("#af6-status-filter,#af6-sort"))applyFilters();};host.addEventListener("change",host.__af6Change);
   host.__af6Handler=e=>{
+    const order=e.target.closest("[data-archive-order]");
+    if(order){const mode=order.dataset.archiveOrder||"release";try{localStorage.setItem(KEY+":archiveOrder:"+key,mode);}catch{}openCollectionView(key);return;}
     const rec=e.target.closest("[data-rec-density]");if(rec){const v=rec.dataset.recDensity||"medium",grid=host.querySelector("#sgGrid");try{localStorage.setItem(KEY+":recDensity",v);}catch{}if(grid){grid.classList.remove("rec-density-compact","rec-density-medium","rec-density-large");grid.classList.add("rec-density-"+v);}host.querySelectorAll("[data-rec-density]").forEach(b=>b.classList.toggle("active",b===rec));return;}
     const random=e.target.closest("[data-af6-random]");if(random){if(!inLib.length){toast("اول یک عنوان به این مجموعه اضافه کن");return;}const choice=inLib[Math.floor(Math.random()*inLib.length)];if(choice&&choice.m)openDetail(choice.m.id);return;}
   };
