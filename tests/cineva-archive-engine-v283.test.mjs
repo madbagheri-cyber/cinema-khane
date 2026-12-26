@@ -120,7 +120,7 @@ test('application wiring disables legacy auto-add and keeps archive discovery on
   assert.match(app, /mediaType/);
   assert.match(html, /id="op-coll" checked disabled/);
   const grouping = app.slice(app.indexOf('function buildLocalArchives'), app.indexOf('function autoLinkCollections'));
-  assert.doesNotMatch(grouping, /\\.(?:status|watchedAt|watchDate|rate)\\s*=/);
+  assert.doesNotMatch(grouping, /\.(?:status|watchedAt|watchDate|rate)\s*=/);
   assert.match(app, /عضویت‌های قبلی عمداً حذف یا بازنویسی نمی‌شوند/);
   assert.match(app, /async function archiveDiscoverCached\(item,progress,force=false\)/);
   assert.doesNotMatch(app, /data\.splice\(at,0,\.\.\.fresh\)/);
