@@ -108,11 +108,11 @@ test('hashchange does not reopen a detail page that is already open for the same
     $: () => modal,
     openDetail: id => calls.push(id)
   };
-  vm.runInNewContext(fn + '\\nfromHash();', context);
+  vm.runInNewContext(fn + '\nfromHash();', context);
   assert.deepEqual(calls, [], 'the hashchange caused by openDetail itself must not render the same title twice');
 
   context.detailId = 41;
-  vm.runInNewContext(fn + '\\nfromHash();', context);
+  vm.runInNewContext(fn + '\nfromHash();', context);
   assert.deepEqual(calls, [42], 'a genuinely different hash must still open its requested title');
 });
 
