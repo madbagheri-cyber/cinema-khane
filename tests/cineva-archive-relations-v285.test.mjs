@@ -26,5 +26,5 @@ test("similarity sources are never promoted to verified relations",()=>{
 test("v285 activation preserves existing PWA shell caches",()=>{
  const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
  assert.match(sw,/const VERSION = '285'/);
- assert.doesNotMatch(sw,/caches\\.delete\\(/);
+ assert.equal(sw.includes("caches.delete("),false);
 });
