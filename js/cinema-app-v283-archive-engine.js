@@ -4595,6 +4595,8 @@ function archiveIdentityInfo(key, members=[]){
   }  const libCount=members.filter(x=>x.inLib).length, outside=members.filter(x=>!x.inLib).length;
   return `<details class="archive-identity-panel archive-identity-fold"><summary class="archive-identity-heading"><b>شناسه و محدوده این آرشیو</b><span>Archive Profile · باز/بسته</span></summary><div class="archive-identity-grid"><div><small>نام فارسی</small><strong>${esc(n)}</strong></div><div><small>نام انگلیسی</small><strong>${esc(info.en)}</strong></div><div><small>نوع آرشیو</small><strong>${esc(info.type)}</strong></div><div><small>محدوده جستجو</small><p>${esc(info.scope)}</p></div><div class="archive-identity-note"><small>قواعد تشخیص</small><p>${esc(info.note)}</p></div><div class="archive-identity-counts"><span>در لیست من: ${libCount.toLocaleString('fa-IR')}</span><span>پیشنهاد بیرونی: ${outside.toLocaleString('fa-IR')}</span></div></div></details>`;}
 async function archiveSortCatalog(key,rows,mode){
+  const engine=window.CinevaArchiveRelationsV283;
+  if(engine?.sortArchiveRows)return engine.sortArchiveRows(rows,meta.archiveLifecycle?.[key]?.relations||[],mode);
   const releaseValue=row=>String(row.releaseDate||row.date||row.m?.tmdbReleaseDate||((row.year||row.m?.year)?String(row.year||row.m?.year)+"-01-01":"9999-12-31"));
   const releaseSort=(a,b)=>releaseValue(a).localeCompare(releaseValue(b))||String(a.title||"").localeCompare(String(b.title||""),"fa");
   const release=[...rows].sort(releaseSort);
