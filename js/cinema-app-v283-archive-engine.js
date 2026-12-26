@@ -5434,6 +5434,13 @@ function openArchivesPage(){
     grid.innerHTML = parts.join("");
   }
 
+  if(!grid.dataset.cinevaArchiveOpenBound){
+    grid.dataset.cinevaArchiveOpenBound="1";
+    grid.addEventListener("click",event=>{
+      const card=event.target.closest("[data-cai-arch]");
+      if(card?.dataset.caiArch){openCollectionView(card.dataset.caiArch);}
+    });
+  }
   host.hidden = false;
   host.style.display = "";
   document.body.classList.add("cineva-archives-isolated-active");
