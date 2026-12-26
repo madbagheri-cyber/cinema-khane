@@ -1434,7 +1434,7 @@ if (!window.__smartCloseBound){
 
 /* v281: close only the active movie detail surface when the main library tab changes. */
 function closeMovieDetailForNavigation(){
-  const hasMovieDetail = detailId !== null || /^#movie\\//.test(location.hash);
+  const hasMovieDetail = detailId !== null || /^#movie\//.test(location.hash);
   if (!hasMovieDetail) return false;
 
   /* Invalidate any staged detail rendering before hiding its surface. */
@@ -1447,7 +1447,7 @@ function closeMovieDetailForNavigation(){
   if (episodePage) episodePage.classList.remove("is-open");
   document.body.classList.remove("cineva-episode-page-open");
 
-  if (/^#movie\\//.test(location.hash)) {
+  if (/^#movie\//.test(location.hash)) {
     history.replaceState(null, "", location.pathname + location.search);
   }
   return true;
