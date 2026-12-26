@@ -3368,13 +3368,16 @@ const ARCHIVE_RELATION_TYPES = [
  "adaptation","side-story","animation-live-action","alternate-version","direct-story","shared-universe"
 ];
 function archiveClassifyCandidate(name,p){
- const src=String(p?.source||"").toLowerCase(), rel=String(p?.relationType||"").toLowerCase();
- if(/similar|recommendation|recommended|\brec\b|related/.test(src))return {relationType:"similarity-only",confidence:"similarity",eligible:false,evidence:"پیشنهاد/شباهت؛ رابطهٔ آرشیوی تأیید نشده"};
- if(/tmdb-collection|collection-id|wikidata-franchise|tmdb-franchise-search|tmdb-middle-earth-search/.test(src))return {relationType:(rel&&rel!=="unknown"?rel:"direct-story"),confidence:"verified",eligible:true,evidence:"عضویت در مجموعه/فرنچایز ثبت‌شده"};
- if(/series|spinoff|parent/.test(src)||ARCHIVE_RELATION_TYPES.includes(rel))return {relationType:(rel&&rel!=="unknown"?rel:"spin-off"),confidence:"probable",eligible:true,evidence:"رابطهٔ سری/اسپین‌آف از دادهٔ منبع"};
- if(/sequel|prequel|direct|related/.test(src))return {relationType:(rel&&rel!=="unknown"?rel:"direct-story"),confidence:"probable",eligible:true,evidence:"منبع رابطهٔ مستقیم را گزارش کرده"};
- return {relationType:rel||"unknown",confidence:"unverified",eligible:false,evidence:"منبع/نوع رابطه مشخص نیست"};
+ const engine=window.CinevaArchiveRelationsV283;
+ if(engine?.classifyCandidate)return engine.classifyCandidate(p||{});
+ const src=String(p?.source||"").toLowerCase();
+ if(/similar|recommendation|recommended|\brec\b|related|cinemeta|imdb-suggest/.test(src))return {relationType:"similarity-only",confidence:"similarity",eligible:false,autoGroup:false,evidence:"شباهت یا توصیه؛ رابطه اثبات نشده"};
+ if(src==="tmdb-collection" && /^\d+$/.test(String(p?.tmdbId||p?.id||"")) && /^\d+$/.test(String(p?.collectionId||"")))return {relationType:"direct-story",confidence:"verified",eligible:true,autoGroup:true,evidence:"شناسه مجموعه رسمی TMDB"};
+ if(src==="wikidata-franchise" && /^Q\d+$/.test(String(p?.qid||"")))return {relationType:"shared-universe",confidence:"probable",eligible:true,autoGroup:false,evidence:"ادعای فرنچایز در Wikidata"};
+ if(src==="wikidata-direct" && ["prequel","sequel"].includes(String(p?.relationType||"")))return {relationType:p.relationType,confidence:"probable",eligible:true,autoGroup:false,evidence:"رابطه جهت‌دار Wikidata"};
+ return {relationType:p?.relationType||"unknown",confidence:"tentative",eligible:false,autoGroup:false,evidence:"نیازمند تأیید بیشتر"};
 }
+
 function archiveEvidenceKey(p){return String(p?.source||"")+"|"+String(p?.tmdbId||p?.id||"")+"|"+normName(p?.title||p?.titleFa||"")+"|"+String(p?.year||"");}
 function archiveRegisterRelation(name,from,to,type,confidence,source,explanation){
  const rec=archiveRecord(name);rec.relations=rec.relations||[];
@@ -3506,48 +3509,29 @@ function normalizePosterUrl(p){
   return typeof https === "function" ? https(s) : s.replace(/^http:\/\//i,"https://");
 }
 function buildLocalArchives(){
-  let linked = 0;
-  meta.deletedArchives = meta.deletedArchives || {};
-  /* الف) فرنچایزهای شناخته‌شده — فقط اگر کاربر حذف عمدی نکرده */
-  ARCHIVE_RULES.forEach(rule => {
-    const n = cleanArchiveName(rule.name);
-    if (!n || meta.deletedArchives[n]) return;
-    const hits = data.filter(m => rule.re.test(itemSearchText(m)));
-    if (hits.length < 1) return;
-    hits.forEach(m => { if (putInArchive(m, n)) linked++; });
+  let linked=0;
+  meta.deletedArchives=meta.deletedArchives||{};
+  const engine=window.CinevaArchiveRelationsV283;
+  const groups=engine?.groupByVerifiedCollection
+    ? engine.groupByVerifiedCollection(data)
+    : (()=>{const map=new Map();data.forEach(m=>{const id=String(m.collectionId||"");if(!/^\d+$/.test(id))return;if(!map.has(id))map.set(id,[]);map.get(id).push(m);});return [...map.entries()].filter(([,items])=>items.length>=2).map(([collectionId,items])=>({collectionId,name:items.find(x=>x.collection)?.collection||"",items}));})();
+  groups.forEach(group=>{
+    const name=cleanArchiveName(group.name||"");
+    if(!name||meta.deletedArchives[name])return;
+    ensureArchiveName(name);
+    group.items.forEach(item=>{
+      if(putInArchive(item,name,true)){
+        linked++;
+        archiveRegisterRelation(name,"tmdb-collection:"+group.collectionId,String(item.tmdbId||item.id),"direct-story","verified","tmdb-collection","شناسه مجموعه مشترک TMDB: "+group.collectionId);
+      }
+    });
   });
-  /* ب) دنباله‌های هم‌نام در لیست (حداقل ۲ عنوان) */
-  const byStem = new Map();
-  data.forEach(m => {
-    const stem = sequelStem(m.title) || sequelStem(m.titleFa || "");
-    if (!stem || stem.length < 3) return;
-    if (!byStem.has(stem)) byStem.set(stem, []);
-    byStem.get(stem).push(m);
-  });
-  byStem.forEach((arr, stem) => {
-    if (arr.length < 2) return;
-    const nice = arr.slice().sort((a,b)=>Number(a.year||0)-Number(b.year||0))[0];
-    const name = cleanArchiveName((nice.titleFa || nice.title || stem).split(":")[0].trim());
-    if (!name || meta.deletedArchives[name]) return;
-    arr.forEach(m => { if (putInArchive(m, name)) linked++; });
-  });
-  /* ج) collectionId مشترک TMDB */
-  const byCid = new Map();
-  data.forEach(m => {
-    if (!m.collectionId) return;
-    const k = String(m.collectionId);
-    if (!byCid.has(k)) byCid.set(k, []);
-    byCid.get(k).push(m);
-  });
-  byCid.forEach(arr => {
-    if (arr.length < 2) return;
-    const name = cleanArchiveName(arr.map(x=>x.collection).find(Boolean) || (arr[0].titleFa||arr[0].title||"").split(":")[0].trim());
-    if (!name || meta.deletedArchives[name]) return;
-    arr.forEach(m => { if (putInArchive(m, name)) linked++; });
-  });
-  try{ saveMeta(); persist(); }catch{}
+  /* نام، عدد عنوان یا شباهت متنی به‌تنهایی دیگر عضویت خودکار ایجاد نمی‌کند.
+     عضویت‌های قبلی عمداً حذف یا بازنویسی نمی‌شوند. */
+  try{saveMeta();persist();}catch{}
   return linked;
 }
+
 function autoLinkCollections(){
   return buildLocalArchives();
 }
@@ -3588,6 +3572,9 @@ async function fetchCollectionPartsFor(m){
     m.collectionMembers = parts.map(x => `${faT[x.id]||x.title} (${(x.release_date||"").slice(0,4)||"—"})`);
     m._collectionParts = parts.map(x => ({
       id: x.id,
+      tmdbId: x.id,
+      collectionId: String(cid),
+      source: "tmdb-collection", relationType: "direct-story", confidence: "verified", evidence: "TMDB belongs_to_collection",
       title: x.title,
       titleFa: faT[x.id] || "",
       year: (x.release_date||"").slice(0,4),
@@ -3598,18 +3585,33 @@ async function fetchCollectionPartsFor(m){
     return m._collectionParts;
   }catch(e){ console.warn("fetchCollectionParts", e); return []; }
 }
-async function wikidataSearchTitle(title, kind){
+async function wikidataSearchTitle(title,kind,year){
   try{
-    const url=`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(title)}&language=en&uselang=en&format=json&origin=*`;
-    const j=await safeJsonFetch(url,10000); const hits=j?.search||[];
-    const wanted=hits.find(x=>/film|movie|television|series/i.test(x.description||""))||hits[0];
-    if(!wanted?.id)return null;
-    const entity=await safeJsonFetch(`https://www.wikidata.org/wiki/Special:EntityData/${wanted.id}.json`,10000);
-    const claims=entity?.entities?.[wanted.id]?.claims||{};
-    const getId=(p)=>claims[p]?.[0]?.mainsnak?.datavalue?.value?.id||"";
-    return {qid:wanted.id,franchise:getId("P179"),sequel:getId("P155"),followedBy:getId("P156"),prequel:getId("P156")};
+    const url="https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(title)+"&language=en&uselang=en&format=json&origin=*";
+    const j=await safeJsonFetch(url,10000),hits=j?.search||[];
+    const isTv=kind==="series";
+    const ranked=hits.map(hit=>{
+      const desc=String(hit.description||"");
+      const typeOk=isTv?/television|tv series|animated series/i.test(desc):/film|movie/i.test(desc);
+      const score=typeof titleMatchScore==="function"?titleMatchScore(hit.label||"",title):0;
+      return {hit,typeOk,score};
+    }).filter(x=>x.typeOk&&x.score>=88).sort((a,b)=>b.score-a.score);
+    if(!ranked.length)return null;
+    for(const row of ranked.slice(0,4)){
+      const qid=row.hit.id;
+      const entity=await safeJsonFetch("https://www.wikidata.org/wiki/Special:EntityData/"+qid+".json",10000);
+      const claims=entity?.entities?.[qid]?.claims||{};
+      const publication=claims.P577?.[0]?.mainsnak?.datavalue?.value?.time||"";
+      const entityYear=String(publication).match(/^\+?(\d{4})/)?.[1]||"";
+      if(year&&entityYear&&String(year)!==entityYear)continue;
+      const first=property=>claims[property]?.[0]?.mainsnak?.datavalue?.value?.id||"";
+      const relations=window.CinevaArchiveRelationsV283?.wikidataRelationEdges?.(qid,claims)||[];
+      return {qid,franchise:first("P179"),previousWork:first("P155"),nextWork:first("P156"),relations,year:entityYear};
+    }
+    return null;
   }catch{return null;}
 }
+
 async function wikidataFranchiseMembers(qid){
   if(!qid)return [];
   try{
@@ -3619,13 +3621,27 @@ async function wikidataFranchiseMembers(qid){
   }catch{return [];}
 }
 async function wikidataDirectRelated(qid){
-  if(!qid)return [];
+  if(!/^Q\d+$/.test(String(qid||"")))return [];
   try{
-    const sparql=`SELECT DISTINCT ?item ?itemLabel ?date ?poster WHERE { { wd:${qid} wdt:P155 ?item. } UNION { wd:${qid} wdt:P156 ?item. } UNION { ?item wdt:P155 wd:${qid}. } UNION { ?item wdt:P156 wd:${qid}. } OPTIONAL { ?item wdt:P577 ?date. } OPTIONAL { ?item wdt:P18 ?poster. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } }`;
-    const endpoint="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(sparql);const j=await safeJsonFetch(endpoint,12000);
-    return (j?.results?.bindings||[]).map(b=>({title:b.itemLabel?.value||"",year:b.date?.value?.slice(0,4)||"",poster:b.poster?.value||"",qid:b.item?.value?.split("/").pop()||"",kind:"related"})).filter(x=>x.title);
+    const sparql='SELECT DISTINCT ?item ?itemLabel ?date ?poster ?relation WHERE { '+
+      '{ wd:'+qid+' wdt:P155 ?item. BIND("prequel" AS ?relation) } UNION '+
+      '{ wd:'+qid+' wdt:P156 ?item. BIND("sequel" AS ?relation) } UNION '+
+      '{ ?item wdt:P155 wd:'+qid+'. BIND("sequel" AS ?relation) } UNION '+
+      '{ ?item wdt:P156 wd:'+qid+'. BIND("prequel" AS ?relation) } '+
+      'OPTIONAL { ?item wdt:P577 ?date. } OPTIONAL { ?item wdt:P18 ?poster. } '+
+      'SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } }';
+    const endpoint="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(sparql);
+    const j=await safeJsonFetch(endpoint,12000);
+    return (j?.results?.bindings||[]).map(b=>({
+      title:b.itemLabel?.value||"",year:b.date?.value?.slice(0,4)||"",
+      poster:b.poster?.value||"",qid:b.item?.value?.split("/").pop()||"",
+      kind:"related",source:"wikidata-direct",
+      relationType:b.relation?.value||"unknown",confidence:"probable",
+      evidence:"Wikidata P155/P156 جهت‌دار"
+    })).filter(x=>x.title&&/^Q\d+$/.test(x.qid));
   }catch{return [];}
 }
+
 // Strict recommendation poster gate: a candidate is accepted only after the actual image loads.
 const __recPosterCheckCache = new Map();
 function recommendationPosterLoads(url){
@@ -4007,12 +4023,12 @@ async function enrichCollectionByExternalSources(m,progress){
   let discovered=[];
   try{ discovered = await freeRelatedSearch(m, progress); }catch(e){ console.warn(e); }
   progress?.(`جستجوی وب‌داده برای ${name}`);
-  const wd=await wikidataSearchTitle(name,kind);
+  const wd=await wikidataSearchTitle(name,kind,m.year);
   if(wd?.franchise){
     progress?.(`مجموعهٔ Wikidata شناسایی شد: ${wd.franchise}`);
     discovered=(await wikidataFranchiseMembers(wd.franchise)).map(x=>({...x,source:"wikidata-franchise",relationType:"direct-story",confidence:"verified",evidence:"Wikidata franchise claim"}));
   }
-  if(wd?.qid){progress?.("بررسی ارتباط مستقیم دنباله/پیش‌درآمد در Wikidata");discovered=[...discovered,...(await wikidataDirectRelated(wd.qid)).map(x=>({...x,source:"wikidata-direct",relationType:"direct-story",confidence:"probable",evidence:"Wikidata sequel/prequel relation"}))];}
+  if(wd?.qid){progress?.("بررسی ارتباط مستقیم دنباله/پیش‌درآمد در Wikidata");discovered=[...discovered,...(await wikidataDirectRelated(wd.qid))];}
   try{discovered=[...discovered,...await expandSeriesSpinoffs(m,progress)];}catch{}
   try{discovered=[...discovered,...await fetchDeepRelated(m,progress)];}catch{}
   // مجموعه رسمی فیلم در TMDB
@@ -4056,7 +4072,7 @@ async function enrichCollectionByExternalSources(m,progress){
   const parts=[...unique.values()];
   for(let i=0;i<parts.length;i++){
     const p=parts[i];if(!p.poster&&!p.match?.poster)p.poster=await tmdbPosterFor(p.title,p.year,kind);
-    if(p.match){p.poster=p.poster||p.match.poster||"";if(p.match.collection!==m.collection&&m.collection)p.match.collection=m.collection;}
+    if(p.match){p.poster=p.poster||p.match.poster||"";}
     progress?.(`تکمیل پوستر و تطبیق ${i+1} از ${parts.length}: ${p.title}`);
   }
   if(parts.length){
