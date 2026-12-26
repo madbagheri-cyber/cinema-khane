@@ -668,15 +668,90 @@ const genresOf = m => Array.isArray(m.genres) ? m.genres : (m.genre ? [m.genre] 
 const addedOf = m => m.added || 0;
 
 /* ================= عکس ================= */
-function paintPoster(el, m, idx, loadImage = true){
-  el.innerHTML = `<span class="fallback">${esc((m.title||"?").charAt(0))}</span>`;
-  el.style.backgroundImage = GRAD[idx % GRAD.length];
-  const src = imgSrc(m.poster); if (!src || !loadImage) return;
-  if (src.startsWith("data:")){ el.style.backgroundImage = `url('${src}')`; el.querySelector(".fallback")?.remove(); return; }
-  const t = new Image();
-  t.onload = () => { el.style.backgroundImage = `url('${t.src}')`; el.querySelector(".fallback")?.remove(); };
-  t.onerror = () => { if (!t.dataset.retry){ t.dataset.retry = 1; t.src = "https://images.weserv.nl/?url=" + encodeURIComponent(src.replace(/^https?:\/\//,"")); } };
-  t.src = src;
+const posterLoadCache = new Map();
+let posterObserver = null;
+
+function resetPosterObserver(){
+  if(!posterObserver)return;
+  posterObserver.disconnect();
+  posterObserver=null;
+}
+function loadPosterImage(src){
+  if(posterLoadCache.has(src))return posterLoadCache.get(src);
+  const promise=new Promise(resolve=>{
+    const image=new Image();
+    let retried=false;
+    image.onload=()=>resolve(image.currentSrc||image.src||src);
+    image.onerror=()=>{
+      if(!retried){
+        retried=true;
+        const proxy="https://images.weserv.nl/?url="+encodeURIComponent(src.replace(/^https?:\\/\\//,""));
+        if(proxy!==image.src){image.src=proxy;return;}
+      }
+      resolve(null);
+    };
+    image.src=src;
+  });
+  posterLoadCache.set(src,promise);
+  promise.then(value=>{if(!value)posterLoadCache.delete(src);});
+  if(posterLoadCache.size>160){
+    const oldest=posterLoadCache.keys().next().value;
+    if(oldest!==src)posterLoadCache.delete(oldest);
+  }
+  return promise;
+}
+function applyPosterImage(el,src){
+  loadPosterImage(src).then(resolved=>{
+    if(!resolved||el.dataset.posterSrc!==src)return;
+    el.style.backgroundImage=`url("${String(resolved).replace(/"/g,"%22")}")`;
+    el.querySelector(".fallback")?.remove();
+    el.dataset.posterState="loaded";
+  }).catch(()=>{
+    if(el.dataset.posterSrc===src)el.dataset.posterState="error";
+  });
+}
+function observePoster(el,src){
+  if(typeof IntersectionObserver!=="function"){
+    el.dataset.posterState="loading";
+    applyPosterImage(el,src);
+    return;
+  }
+  if(!posterObserver){
+    posterObserver=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting)return;
+        const target=entry.target;
+        posterObserver?.unobserve(target);
+        const targetSrc=target.dataset.posterSrc;
+        if(targetSrc){
+          target.dataset.posterState="loading";
+          applyPosterImage(target,targetSrc);
+        }
+      });
+    },{rootMargin:"360px 0px"});
+  }
+  el.dataset.posterState="queued";
+  posterObserver.observe(el);
+}
+function paintPoster(el,m,idx,loadImage=true){
+  const src=imgSrc(m.poster);
+  const previous=el.dataset.posterSrc||"";
+  const state=el.dataset.posterState||"";
+  if(loadImage&&src&&src===previous&&["queued","loading","loaded"].includes(state))return;
+  el.innerHTML=`<span class="fallback">${esc((m.title||"?").charAt(0))}</span>`;
+  el.style.backgroundImage=GRAD[idx%GRAD.length];
+  delete el.dataset.posterSrc;
+  delete el.dataset.posterState;
+  if(!src||!loadImage)return;
+  if(src.startsWith("data:")||src.startsWith("blob:")){
+    el.style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;
+    el.querySelector(".fallback")?.remove();
+    el.dataset.posterSrc=src;
+    el.dataset.posterState="loaded";
+    return;
+  }
+  el.dataset.posterSrc=src;
+  observePoster(el,src);
 }
 
 /* ================= پیشرفت ================= */
@@ -1058,6 +1133,7 @@ function applyKindFilterToGrid(){
   return true;
 }
 function renderGridOnly(){
+  resetPosterObserver();
   const grid=$("grid"); if(!grid)return;
   if(tab==='issues'){
     const inc=incompleteList().filter(x=>kindFilter==='all'||x.m.kind===kindFilter).filter(x=>{if(!query)return true;const q=query.trim().toLowerCase(),m=x.m;return [m.title,m.titleFa,genresOf(m).join(' '),m.year,m.country,m.director,m.actors].join(' ').toLowerCase().includes(q);});
@@ -1077,6 +1153,7 @@ function renderGridOnly(){
 
 /* ================= رندر ================= */
 function render(){
+  resetPosterObserver();
   data.forEach(invalidateWatchedEpisodeCount);
   const homeView = document.querySelector("main");
   if (homeView) homeView.classList.toggle("cineva-home-view", tab === "all");
