@@ -3475,7 +3475,7 @@ function archiveExtrasStore(name, parts){
       map.set(k, {
       title, titleFa: p.titleFa||"", year: String(p.year||""),
       poster, rate: p.rate||"", kind: p.kind||"movie",
-      tmdbId: p.tmdbId||p.id||"", id: p.tmdbId||p.id||"", collectionId:String(p.collectionId||""), qid:p.qid||"", releaseDate:p.date||p.releaseDate||"", source: p.source||"web",
+      tmdbId: p.tmdbId||p.id||"", id: p.tmdbId||p.id||"", collectionId:String(p.collectionId||""), qid:p.qid||"", releaseDate:p.date||p.releaseDate||"", mediaType:p.mediaType||"", description:p.description||"", source: p.source||"web",
       relationType:classification.relationType,
       confidence:classification.confidence,
       evidence:p.evidence||classification.evidence, revivalEligible:classification.eligible, evidenceKey:archiveEvidenceKey(p),
@@ -3624,18 +3624,24 @@ async function wikidataSearchTitle(title,kind,year){
   }catch{return null;}
 }
 
+function wikidataMediaKind(description){
+  const d=String(description||"").toLowerCase();
+  const kind=/television|tv series|mini series|web series|animated series/.test(d)?"series":"movie";
+  const mediaType=/television special|tv special/.test(d)?"ویژه تلویزیونی":/documentary/.test(d)?"مستند":/animated|animation/.test(d)?"انیمیشن":kind==="series"?"سریال":/film|movie/.test(d)?"فیلم سینمایی":"اثر مرتبط";
+  return {kind,mediaType};
+}
 async function wikidataFranchiseMembers(qid){
   if(!qid)return [];
   try{
-    const sparql=`SELECT ?item ?itemLabel ?year ?poster WHERE { ?item wdt:P179 wd:${qid}. OPTIONAL { ?item wdt:P577 ?date. BIND(YEAR(?date) AS ?year) } OPTIONAL { ?item wdt:P18 ?poster. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } }`;
+    const sparql=`SELECT ?item ?itemLabel ?itemDescription ?year ?poster WHERE { ?item wdt:P179 wd:${qid}. OPTIONAL { ?item wdt:P577 ?date. BIND(YEAR(?date) AS ?year) } OPTIONAL { ?item wdt:P18 ?poster. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fa". } }`;
     const url="https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(sparql);
-    const j=await safeJsonFetch(url,12000);return (j?.results?.bindings||[]).map(b=>({title:b.itemLabel?.value||"",year:b.year?.value||"",poster:b.poster?.value||"",qid:b.item?.value?.split("/").pop()||""})).filter(x=>x.title);
+    const j=await safeJsonFetch(url,12000);return (j?.results?.bindings||[]).map(b=>{const type=wikidataMediaKind(b.itemDescription?.value||"");return {title:b.itemLabel?.value||"",year:b.year?.value||"",poster:b.poster?.value||"",qid:b.item?.value?.split("/").pop()||"",description:b.itemDescription?.value||"",kind:type.kind,mediaType:type.mediaType};}).filter(x=>x.title);
   }catch{return [];}
 }
 async function wikidataDirectRelated(qid){
   if(!/^Q\d+$/.test(String(qid||"")))return [];
   try{
-    const sparql='SELECT DISTINCT ?item ?itemLabel ?date ?poster ?relation WHERE { '+
+    const sparql='SELECT DISTINCT ?item ?itemLabel ?itemDescription ?date ?poster ?relation WHERE { '+
       '{ wd:'+qid+' wdt:P155 ?item. BIND("prequel" AS ?relation) } UNION '+
       '{ wd:'+qid+' wdt:P156 ?item. BIND("sequel" AS ?relation) } UNION '+
       '{ ?item wdt:P155 wd:'+qid+'. BIND("sequel" AS ?relation) } UNION '+
@@ -3647,7 +3653,7 @@ async function wikidataDirectRelated(qid){
     return (j?.results?.bindings||[]).map(b=>({
       title:b.itemLabel?.value||"",year:b.date?.value?.slice(0,4)||"",
       poster:b.poster?.value||"",qid:b.item?.value?.split("/").pop()||"",
-      kind:"related",source:"wikidata-direct",
+      ...wikidataMediaKind(b.itemDescription?.value||""),description:b.itemDescription?.value||"",source:"wikidata-direct",
       relationType:b.relation?.value||"unknown",confidence:"probable",
       evidence:"Wikidata P155/P156 جهت‌دار"
     })).filter(x=>x.title&&/^Q\d+$/.test(x.qid));
@@ -4515,7 +4521,7 @@ function collectionCatalog(key){
     const self = data.some(m => isSameLibraryTitle(p.title, p.titleFa, p.year, m.title, m.titleFa, m.year));
     if (self) return;
     const k="ext:"+(p.tmdbId||p.id||normName(p.title));
-    if(!map.has(k))map.set(k,{inLib:false,title:p.title,titleEn:p.title,titleFa:p.titleFa||"",year:p.year,poster:normalizePosterUrl(p.poster||""),status:"",rate:p.rate||"",kind:p.kind||"movie",collection:key,collectionId:p.collectionId||"",tmdbId:p.tmdbId||p.id||"",qid:p.qid||"",releaseDate:p.releaseDate||p.date||"",relationType:p.relationType||"unknown",confidence:p.confidence||"unverified",evidence:p.evidence||"",source:p.source||"unknown"});
+    if(!map.has(k))map.set(k,{inLib:false,title:p.title,titleEn:p.title,titleFa:p.titleFa||"",year:p.year,poster:normalizePosterUrl(p.poster||""),status:"",rate:p.rate||"",kind:p.kind||"movie",collection:key,collectionId:p.collectionId||"",tmdbId:p.tmdbId||p.id||"",qid:p.qid||"",releaseDate:p.releaseDate||p.date||"",mediaType:p.mediaType||"",description:p.description||"",relationType:p.relationType||"unknown",confidence:p.confidence||"unverified",evidence:p.evidence||"",source:p.source||"unknown"});
   });
   return [...map.values()].sort((a,b) => Number(a.year||9999)-Number(b.year||9999) || String(a.title).localeCompare(String(b.title)));
 }
@@ -4543,7 +4549,7 @@ function renderCollMember(row){
     titleLine = /[A-Za-z]/.test(String(en)) ? esc(en) : `<span class="sg-title-pending">Resolving English title…</span>`;
   }
   const year = row.year ? String(row.year) : (row.m && row.m.year ? String(row.m.year) : "");
-  const kind = (row.kind==="series" || (row.m && isSeries(row.m))) ? "سریال" : "فیلم";
+  const kind = row.mediaType || ((row.kind==="series" || (row.m && isSeries(row.m))) ? "سریال" : "فیلم");
   const relationLabels={prequel:"پیش‌درآمد",sequel:"دنباله", "spin-off":"اسپین‌آف","parent-original":"اثر مادر","remake-reboot":"بازسازی/ریبوت",crossover:"کراس‌اور",adaptation:"اقتباس","side-story":"داستان جانبی","animation-live-action":"انیمیشن/لایو اکشن","shared-universe":"جهان مشترک","franchise-membership":"عضو فرنچایز/سری","direct-story":"عضو مجموعه"};
   const confidenceLabels={verified:"تأییدشده",probable:"محتمل",tentative:"نیازمند بررسی",unverified:"نامطمئن",similarity:"صرفاً مشابه"};
   const sourceLabel=String(row.source||"").startsWith("tmdb")?"TMDB":String(row.source||"").startsWith("wikidata")?"Wikidata":String(row.source||"").startsWith("tvmaze")?"TVMaze":row.source||"نامشخص";
