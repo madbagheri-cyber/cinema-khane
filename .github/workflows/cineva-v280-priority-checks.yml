@@ -1,0 +1,27 @@
+name: CINÉVA v280 header and priority checks
+on:
+  pull_request:
+    paths:
+      - 'js/cinema-app-v280-priority-order.js'
+      - 'js/cineva-priority-drag-v280.js'
+      - 'css/cineva-global-header-priority-v280.css'
+      - 'index.html'
+      - 'sw.js'
+      - 'update.json'
+      - 'tests/cineva-detail-v272-isolated.test.mjs'
+      - 'tests/cineva-v280-priority-drag.test.mjs'
+      - '.github/workflows/cineva-v280-priority-checks.yml'
+jobs:
+  verify-v280:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse active application
+        run: node --check js/cinema-app-v280-priority-order.js
+      - name: Parse drag controller
+        run: node --check js/cineva-priority-drag-v280.js
+      - name: Run release and priority regression tests
+        run: node --test tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs
