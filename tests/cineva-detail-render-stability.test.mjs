@@ -80,7 +80,7 @@ test('openDetail commits fresh sections before returning and never clears visibl
       throw new Error('detail rendering was deferred instead of committed synchronously');
     }
   };
-  const openDetail = sourceBetween('function openDetail(id){', 'function closeDetail');
+  const openDetail = sourceBetween('function openDetail(id){', 'function refreshOneTitle(');
   vm.runInNewContext(openDetail + '\nopenDetail(1);', context);
 
   assert.equal(els['d-tags'].innerHTML, 'fresh tags');
@@ -101,6 +101,7 @@ test('small episode maps complete in the opening turn; large maps still yield in
     modal.classList.add('open');
     const movie = { id: 7, status: 'watching', season: 1, episode: 1, watchedEpisodes: {} };
     const context = {
+      movie,
       window: { __cinevaDetailRenderToken: 9, requestIdleCallback: callback => scheduled.push(callback) },
       detailId: 7,
       $: () => modal,
