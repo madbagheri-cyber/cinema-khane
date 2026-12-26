@@ -33,7 +33,7 @@ test('previous priority queue view remains available',()=>{
  assert.match(app,/queue:\(a,b\)=>\(a\.prio\s*\?\?\s*1e9\)-\(b\.prio\s*\?\?\s*1e9\)/);
 });
 test('v280 assets are loaded and precached with matching release metadata',()=>{
- assert.match(html,/cinema-app-v280-priority-order\.js\?v=281-close-detail-on-navigation/);
+ assert.match(html,/cinema-app-v281-close-detail-on-navigation\.js\?v=281-close-detail-on-navigation/);
  assert.match(html,/cineva-global-header-priority-v280\.css\?v=280-global-header-priority/);
  assert.match(html,/cineva-priority-drag-v280\.js\?v=280-priority-drag/);
  assert.match(sw,/const VERSION = '281'/);
