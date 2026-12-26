@@ -1,0 +1,20 @@
+name: CINÉVA v285 archive manager and discovery checks
+on:
+  push:
+    branches: [feature/cineva-archive-hub-v285]
+  pull_request:
+    branches: [main]
+jobs:
+  archive-v285:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse archive manager
+        run: node --check js/cineva-archive-hub-v285.js
+      - name: Parse archive relations
+        run: node --check js/cineva-archive-relations-v285.js
+      - name: Run archive classification tests
+        run: node --test tests/cineva-archive-relations-v285.test.mjs tests/cineva-archive-hub-v284.test.mjs tests/cineva-archive-engine-v283.test.mjs tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
