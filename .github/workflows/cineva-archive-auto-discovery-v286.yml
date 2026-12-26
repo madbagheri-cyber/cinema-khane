@@ -1,0 +1,18 @@
+name: CINÉVA v286 archive auto-discovery checks
+on:
+  push:
+    branches: [feature/cineva-archive-auto-discovery-v286]
+  pull_request:
+    branches: [main]
+jobs:
+  archive-v286:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse archive manager
+        run: node --check js/cineva-archive-hub-v286.js
+      - name: Run archive auto-discovery checks
+        run: node --test tests/cineva-archive-auto-discovery-v286.test.mjs tests/cineva-archive-relations-v285.test.mjs tests/cineva-archive-hub-v284.test.mjs tests/cineva-archive-engine-v283.test.mjs tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
