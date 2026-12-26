@@ -4063,7 +4063,7 @@ async function enrichCollectionByExternalSources(m,progress){
   // مجموعه رسمی فیلم در TMDB
   if(kind==="movie")try{
     const old=await fetchCollectionPartsFor(m);
-    discovered=[...discovered,...(old||[]).map(x=>({title:x.title,titleFa:x.titleFa,year:x.year,poster:x.poster,qid:"",id:x.id,tmdbId:x.id,collectionId:String(x.collectionId||m.collectionId||""),collectionName:x.collectionName||m.collection||"",kind:"movie",source:"tmdb-collection",relationType:"direct-story",confidence:"verified",evidence:"TMDB belongs_to_collection"}))];
+    discovered=[...discovered,...(old||[]).map(x=>({title:x.title,titleFa:x.titleFa,year:x.year,date:x.date||"",releaseDate:x.date||"",poster:x.poster,qid:"",id:x.id,tmdbId:x.id,collectionId:String(x.collectionId||m.collectionId||""),collectionName:x.collectionName||m.collection||"",kind:"movie",source:"tmdb-collection",relationType:"direct-story",confidence:"verified",evidence:"TMDB belongs_to_collection"}))];
   }catch{}
   // برای سریال: فقط آثار هم‌خانوادهٔ نام پایه از similar/recommendations + جستجوی اسپین‌آف
   if(kind==="series")try{
