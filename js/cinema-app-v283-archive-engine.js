@@ -2216,14 +2216,14 @@ function cinevaDetailRenderNow(m, st, token){
         (m.collection ? `<span class="chip">${esc(m.collection)}</span>` : "") +
         [...new Set(m.tags||[])].filter(t => !genresOf(m).includes(t)).slice(0,10).map(t => `<span class="chip" style="font-size:.72rem;padding:3px 10px;opacity:.8">#${esc(t)}</span>`).join("");
       const relatedList = Array.isArray(m.related) ? m.related : (m.related ? String(m.related).split(/[،,]/).map(x=>x.trim()).filter(Boolean) : []);
-      $("d-related").innerHTML = relatedList.length
+      $("d-related").innerHTML = `<button type="button" class="btn btn-ghost btn-mini" data-archive-discover-item="${m.id}">کشف مجموعه و آثار وابسته</button>` + (relatedList.length
         ? `<span class="chip" style="cursor:default;opacity:.9">🔗 مرتبط با</span>` + relatedList.map(title => {
             const hit = data.find(x => x.id !== m.id && (normName(x.title) === normName(title) || (x.titleFa && normName(x.titleFa) === normName(title))));
             return hit
               ? `<span class="chip" data-open-detail="${hit.id}">${esc(hit.titleFa || hit.title)}</span>`
               : `<span class="chip" style="cursor:default">${esc(title)}</span>`;
           }).join("")
-        : "";
+        : "");
     },
     () => {
       $("d-people").innerHTML =
@@ -4104,6 +4104,39 @@ async function refreshCollectionOnly(key){
     openCollectionView(key);
   }catch(err){console.error("collection scan",err);jobDone("coll","جستجوی مجموعه متوقف شد",3500);}
 }
+async function discoverForOpenedTitle(id){
+  const item=data.find(row=>Number(row.id)===Number(id));
+  if(!item)return;
+  jobStart("coll","کشف ارتباطات اثر",item.titleFa||item.title||"");
+  try{
+    const parts=await archiveDiscoverCached(item,msg=>jobUpdate("coll",msg,45))||[];
+    if(!parts.length){
+      jobDone("coll","رابطه معتبر یا پیشنهاد تازه‌ای پیدا نشد",3500);
+      toast("برای این اثر پیشنهاد تازه‌ای پیدا نشد");
+      return;
+    }
+    const existing=Object.keys(meta.collectionMemberships||{}).filter(name=>collectionHasItem(name,item)).map(cleanArchiveName);
+    const archiveName=cleanArchiveName(item.collection||(existing[0]||("آثار مرتبط با "+(item.titleFa||item.title))));
+    ensureArchiveName(archiveName);
+    if(item.collectionId)putInArchive(item,archiveName,true);
+    archiveExtrasStore(archiveName,parts);
+    buildLocalArchives();
+    try{persist();saveMeta();}catch{}
+    jobDone("coll",parts.length+" نامزد بررسی شد · پیشنهادها آماده‌اند",3000);
+    openCollectionView(archiveName);
+  }catch(error){
+    console.warn("discover opened title",error);
+    jobDone("coll","کشف ارتباطات ناموفق بود",3500);
+    toast("اتصال منابع یا دریافت ارتباطات با خطا روبه‌رو شد");
+  }
+}
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-archive-discover-item]");
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  discoverForOpenedTitle(button.dataset.archiveDiscoverItem);
+});
 async function archiveDiscoverCached(item,progress){
   const key=String(item.tmdbId||"")+"|"+(isSeries(item)?"series":"movie")+"|"+String(item.year||"")+"|"+normName(item.title||item.titleFa||"");
   meta.archiveDiscoveryCache=meta.archiveDiscoveryCache||{};
