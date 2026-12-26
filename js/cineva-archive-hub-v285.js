@@ -131,6 +131,7 @@ async function discoverByArchiveName(name){
  function chooseOne(rows,label){
   if(!rows.length)return null;
   if(rows.length===1)return rows[0];
+  if(Number.isFinite(rows[0]?.score)&&Number.isFinite(rows[1]?.score)&&rows[0].score-rows[1].score>=10)return rows[0];
   var list=rows.slice(0,4).map(function(x,i){return (i+1)+") "+label(x);}).join("\n");
   var answer=window.prompt("چند تطبیق معتبر برای «"+name+"» پیدا شد. لطفاً محدوده درست را انتخاب کن:\n"+list+"\nشماره گزینه را وارد کن؛ لغو یعنی فعلاً هیچ‌کدام انتخاب نشود.");
   var index=Number(answer)-1;
