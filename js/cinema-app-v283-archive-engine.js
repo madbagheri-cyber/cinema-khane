@@ -3603,7 +3603,7 @@ async function wikidataSearchTitle(title,kind,year){
       const claims=entity?.entities?.[qid]?.claims||{};
       const publication=claims.P577?.[0]?.mainsnak?.datavalue?.value?.time||"";
       const entityYear=String(publication).match(/^\+?(\d{4})/)?.[1]||"";
-      if(year&&entityYear&&String(year)!==entityYear)continue;
+      if(year&&String(year)!==entityYear)continue;
       const first=property=>claims[property]?.[0]?.mainsnak?.datavalue?.value?.id||"";
       const relations=window.CinevaArchiveRelationsV283?.wikidataRelationEdges?.(qid,claims)||[];
       return {qid,franchise:first("P179"),previousWork:first("P155"),nextWork:first("P156"),relations,year:entityYear};
@@ -4034,7 +4034,7 @@ async function enrichCollectionByExternalSources(m,progress){
   // مجموعه رسمی فیلم در TMDB
   if(kind==="movie")try{
     const old=await fetchCollectionPartsFor(m);
-    discovered=[...discovered,...(old||[]).map(x=>({title:x.title,titleFa:x.titleFa,year:x.year,poster:x.poster,qid:"",tmdbId:x.id,kind:"movie",source:"tmdb-collection"}))];
+    discovered=[...discovered,...(old||[]).map(x=>({title:x.title,titleFa:x.titleFa,year:x.year,poster:x.poster,qid:"",id:x.id,tmdbId:x.id,collectionId:String(x.collectionId||m.collectionId||""),kind:"movie",source:"tmdb-collection",relationType:"direct-story",confidence:"verified",evidence:"TMDB belongs_to_collection"}))];
   }catch{}
   // برای سریال: فقط آثار هم‌خانوادهٔ نام پایه از similar/recommendations + جستجوی اسپین‌آف
   if(kind==="series")try{
