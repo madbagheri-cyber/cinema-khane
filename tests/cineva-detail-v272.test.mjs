@@ -29,7 +29,7 @@ test('deferred detail work is cancelled or ignored when the user opens another t
 
 test('deferred renderer retains the full existing detail sections in staged tasks', () => {
   const deferred = source.slice(source.indexOf('function cinevaDetailRenderDeferred'), source.indexOf('function cinevaDetailScheduleDeferred'));
-  for (const feature of ['personChipsHTML(m)', 'resumeHTML(m)', 'mediaActionOptionsHTML(m)', 'cinevaPilePrime($("d-shots"))', 'ensureEpisodeMap(m)', 'episodeTrackerHTML(m)']) {
+  for (const feature of ['personChipsHTML(m)', 'resumeHTML(m)', 'mediaActionOptionsHTML(m)', 'cinevaPilePrime($("d-shots"))', 'cinevaEnsureEpisodeMapInChunks(m,token,', 'episodeTrackerHTML(m)']) {
     assert.ok(deferred.includes(feature), `existing detail feature remains: ${feature}`);
   }
   assert.match(deferred, /requestIdleCallback/);
@@ -42,4 +42,11 @@ test('poster enhancement loads only a distinct high-resolution URL instead of lo
   assert.match(cover, /hi===base/);
   assert.match(cover, /im\.src=hi/);
   assert.doesNotMatch(cover, /im\.src=base|apply\(base\)/);
+});
+
+test('large series episode maps are initialized in bounded idle chunks', () => {
+  assert.match(source, /CINEVA_DETAIL_EPISODES_PER_CHUNK=80/);
+  assert.match(source, /if\(seasonIndex<counts\.length\)\{schedule\(step\);return;\}/);
+  const deferred = source.slice(source.indexOf('function cinevaDetailRenderDeferred'), source.indexOf('function cinevaDetailScheduleDeferred'));
+  assert.doesNotMatch(deferred, /ensureEpisodeMap\(m\)/);
 });
