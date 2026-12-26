@@ -5491,8 +5491,8 @@ function openArchivesPage(){
     </article>`;
   });
   grid.innerHTML=parts.length?parts.join(""):`<section class="cai-empty"><div class="cai-empty-mark">✦</div><h2>هنوز آرشیوی نداری</h2><p>از کتابخانه‌ات یک مجموعه شخصی بساز یا ارتباط‌های معتبر عنوان‌ها را کشف کن.</p><div class="cai-empty-actions"><button type="button" class="cai-btn cai-btn-primary" data-cai="create">＋ ساخت اولین آرشیو</button><button type="button" class="cai-btn cai-btn-secondary" data-cai="discover">✦ کشف آرشیوها</button></div></section>`;
-  const search=host.querySelector("#cai-search");if(search&&search.value)search.dispatchEvent(new Event("input",{bubbles:true}));
   const noResults=host.querySelector("#cai-no-results");if(noResults)noResults.hidden=true;
+  const search=host.querySelector("#cai-search");if(search&&search.value)search.dispatchEvent(new Event("input",{bubbles:true}));
   host.hidden=false;host.style.display="";document.body.classList.add("cineva-archives-isolated-active");
 }
 
