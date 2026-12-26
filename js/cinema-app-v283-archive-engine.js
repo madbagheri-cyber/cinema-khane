@@ -3512,16 +3512,20 @@ function buildLocalArchives(){
   let linked=0;
   meta.deletedArchives=meta.deletedArchives||{};
   const engine=window.CinevaArchiveRelationsV283;
-  const groups=engine?.groupByVerifiedCollection
-    ? engine.groupByVerifiedCollection(data)
-    : (()=>{const map=new Map();data.forEach(m=>{const id=String(m.collectionId||"");if(!/^\d+$/.test(id))return;if(!map.has(id))map.set(id,[]);map.get(id).push(m);});return [...map.entries()].filter(([,items])=>items.length>=2).map(([collectionId,items])=>({collectionId,name:items.find(x=>x.collection)?.collection||"",items}));})();
+  const groups=engine?.groupByVerifiedCollection ? engine.groupByVerifiedCollection(data) : [];
   groups.forEach(group=>{
     const name=cleanArchiveName(group.name||"");
     if(!name||meta.deletedArchives[name])return;
     ensureArchiveName(name);
     group.items.forEach(item=>{
-      if(putInArchive(item,name,true)){
+      if(!collectionHasItem(name,item)){
+        collectionMemberAdd(name,item.id);
         linked++;
+        archiveRecord(name).history.push({action:"member-added",at:Date.now(),itemId:Number(item.id),source:group.groupType||"verified-provider-group"});
+      }
+      if(group.groupType==="wikidata-franchise"){
+        archiveRegisterRelation(name,String(item.wikidataQid||item.tmdbId||item.id),group.wikidataFranchiseQid,"shared-universe","verified","wikidata-franchise","عضویت مشترک در شناسه فرنچایز Wikidata "+group.wikidataFranchiseQid);
+      }else{
         archiveRegisterRelation(name,"tmdb-collection:"+group.collectionId,String(item.tmdbId||item.id),"direct-story","verified","tmdb-collection","شناسه مجموعه مشترک TMDB: "+group.collectionId);
       }
     });
@@ -3606,7 +3610,14 @@ async function wikidataSearchTitle(title,kind,year){
       if(year&&String(year)!==entityYear)continue;
       const first=property=>claims[property]?.[0]?.mainsnak?.datavalue?.value?.id||"";
       const relations=window.CinevaArchiveRelationsV283?.wikidataRelationEdges?.(qid,claims)||[];
-      return {qid,franchise:first("P179"),previousWork:first("P155"),nextWork:first("P156"),relations,year:entityYear};
+      const franchise=first("P179");
+      let franchiseName="";
+      if(franchise){
+        const labelData=await safeJsonFetch("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+encodeURIComponent(franchise)+"&props=labels&languages=fa|en&format=json&origin=*",8000);
+        const labels=labelData?.entities?.[franchise]?.labels||{};
+        franchiseName=labels.fa?.value||labels.en?.value||"";
+      }
+      return {qid,franchise,franchiseName,previousWork:first("P155"),nextWork:first("P156"),relations,year:entityYear};
     }
     return null;
   }catch{return null;}
@@ -4024,9 +4035,27 @@ async function enrichCollectionByExternalSources(m,progress){
   try{ discovered = await freeRelatedSearch(m, progress); }catch(e){ console.warn(e); }
   progress?.(`جستجوی وب‌داده برای ${name}`);
   const wd=await wikidataSearchTitle(name,kind,m.year);
+  if(wd?.qid){
+    m.wikidataQid=wd.qid;
+    if(wd.franchise){m.wikidataFranchiseQid=wd.franchise;m.wikidataFranchiseName=wd.franchiseName||"";}
+  }
   if(wd?.franchise){
-    progress?.(`مجموعهٔ Wikidata شناسایی شد: ${wd.franchise}`);
-    discovered=(await wikidataFranchiseMembers(wd.franchise)).map(x=>({...x,source:"wikidata-franchise",relationType:"direct-story",confidence:"verified",evidence:"Wikidata franchise claim"}));
+    progress?.(`مجموعهٔ Wikidata شناسایی شد: ${wd.franchiseName||wd.franchise}`);
+    const franchiseMembers=await wikidataFranchiseMembers(wd.franchise);
+    franchiseMembers.forEach(p=>{
+      if(!p.qid||!p.year)return;
+      const match=data.find(row=>String(row.year||"")===String(p.year)&&(
+        normName(row.title)===normName(p.title)||normName(row.titleFa)===normName(p.title)||
+        normName(row.title)===normName(p.titleFa)||normName(row.titleFa)===normName(p.titleFa)
+      ));
+      if(match){
+        match.wikidataQid=p.qid;
+        match.wikidataFranchiseQid=wd.franchise;
+        match.wikidataFranchiseName=wd.franchiseName||"";
+        p.match=match;
+      }
+    });
+    discovered=franchiseMembers.map(x=>({...x,source:"wikidata-franchise",relationType:"shared-universe",confidence:"probable",evidence:"Wikidata P179 series/franchise membership"}));
   }
   if(wd?.qid){progress?.("بررسی ارتباط مستقیم دنباله/پیش‌درآمد در Wikidata");discovered=[...discovered,...(await wikidataDirectRelated(wd.qid))];}
   try{discovered=[...discovered,...await expandSeriesSpinoffs(m,progress)];}catch{}
@@ -4116,7 +4145,7 @@ async function discoverForOpenedTitle(id){
       return;
     }
     const existing=Object.keys(meta.collectionMemberships||{}).filter(name=>collectionHasItem(name,item)).map(cleanArchiveName);
-    const archiveName=cleanArchiveName(item.collection||(existing[0]||("آثار مرتبط با "+(item.titleFa||item.title))));
+    const archiveName=cleanArchiveName(item.collection||item.wikidataFranchiseName||(existing[0]||("آثار مرتبط با "+(item.titleFa||item.title))));
     ensureArchiveName(archiveName);
     if(item.collectionId)putInArchive(item,archiveName,true);
     archiveExtrasStore(archiveName,parts);
@@ -4144,15 +4173,18 @@ async function archiveDiscoverCached(item,progress,force=false){
   if(!force&&cached&&Date.now()-Number(cached.at||0)<86400000&&Array.isArray(cached.parts)){
     item.collectionMembers=cached.collectionMembers||item.collectionMembers||[];
     item._collectionParts=cached.collectionParts||item._collectionParts||[];
+    if(cached.wikidataQid)item.wikidataQid=cached.wikidataQid;
+    if(cached.wikidataFranchiseQid)item.wikidataFranchiseQid=cached.wikidataFranchiseQid;
+    if(cached.wikidataFranchiseName)item.wikidataFranchiseName=cached.wikidataFranchiseName;
     progress?.("استفاده از کش معتبر");
     return cached.parts.map(x=>({...x}));
   }
   const parts=await enrichCollectionByExternalSources(item,progress)||[];
-  meta.archiveDiscoveryCache[key]={at:Date.now(),parts:parts.map(x=>({...x,match:undefined})),collectionMembers:item.collectionMembers||[],collectionParts:item._collectionParts||[]};
+  meta.archiveDiscoveryCache[key]={at:Date.now(),parts:parts.slice(0,30).map(x=>({...x,match:undefined})),collectionMembers:(item.collectionMembers||[]).slice(0,30),collectionParts:(item._collectionParts||[]).slice(0,30),wikidataQid:item.wikidataQid||"",wikidataFranchiseQid:item.wikidataFranchiseQid||"",wikidataFranchiseName:item.wikidataFranchiseName||""};
   const keys=Object.keys(meta.archiveDiscoveryCache);
-  if(keys.length>250){
+  if(keys.length>80){
     keys.sort((a,b)=>Number(meta.archiveDiscoveryCache[a]?.at||0)-Number(meta.archiveDiscoveryCache[b]?.at||0));
-    keys.slice(0,keys.length-250).forEach(k=>delete meta.archiveDiscoveryCache[k]);
+    keys.slice(0,keys.length-80).forEach(k=>delete meta.archiveDiscoveryCache[k]);
   }
   try{saveMeta();}catch{}
   return parts;
@@ -4240,6 +4272,7 @@ async function discoverAllCollections(){
           ...Object.keys(meta.collectionMemberships||{}).filter(n=>collectionHasItem(n,m)).map(cleanArchiveName)
         ].filter(Boolean));
         if(m.collectionId&&m.collection)names.add(cleanArchiveName(m.collection));
+        if(m.wikidataFranchiseName)names.add(cleanArchiveName(m.wikidataFranchiseName));
         for(const name of names){
           if(!name||meta.deletedArchives[name])continue;
           ensureArchiveName(name);
