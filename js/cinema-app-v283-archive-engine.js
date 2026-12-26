@@ -4162,7 +4162,6 @@ async function discoverForOpenedTitle(id){
   jobStart("coll","کشف ارتباطات اثر",item.titleFa||item.title||"");
   try{
     const parts=await archiveDiscoverCached(item,msg=>jobUpdate("coll",msg,45))||[];
-    registerVerifiedWikidataRelations(item.wikidataFranchiseName||item.collection||"",item,parts);
     if(!parts.length){
       jobDone("coll","رابطه معتبر یا پیشنهاد تازه‌ای پیدا نشد",3500);
       toast("برای این اثر پیشنهاد تازه‌ای پیدا نشد");
@@ -4170,6 +4169,7 @@ async function discoverForOpenedTitle(id){
     }
     const existing=Object.keys(meta.collectionMemberships||{}).filter(name=>collectionHasItem(name,item)).map(cleanArchiveName);
     const archiveName=cleanArchiveName(item.collection||item.wikidataFranchiseName||(existing[0]||("آثار مرتبط با "+(item.titleFa||item.title))));
+    registerVerifiedWikidataRelations(archiveName,item,parts);
     ensureArchiveName(archiveName);
     if(item.collectionId)putInArchive(item,archiveName,true);
     archiveExtrasStore(archiveName,parts);
@@ -4291,6 +4291,7 @@ async function discoverAllCollections(){
       jobUpdate("coll",(i+1)+" / "+list.length+" · "+label,Math.round((i+1)/Math.max(1,list.length)*84));
       try{
         const parts=await archiveDiscoverCached(m,msg=>jobUpdate("coll",label+" · "+msg,Math.round((i+1)/Math.max(1,list.length)*84)))||[];
+        registerVerifiedWikidataRelations("",m,parts);
         const names=new Set([
           cleanArchiveName(m.collection||""),
           cleanArchiveName(m.wikidataFranchiseName||""),
