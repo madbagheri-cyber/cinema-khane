@@ -16,6 +16,13 @@ test('recommendation and similarity results remain suggestions, never verified m
   assert.equal(tvmaze.eligible, false);
 });
 
+test('Wikidata P179 is labeled franchise membership, not automatically a shared universe', () => {
+  const result = classifyCandidate({ source: 'wikidata-franchise', qid: 'Q500', title: 'Middle-earth work' });
+  assert.equal(result.relationType, 'franchise-membership');
+  assert.equal(result.confidence, 'probable');
+  assert.equal(result.autoGroup, false);
+});
+
 test('only explicit TMDB collection evidence is eligible for verified local grouping', () => {
   const valid = classifyCandidate({ source: 'tmdb-collection', tmdbId: 42, collectionId: 7 });
   const incomplete = classifyCandidate({ source: 'tmdb-collection', tmdbId: 42 });
