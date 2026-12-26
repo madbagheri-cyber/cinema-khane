@@ -1,0 +1,20 @@
+name: CINÉVA v284 archive hub checks
+on:
+  push:
+    branches: [feature/cineva-archive-hub-v284]
+  pull_request:
+    branches: [main]
+jobs:
+  archive-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse active application
+        run: node --check js/cinema-app-v284-archive-hub.js
+      - name: Parse relation engine
+        run: node --check js/cineva-archive-relations-v283.js
+      - name: Run archive and regression tests
+        run: node --test tests/cineva-archive-hub-v284.test.mjs tests/cineva-archive-engine-v283.test.mjs tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
