@@ -10783,25 +10783,28 @@ async function enrichMovieMetaCore(item, opts={}){
  }catch(e){console.warn('movie enrichment',e);item.metaError='دریافت اطلاعات کامل ناموفق بود';item.metaLoading=false;if(pending===item){renderMoviePreview(item);syncTargetMetaFields(item);}return false;}
 }
 
-/* افزودن خودکار فیلم‌های دیگر مجموعه به لیست تماشا */
+/* v283: آثار کشف‌شده فقط پیشنهاد می‌شوند و هرگز خودکار وارد کتابخانه/صف نمی‌شوند. */
 async function addCollectionParts(saved,source){
- if(prefs.autoCollection===false){ delete source._parts; delete saved._parts; return; }
- const parts=(source._parts||[]).filter(p=>p.id!==saved.tmdbId);
- delete source._parts;delete saved._parts;
- if(!parts.length||!tmKey())return;
- const today=new Date().toISOString().slice(0,10),fresh=[];
- parts.forEach((p,i)=>{
-  if(!p.date||p.date>today)return;
-  if(data.some(x=>x.tmdbId===p.id||(normName(x.title)===normName(p.title)&&String(x.year||'')===String(p.year))))return;
-  fresh.push({id:Date.now()+i+1,kind:'movie',status:'watchlist',added:Date.now(),title:p.title,titleFa:/[\u0600-\u06ff]/.test(p.titleFa||'')?p.titleFa:'',year:p.year,poster:p.poster,genres:p.genres||[],country:'',rate:p.rate,myRate:0,desc:'',actors:'',director:'',tags:[],autoTags:[],collection:saved.collection,collectionId:saved.collectionId,collectionMembers:saved.collectionMembers,tmdbId:p.id,season:1,episode:1,totalSeasons:0,totalEpisodes:0,progress:0,watchedEpisodes:{},seasonCounts:[],seasonDates:[]});
- });
- if(!fresh.length)return;
- const at=Math.max(0,data.findIndex(x=>x.id===saved.id))+1;
- data.splice(at,0,...fresh);persist();render();
- toast(`${fresh.length} فیلم دیگر از «${saved.collection}» به لیست تماشا اضافه شد ✓`);
- for(const f of fresh){try{await enrichMovieMeta(f,{silent:true,skipCollection:true,timeout:12000});}catch{}try{await addShotsFor(f);}catch{}persist();}
- render();
+  const parts=(source?._parts||[]).filter(p=>String(p.id||"")!==String(saved?.tmdbId||""));
+  if(source)delete source._parts;
+  if(saved)delete saved._parts;
+  if(!saved||!parts.length)return;
+  const name=cleanArchiveName(saved.collection||"");
+  if(!name)return;
+  if(saved.collectionId)putInArchive(saved,name,true);
+  ensureArchiveName(name);
+  archiveExtrasStore(name,parts.map(p=>({
+    title:p.title,titleFa:p.titleFa||"",year:String(p.year||""),
+    poster:p.poster||"",rate:p.rate||"",kind:"movie",
+    tmdbId:p.id||p.tmdbId||"",id:p.id||p.tmdbId||"",
+    collectionId:String(saved.collectionId||""),
+    source:"tmdb-collection",relationType:"direct-story",
+    confidence:"verified",evidence:"عضویت در همان شناسه مجموعه TMDB"
+  })));
+  try{saveMeta();persist();}catch{}
+  toast(parts.length+" اثر مرتبط به پیشنهادهای آرشیو اضافه شد؛ چیزی به صف تماشا افزوده نشد.");
 }
+
 /* Keep the Incomplete screen synchronized during global refreshes. This only re-renders
    the current computed list; it does not launch a second search/repair pass. */
 function updateIssuesBadge(){
