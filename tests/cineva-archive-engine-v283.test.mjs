@@ -6,11 +6,14 @@ import { classifyCandidate, groupByVerifiedCollection, wikidataRelationEdges, ex
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('recommendation and similarity results remain suggestions, never verified membership', () => {
-  for (const source of ['tmdb-recommendations', 'tmdb-similar', 'tvmaze-related']) {
+  for (const source of ['tmdb-recommendations', 'tmdb-similar']) {
     const result = classifyCandidate({ source, tmdbId: 42, title: 'Candidate' });
     assert.equal(result.eligible, false, source);
     assert.equal(result.autoGroup, false, source);
   }
+  const tvmaze = classifyCandidate({ source: 'tvmaze-related', title: 'Candidate' });
+  assert.equal(tvmaze.confidence, 'tentative');
+  assert.equal(tvmaze.eligible, false);
 });
 
 test('only explicit TMDB collection evidence is eligible for verified local grouping', () => {
