@@ -3365,7 +3365,7 @@ const ARCHIVE_LAW_CATALOG = [
 ];
 const ARCHIVE_RELATION_TYPES = [
  "prequel","sequel","spin-off","parent-original","remake-reboot","crossover",
- "adaptation","side-story","animation-live-action","alternate-version","direct-story","shared-universe"
+ "adaptation","side-story","animation-live-action","alternate-version","direct-story","shared-universe","franchise-membership"
 ];
 function archiveClassifyCandidate(name,p){
  const engine=window.CinevaArchiveRelationsV283;
