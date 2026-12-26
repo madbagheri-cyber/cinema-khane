@@ -105,6 +105,7 @@ test('small episode maps complete in the opening turn; large maps still yield in
     const movie = { id: 7, status: 'watching', season: 1, episode: 1, watchedEpisodes: {} };
     const context = {
       movie,
+      CINEVA_DETAIL_EPISODES_PER_CHUNK: 80,
       window: { __cinevaDetailRenderToken: 9, requestIdleCallback: callback => scheduled.push(callback) },
       detailId: 7,
       $: () => modal,
