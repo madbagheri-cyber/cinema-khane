@@ -101,7 +101,7 @@ test('provider identity matching never falls back to title-only fuzzy matching',
 });
 
 test('application wiring disables legacy auto-add and keeps archive discovery on the current app bundle', () => {
-  const app = read('js/cinema-app-v283-archive-engine.js');
+  const app = read('js/cinema-app-v284-archive-hub.js');
   const html = read('index.html');
   const sw = read('sw.js');
   const update = JSON.parse(read('update.json'));
@@ -124,9 +124,9 @@ test('application wiring disables legacy auto-add and keeps archive discovery on
   assert.match(app, /عضویت‌های قبلی عمداً حذف یا بازنویسی نمی‌شوند/);
   assert.match(app, /async function archiveDiscoverCached\(item,progress,force=false\)/);
   assert.doesNotMatch(app, /data\.splice\(at,0,\.\.\.fresh\)/);
-  assert.match(html, /cinema-app-v283-archive-engine\.js\?v=283-archive-engine/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
   assert.match(html, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
-  assert.match(sw, /const VERSION = '283'/);
+  assert.match(sw, /const VERSION = '284'/);
   assert.match(sw, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
-  assert.equal(update.version, '283');
+  assert.equal(update.version, '284');
 });

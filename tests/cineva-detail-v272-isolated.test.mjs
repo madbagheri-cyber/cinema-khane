@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const app = read('js/cinema-app-v283-archive-engine.js');
+const app = read('js/cinema-app-v284-archive-hub.js');
 const html = read('index.html');
 const sw = read('sw.js');
 const update = JSON.parse(read('update.json'));
@@ -32,15 +32,15 @@ test('poster loading remains viewport-aware and request-deduplicated', () => {
 });
 
 test('HTML loads the active application bundle, watchlist assets, and v283 archive engine and v282 download finder', () => {
-  assert.match(html, /cinema-app-v283-archive-engine\.js\?v=283-archive-engine/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
   assert.match(html, /cineva-watchlist-page-v279\.css\?v=279-watchlist-page/);
   assert.match(html, /cineva-watchlist-page-v279\.js\?v=279-watchlist-page/);
   assert.doesNotMatch(html, /cinema-app-v271\.js/);
 });
 
 test('service worker uses the current release and precaches active assets', () => {
-  assert.match(sw, /const VERSION = '283'/);
-  assert.match(sw, /cinema-app-v283-archive-engine\.js\?v=283-archive-engine/);
+  assert.match(sw, /const VERSION = '284'/);
+  assert.match(sw, /cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
   assert.ok(html.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-watchlist-page-v279.css?v=279-watchlist-page'));
@@ -49,8 +49,8 @@ test('service worker uses the current release and precaches active assets', () =
 });
 
 test('release metadata preserves previous features and identifies v283 archive engine and v282 download finder', () => {
-  assert.equal(update.version, '283');
-  assert.equal(update.name, 'سینوا 283');
+  assert.equal(update.version, '284');
+  assert.equal(update.name, 'سینوا 284');
   assert.ok(update.notes.includes('قرار است تماشا کنم'));
   assert.ok(update.notes.includes('اطلاعات و سایر قابلیت‌ها حفظ شده‌اند'));
   assert.ok(update.notes.includes('جست‌وجوی عنوان دقیق'));
