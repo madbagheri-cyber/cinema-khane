@@ -185,7 +185,7 @@ test('small episode maps complete in the opening turn; large maps still yield in
 
 
 
-test('poster images wait for proximity to the viewport and share in-flight requests', async () => {
+test('poster images wait for viewport proximity and share in-flight requests', async () => {
   const fn = sourceBetween('/* ================= عکس ================= */', '/* ================= پیشرفت ================= */');
   const images = [];
   class FakeImage {
@@ -205,16 +205,19 @@ test('poster images wait for proximity to the viewport and share in-flight reque
   const first = makePoster(), second = makePoster();
   const context = {
     GRAD: ['gradient'], Image: FakeImage, IntersectionObserver: FakeObserver, window: {},
-    esc: value => String(value ?? ''), imgSrc: value => value
+    esc: value => String(value ?? ''), imgSrc: value => value,
+    first, second, imagesBeforeIntersection: -1
   };
   vm.runInNewContext(fn + `
     paintPoster(first, {title:'A',poster:'https://img.example/poster.jpg'}, 0);
     paintPoster(second, {title:'B',poster:'https://img.example/poster.jpg'}, 1);
+    imagesBeforeIntersection = images.length;
     posterObserver.callback([
       {isIntersecting:true,target:first},
       {isIntersecting:true,target:second}
     ]);
-  `, { ...context, first, second });
+  `, context);
+  assert.equal(context.imagesBeforeIntersection, 0, 'offscreen posters must not start network requests');
   assert.equal(images.length, 1, 'same poster URL should create only one image request');
   images[0].onload();
   await new Promise(resolve => setImmediate(resolve));
