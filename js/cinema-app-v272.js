@@ -1997,30 +1997,30 @@ function cinevaDetailRenderDeferred(m, st, token){
   const isCurrent=()=>token===window.__cinevaDetailRenderToken && Number(detailId)===Number(m.id) && $("modal")?.classList.contains("open");
   const tasks=[
     () => {
-      $("d-tags").innerHTML = \`<span class="tag \${st.cls}">\${st.label}</span>\` +
-        (progressOf(m) > 0 ? \`<span class="chip">\${progressOf(m)}٪</span>\` : "") +
-        genresOf(m).map(g => \`<span class="chip">\${esc(g)}</span>\`).join("") +
-        (m.collection ? \`<span class="chip">\${esc(m.collection)}</span>\` : "") +
-        [...new Set(m.tags||[])].filter(t => !genresOf(m).includes(t)).slice(0,10).map(t => \`<span class="chip" style="font-size:.72rem;padding:3px 10px;opacity:.8">#\${esc(t)}</span>\`).join("");
+      $("d-tags").innerHTML = `<span class="tag ${st.cls}">${st.label}</span>` +
+        (progressOf(m) > 0 ? `<span class="chip">${progressOf(m)}٪</span>` : "") +
+        genresOf(m).map(g => `<span class="chip">${esc(g)}</span>`).join("") +
+        (m.collection ? `<span class="chip">${esc(m.collection)}</span>` : "") +
+        [...new Set(m.tags||[])].filter(t => !genresOf(m).includes(t)).slice(0,10).map(t => `<span class="chip" style="font-size:.72rem;padding:3px 10px;opacity:.8">#${esc(t)}</span>`).join("");
       const relatedList = Array.isArray(m.related) ? m.related : (m.related ? String(m.related).split(/[،,]/).map(x=>x.trim()).filter(Boolean) : []);
       $("d-related").innerHTML = relatedList.length
-        ? \`<span class="chip" style="cursor:default;opacity:.9">🔗 مرتبط با</span>\` + relatedList.map(title => {
+        ? `<span class="chip" style="cursor:default;opacity:.9">🔗 مرتبط با</span>` + relatedList.map(title => {
             const hit = data.find(x => x.id !== m.id && (normName(x.title) === normName(title) || (x.titleFa && normName(x.titleFa) === normName(title))));
             return hit
-              ? \`<span class="chip" data-open-detail="\${hit.id}">\${esc(hit.titleFa || hit.title)}</span>\`
-              : \`<span class="chip" style="cursor:default">\${esc(title)}</span>\`;
+              ? `<span class="chip" data-open-detail="${hit.id}">${esc(hit.titleFa || hit.title)}</span>`
+              : `<span class="chip" style="cursor:default">${esc(title)}</span>`;
           }).join("")
         : "";
     },
     () => {
       $("d-people").innerHTML =
         personChipsHTML(m) +
-        ((() => { const dates = typeof watchDatesOf === "function" ? watchDatesOf(m) : (m.rewatch||[]); const n = typeof watchCountOf === "function" ? watchCountOf(m) : dates.length; return n ? \`<span class="chip">تعداد تماشا: \${n.toLocaleString("fa-IR")}\${dates.length ? " · " + esc(dates.join("، ")) : ""}</span>\` : ""; })()) +
-        (m.date ? \`<span class="chip">📅 \${esc(m.date)}\${m.withWhom?" با "+esc(m.withWhom):""}</span>\` : "") +
-        (m.awards ? \`<div class="note" style="margin-top:10px"><b>🏆 جوایز و افتخارات</b><div>\${esc(m.awards)}</div></div>\` : "") +
-        (m.imdbRank ? \`<span class="chip">⭐ رتبه IMDb Top 250: \${esc(m.imdbRank)}</span>\` : "") +
+        ((() => { const dates = typeof watchDatesOf === "function" ? watchDatesOf(m) : (m.rewatch||[]); const n = typeof watchCountOf === "function" ? watchCountOf(m) : dates.length; return n ? `<span class="chip">تعداد تماشا: ${n.toLocaleString("fa-IR")}${dates.length ? " · " + esc(dates.join("، ")) : ""}</span>` : ""; })()) +
+        (m.date ? `<span class="chip">📅 ${esc(m.date)}${m.withWhom?" با "+esc(m.withWhom):""}</span>` : "") +
+        (m.awards ? `<div class="note" style="margin-top:10px"><b>🏆 جوایز و افتخارات</b><div>${esc(m.awards)}</div></div>` : "") +
+        (m.imdbRank ? `<span class="chip">⭐ رتبه IMDb Top 250: ${esc(m.imdbRank)}</span>` : "") +
         (archiveMembershipHTML(m));
-      if($("d-people")) $("d-people").innerHTML = \`<details class="cineva-accordion cineva-people-accordion"><summary><span class="cineva-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6m2 3c2 .8 3 2.5 3 5"/></svg></span><span>کارگردان و بازیگران</span><svg class="cineva-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cineva-accordion-content">\${$("d-people").innerHTML}</div></details>\`;
+      if($("d-people")) $("d-people").innerHTML = `<details class="cineva-accordion cineva-people-accordion"><summary><span class="cineva-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6m2 3c2 .8 3 2.5 3 5"/></svg></span><span>کارگردان و بازیگران</span><svg class="cineva-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><div class="cineva-accordion-content">${$("d-people").innerHTML}</div></details>`;
       try{ ensurePersonPhotos(m); }catch{}
     },
     () => {
@@ -2033,7 +2033,7 @@ function cinevaDetailRenderDeferred(m, st, token){
       cinevaPilePrime($("d-shots"));
     },
     () => {
-      $("d-eps").innerHTML = isSeries(m) ? \`<div class="note">\${m.status === "watching" ? \`الان این‌جایی: فصل <b>\${m.season||1}</b> قسمت <b>\${m.episode||1}</b> • \` : ""}\${m.totalSeasons ? \`فصل‌های موجود: <b>\${m.totalSeasons}</b> • \` : ""}\${m.totalEpisodes ? \`قسمت‌های منتشرشده/ثبت‌شده: <b>\${m.totalEpisodes}</b> • \` : ""}\${m.nextAir ? \`قسمت بعدی: <b>\${esc(m.nextAir)}</b>\${m.nextAirName?\` — \${esc(m.nextAirName)}\`:""}\${m.nextAirSeason?\` (فصل \${m.nextAirSeason}، قسمت \${m.nextAirEpisode})\`: ""}\` : \`تاریخ قسمت بعد هنوز اعلام/دریافت نشده\`}</div>\` : "";
+      $("d-eps").innerHTML = isSeries(m) ? `<div class="note">${m.status === "watching" ? `الان این‌جایی: فصل <b>${m.season||1}</b> قسمت <b>${m.episode||1}</b> • ` : ""}${m.totalSeasons ? `فصل‌های موجود: <b>${m.totalSeasons}</b> • ` : ""}${m.totalEpisodes ? `قسمت‌های منتشرشده/ثبت‌شده: <b>${m.totalEpisodes}</b> • ` : ""}${m.nextAir ? `قسمت بعدی: <b>${esc(m.nextAir)}</b>${m.nextAirName?` — ${esc(m.nextAirName)}`:""}${m.nextAirSeason?` (فصل ${m.nextAirSeason}، قسمت ${m.nextAirEpisode})`: ""}` : `تاریخ قسمت بعد هنوز اعلام/دریافت نشده`}</div>` : "";
       if(isSeries(m)){
         ensureEpisodeMap(m);
         m.progress = seriesProgress(m);
@@ -2042,8 +2042,8 @@ function cinevaDetailRenderDeferred(m, st, token){
     },
     () => {
       $("d-note").innerHTML =
-        (m.quote ? \`<div class="field"><label>نقل‌قول</label><small>« \${esc(m.quote)} »</small></div>\` : "") +
-        (m.note ? \`<div class="field"><label>یادداشت</label><small>\${esc(m.note)}</small></div>\` : "");
+        (m.quote ? `<div class="field"><label>نقل‌قول</label><small>« ${esc(m.quote)} »</small></div>` : "") +
+        (m.note ? `<div class="field"><label>یادداشت</label><small>${esc(m.note)}</small></div>` : "");
     }
   ];
   const runNext=()=>{
@@ -2086,16 +2086,16 @@ function openDetail(id){
   paintPoster($("d-poster"), m, data.indexOf(m));
   detailCover(m);
   const detailBox=$("modal")?.querySelector(".box.detail");
-  if(detailBox) detailBox.style.setProperty("--cineva-detail-backdrop",m.poster?\`url("\${String(imgSrc(m.poster)).replace(/"/g,"%22")}")\`:"none");
+  if(detailBox) detailBox.style.setProperty("--cineva-detail-backdrop",m.poster?`url("${String(imgSrc(m.poster)).replace(/"/g,"%22")}")`:"none");
   $("d-title").innerHTML = ttl(m);
-  if ($("d-kicker")) $("d-kicker").innerHTML = \`<span class="k-pill \${st.cls}">\${st.icon} \${st.label}</span>\` +
-    (isSeries(m) ? \`<span class="k-pill muted">سریال</span>\` : \`<span class="k-pill muted">فیلم</span>\`) +
-    (m.fav ? \`<span class="k-pill fav">محبوب</span>\` : "");
+  if ($("d-kicker")) $("d-kicker").innerHTML = `<span class="k-pill ${st.cls}">${st.icon} ${st.label}</span>` +
+    (isSeries(m) ? `<span class="k-pill muted">سریال</span>` : `<span class="k-pill muted">فیلم</span>`) +
+    (m.fav ? `<span class="k-pill fav">محبوب</span>` : "");
   $("d-meta").innerHTML =
-    (m.year || m.releaseDate ? \`<span class="m-chip">\${esc(yearWithJalali(m))}</span>\` : "") +
-    (m.country ? \`<span class="m-chip">\${esc(m.country)}</span>\` : "") +
-    (m.runtime ? \`<span class="m-chip">\${esc(m.runtime)} دقیقه</span>\` : "") +
-    (m.myRate ? \`<span class="m-chip mine">امتیاز من \${esc(m.myRate)}</span>\` : "");
+    (m.year || m.releaseDate ? `<span class="m-chip">${esc(yearWithJalali(m))}</span>` : "") +
+    (m.country ? `<span class="m-chip">${esc(m.country)}</span>` : "") +
+    (m.runtime ? `<span class="m-chip">${esc(m.runtime)} دقیقه</span>` : "") +
+    (m.myRate ? `<span class="m-chip mine">امتیاز من ${esc(m.myRate)}</span>` : "");
   const rateBox = $("d-rate-box") || (() => {
     const el = document.createElement("div"); el.id = "d-rate-box"; el.className = "d-rate-box";
     const meta = $("d-meta"); if (meta && meta.parentNode) meta.parentNode.insertBefore(el, meta.nextSibling);
@@ -2103,7 +2103,7 @@ function openDetail(id){
   })();
   if (rateBox){
     rateBox.style.display = "";
-    rateBox.innerHTML = m.rate ? \`<span class="d-rate-val">★ \${esc(String(m.rate))}</span>\` : "";
+    rateBox.innerHTML = m.rate ? `<span class="d-rate-val">★ ${esc(String(m.rate))}</span>` : "";
     rateBox.style.display=m.rate?"":"none";
   }
   $("d-desc").textContent = m.desc || "";
