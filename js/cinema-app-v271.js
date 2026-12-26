@@ -1817,7 +1817,7 @@ function cinevaPileResetCycle(host,state){
     card.style.zIndex=String(slot===0?10000:state.cards.length-slot+1);
     card.style.transform='';
     card.style.opacity='';
-    card.classList.remove('is-consumed','is-leaving','is-dragging','is-settled');
+    card.classList.remove('is-consumed','is-leaving','is-dragging','is-settled','is-recycling');
     card.classList.toggle('is-top',slot===0);
     const seed=slot+state.cycle*97;
     const spread=(n,scale)=>{const v=Math.sin((n+1)*91.7+seed*17.3)*43758.5453;return (v-Math.floor(v))*scale;};
@@ -1858,6 +1858,7 @@ function cinevaPileAdvance(host,state,direction){
     state.drag=null;
     state.cards.shift();
     state.cards.push(card);
+    card.classList.add('is-recycling');
     if(state.index>=state.items.length){
       state.cycle++;
       cinevaPileResetCycle(host,state);
@@ -1873,6 +1874,7 @@ function cinevaPileAdvance(host,state,direction){
       else card.replaceChildren();
       cinevaPileRender(host,state);
       cinevaPilePreloadWindow(state);
+      window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{if(card.isConnected)card.classList.remove('is-recycling');}));
       state.busy=false;
     }
   };
@@ -1910,7 +1912,8 @@ document.addEventListener('pointermove',e=>{
   const active=cinevaPileActiveDrag;
   if(!active||active.pointerId!==e.pointerId)return;
   const {host,state,card}=active,drag=state.drag;
-  if(!drag||!host.isConnected)return;
+  if(!drag)return;
+  if(!host.isConnected){cinevaPileActiveDrag=null;cinevaPileRestore(state);return;}
   const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
   if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>5)drag.axis=Math.abs(dx)>Math.abs(dy)*1.12?'x':'y';
   if(drag.axis!=='x')return;
@@ -1932,10 +1935,9 @@ function cinevaPilePointerEnd(e,cancelled=false){
   const {host,state}=active,drag=state.drag;
   if(!drag)return;
   if(!host.isConnected||cancelled){cinevaPileRestore(state);return;}
-  if(drag.axis==='x'&&Math.abs(drag.x)>=Math.max(76,(host.clientWidth||300)*.24)){
-    state.suppressClickUntil=performance.now()+400;
-    cinevaPileAdvance(host,state,drag.x<0?-1:1);
-  }else cinevaPileRestore(state);
+  if(drag.axis==='x'&&Math.abs(drag.x)>5)state.suppressClickUntil=performance.now()+400;
+  if(drag.axis==='x'&&Math.abs(drag.x)>=Math.max(76,(host.clientWidth||300)*.24))cinevaPileAdvance(host,state,drag.x<0?-1:1);
+  else cinevaPileRestore(state);
 }
 document.addEventListener('pointerup',e=>cinevaPilePointerEnd(e,false),{passive:true});
 document.addEventListener('pointercancel',e=>cinevaPilePointerEnd(e,true),{passive:true});

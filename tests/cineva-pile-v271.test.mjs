@@ -20,6 +20,7 @@ test('swipes recycle existing card nodes instead of rebuilding the stack', () =>
   assert.match(gallery, /state\.cards\.shift\(\);\s*state\.cards\.push\(card\)/);
   assert.equal((gallery.match(/layer\.replaceChildren\(/g) || []).length, 1);
   assert.match(gallery, /card\.replaceChildren\(img\)/);
+  assert.match(gallery, /is-recycling/);
 });
 
 test('image preloading and detached image retention are bounded', () => {
@@ -32,6 +33,7 @@ test('pointer movement batches visual updates with requestAnimationFrame', () =>
   assert.match(gallery, /drag\.raf=window\.requestAnimationFrame/);
   assert.match(gallery, /window\.cancelAnimationFrame\(drag\.raf\)/);
   assert.match(gallery, /pointercancel/);
+  assert.match(gallery, /cinevaPileActiveDrag=null/);
 });
 
 test('cycle reset uses the retained first-cycle images and bounded card loop', () => {
