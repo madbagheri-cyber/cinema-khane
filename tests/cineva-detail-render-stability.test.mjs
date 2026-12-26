@@ -185,7 +185,7 @@ test('small episode maps complete in the opening turn; large maps still yield in
 
 
 test('settings panel does not force layout work on every page scroll', () => {
-  assert.doesNotMatch(app, /window\\.addEventListener\\(["']scroll["'],\\s*\\(\\)=>\\{if\\(v111SettingsPanel/);
+  assert.equal(app.includes('window.addEventListener("scroll",()=>{if(v111SettingsPanel'), false);
   assert.match(app, /window\\.addEventListener\\(["']resize["']/);
 });
 
