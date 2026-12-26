@@ -1,0 +1,29 @@
+name: CINÉVA v272 detail performance checks
+
+on:
+  pull_request:
+    paths:
+      - 'js/cinema-app-v272.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'update.json'
+      - 'tests/cineva-detail-v272.test.mjs'
+      - '.github/workflows/cineva-v272-detail-checks.yml'
+  push:
+    branches:
+      - work/272-detail-page-performance
+
+jobs:
+  detail-performance-static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse application JavaScript
+        run: node --check js/cinema-app-v272.js
+      - name: Run detail performance regression tests
+        run: node --test tests/cineva-detail-v272.test.mjs
