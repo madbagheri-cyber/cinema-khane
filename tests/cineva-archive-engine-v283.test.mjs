@@ -60,19 +60,19 @@ test('Wikidata P155 and P156 directions distinguish prequel from sequel', () => 
 
 test('story chronology follows directional Wikidata edges while release order follows release dates', () => {
   const rows = [
-    { title: 'The Two Towers', year: '2002', releaseDate: '2002-12-18', m: { wikidataQid: 'Q200' } },
+    { title: 'The Hobbit', year: '2012', releaseDate: '2012-12-14', m: { wikidataQid: 'Q200' } },
     { title: 'The Fellowship of the Ring', year: '2001', releaseDate: '2001-12-19', m: { wikidataQid: 'Q100' } },
     { title: 'The Return of the King', year: '2003', releaseDate: '2003-12-17', m: { wikidataQid: 'Q300' } }
   ];
   const relations = [
-    { from: 'Q200', to: 'Q100', type: 'prequel', source: 'wikidata-direct', confidence: 'verified' },
-    { from: 'Q200', to: 'Q300', type: 'sequel', source: 'wikidata-direct', confidence: 'verified' }
+    { from: 'Q100', to: 'Q200', type: 'prequel', source: 'wikidata-direct', confidence: 'verified' },
+    { from: 'Q100', to: 'Q300', type: 'sequel', source: 'wikidata-direct', confidence: 'verified' }
   ];
   const release = sortArchiveRows(rows, relations, 'release');
-  assert.deepEqual(release.rows.map(x => x.m.wikidataQid), ['Q100', 'Q200', 'Q300']);
+  assert.deepEqual(release.rows.map(x => x.m.wikidataQid), ['Q100', 'Q300', 'Q200']);
   const story = sortArchiveRows(rows, relations, 'story');
   assert.equal(story.storyAvailable, true);
-  assert.deepEqual(story.rows.map(x => x.m.wikidataQid), ['Q100', 'Q200', 'Q300']);
+  assert.deepEqual(story.rows.map(x => x.m.wikidataQid), ['Q200', 'Q100', 'Q300']);
 });
 
 test('story chronology falls back to release order when no verified sequence exists', () => {
