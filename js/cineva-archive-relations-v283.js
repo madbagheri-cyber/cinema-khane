@@ -1,4 +1,4 @@
-const SIMILARITY_SOURCE = /similar|recommendation|recommended|\brec\b|related|cinemeta|imdb-suggest/i;
+const SIMILARITY_SOURCE = /similar|recommendation|recommended|\brec\b|cinemeta|imdb-suggest/i;
 const RELATION_TYPES = new Set(["prequel","sequel","spin-off","parent-original","remake-reboot","crossover","adaptation","side-story","animation-live-action","alternate-version","direct-story","shared-universe"]);
 
 export function classifyCandidate(candidate = {}) {
