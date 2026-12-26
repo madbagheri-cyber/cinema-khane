@@ -39,7 +39,8 @@ test('HTML loads the isolated v272 script only', () => {
 test('service worker cache version and shell point to isolated v272 performance assets', () => {
   assert.match(sw, /const VERSION = '272'/);
   assert.match(sw, /cinema-app-v272-detail-only\.js\?v=272-detail-only/);
-  assert.match(sw, /cineva-detail-v270\.css\?v=270-progressive-photo-loading/);
+  assert.ok(html.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
+  assert.ok(sw.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.doesNotMatch(sw, /cinema-app-v271\.js|cineva-detail-v271\.css/);
 });
 
