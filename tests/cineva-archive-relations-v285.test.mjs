@@ -28,3 +28,21 @@ test("v285 activation preserves existing PWA shell caches",()=>{
  assert.match(sw,/const VERSION = '285'/);
  assert.equal(sw.includes("caches.delete("),false);
 });
+
+test("v285 archive manager and discovery assets are active and precached",()=>{
+ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
+ const update=JSON.parse(readFileSync(new URL("../update.json",import.meta.url),"utf8"));
+ const hub=readFileSync(new URL("../js/cineva-archive-hub-v285.js",import.meta.url),"utf8");
+ assert.match(html,/cineva-archive-hub-v285\\.js\\?v=285-archive-hub/);
+ assert.match(html,/cineva-archive-relations-v285\\.js\\?v=285-archive-relations/);
+ assert.match(html,/cineva-archive-hub-v285\\.css\\?v=285-archive-hub/);
+ assert.match(sw,/cineva-archive-hub-v285\\.js\\?v=285-archive-hub/);
+ assert.equal(update.version,"285");
+ assert.match(hub,/مدیریت آرشیو/);
+ assert.match(hub,/data-v285-pick/);
+ assert.match(hub,/delete-selected/);
+ assert.match(hub,/tmdb-person-director/);
+ assert.match(hub,/tmdb-company/);
+ assert.match(hub,/wikidata-franchise/);
+});
