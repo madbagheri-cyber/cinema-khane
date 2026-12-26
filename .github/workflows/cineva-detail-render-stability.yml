@@ -1,0 +1,22 @@
+name: CINÉVA detail render stability
+on:
+  push:
+    branches:
+      - perf/stabilize-cin-va-v272-movie-series
+  pull_request:
+    paths:
+      - 'js/cinema-app-v272-detail-only.js'
+      - 'tests/cineva-detail-render-stability.test.mjs'
+      - '.github/workflows/cineva-detail-render-stability.yml'
+jobs:
+  detail-render-stability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse application
+        run: node --check js/cinema-app-v272-detail-only.js
+      - name: Run detail stability regression tests
+        run: node --test tests/cineva-detail-render-stability.test.mjs
