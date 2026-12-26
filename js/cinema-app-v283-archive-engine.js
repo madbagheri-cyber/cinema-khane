@@ -4546,7 +4546,7 @@ function renderCollMember(row){
   const relationLabels={prequel:"پیش‌درآمد",sequel:"دنباله", "spin-off":"اسپین‌آف","parent-original":"اثر مادر","remake-reboot":"بازسازی/ریبوت",crossover:"کراس‌اور",adaptation:"اقتباس","side-story":"داستان جانبی","animation-live-action":"انیمیشن/لایو اکشن","shared-universe":"جهان مشترک","franchise-membership":"عضو فرنچایز/سری","direct-story":"عضو مجموعه"};
   const confidenceLabels={verified:"تأییدشده",probable:"محتمل",tentative:"نیازمند بررسی",unverified:"نامطمئن",similarity:"صرفاً مشابه"};
   const sourceLabel=String(row.source||"").startsWith("tmdb")?"TMDB":String(row.source||"").startsWith("wikidata")?"Wikidata":String(row.source||"").startsWith("tvmaze")?"TVMaze":row.source||"نامشخص";
-  const proofHTML=`<div class="sg-proof" style="display:grid;gap:3px;margin-top:5px;opacity:.78"><small>${esc(relationLabels[row.relationType]||"رابطه نامشخص")} · ${esc(confidenceLabels[row.confidence]||"نیازمند بررسی")}</small><small>منبع: ${esc(sourceLabel)} · ${esc(row.evidence||"شاهد تکمیلی ثبت نشده")}</small></div>`;
+  const proofHTML=`<span class="sg-proof" style="display:block;margin-top:5px;opacity:.78"><small>${esc(relationLabels[row.relationType]||"رابطه نامشخص")} · ${esc(confidenceLabels[row.confidence]||"نیازمند بررسی")}</small><small style="display:block">منبع: ${esc(sourceLabel)} · ${esc(row.evidence||"شاهد تکمیلی ثبت نشده")}</small></span>`;
   if (row.inLib){
     const posterHtml = posterUrl
       ? `<img src="${esc(posterUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
