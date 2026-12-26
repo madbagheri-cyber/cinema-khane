@@ -1,0 +1,19 @@
+/* CINÉVA v276 — match non-media utility card surfaces to the homepage on library tabs.
+   Movie/series cards, posters, queue entries, layout and interactions remain untouched. */
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-section,
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-empty {
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(37,197,192,.055), transparent 45%),
+    linear-gradient(145deg, #1a1d25, #13161d 72%) !important;
+  color: #f2f4f6;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035);
+}
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-section h5 {
+  color: #f1f3f5;
+}
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-section .empty-hint,
+main.cineva-shared-header-view:not(.cineva-home-view) #dash .dcard.dash-empty .empty-hint {
+  color: #a4adb8;
+}
