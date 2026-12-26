@@ -58,6 +58,37 @@ export function wikidataRelationEdges(qid, claims = {}) {
   return edges;
 }
 
+export function sortArchiveRows(rows = [], relations = [], mode = "release") {
+  const releaseValue = row => String(row.releaseDate || row.date || row.m?.tmdbReleaseDate || ((row.year || row.m?.year) ? String(row.year || row.m?.year) + "-01-01" : "9999-12-31"));
+  const releaseSort = (a,b) => releaseValue(a).localeCompare(releaseValue(b)) || String(a.title || "").localeCompare(String(b.title || ""), "fa");
+  const release = [...rows].sort(releaseSort);
+  if (mode !== "story" && mode !== "suggested") return { rows: release, storyAvailable: false, notice: "مرتب‌سازی بر اساس تاریخ انتشار ثبت‌شده." };
+  const byQid = new Map();
+  rows.forEach(row => { const qid = String(row.m?.wikidataQid || row.qid || ""); if (/^Q\d+$/.test(qid)) byQid.set(qid,row); });
+  const outgoing = new Map(), indegree = new Map();
+  byQid.forEach((row,qid) => { outgoing.set(qid,new Set()); indegree.set(qid,0); });
+  let edgeCount = 0;
+  relations.filter(edge => edge.source === "wikidata-direct" && edge.confidence === "verified" && ["prequel","sequel"].includes(edge.type)).forEach(edge => {
+    let from = String(edge.from || ""), to = String(edge.to || "");
+    if (edge.type === "prequel") { const swap = from; from = to; to = swap; }
+    if (!byQid.has(from) || !byQid.has(to) || from === to) return;
+    const set = outgoing.get(from);
+    if (!set || set.has(to)) return;
+    set.add(to); indegree.set(to,(indegree.get(to)||0)+1); edgeCount++;
+  });
+  if (!edgeCount) return { rows: release, storyAvailable: false, notice: mode === "story" ? "ترتیب داستانی معتبر در منابع فعلی پیدا نشد؛ ترتیب انتشار نمایش داده می‌شود." : "ترتیب پیشنهادی فعلاً بر پایه تاریخ انتشار است؛ رابطه داستانی کافی ثبت نشده." };
+  const ready = [...indegree.entries()].filter(([,n])=>n===0).map(([qid])=>qid), ordered = [];
+  while (ready.length) {
+    ready.sort((a,b)=>releaseSort(byQid.get(a),byQid.get(b)));
+    const qid=ready.shift(), row=byQid.get(qid);
+    if(row)ordered.push(row);
+    for(const next of outgoing.get(qid)||[]){indegree.set(next,indegree.get(next)-1);if(indegree.get(next)===0)ready.push(next);}
+  }
+  if (ordered.length !== byQid.size) return { rows: release, storyAvailable: false, notice: "روابط داستانی منابع با هم تعارض دارند؛ ترتیب انتشار به‌عنوان جایگزین نمایش داده می‌شود." };
+  const orderedSet = new Set(ordered);
+  return { rows: [...ordered,...release.filter(row=>!orderedSet.has(row))], storyAvailable: true, notice: mode === "story" ? "ترتیب داستانی بر اساس روابط جهت‌دار Wikidata؛ آثار بدون رابطه در انتهای فهرست آمده‌اند." : "ترتیب پیشنهادی از روابط داستانی معتبر و تاریخ انتشار برای آثار بدون رابطه استفاده می‌کند." };
+}
+
 export function exactProviderMatch(candidate = {}, item = {}) {
   const candidateTmdb = String(candidate.tmdbId || (String(candidate.source || "").startsWith("tmdb-") ? candidate.id : "") || "");
   const itemTmdb = String(item.tmdbId || "");
@@ -81,6 +112,7 @@ if (typeof window !== "undefined") {
     groupByVerifiedCollection,
     wikidataRelationEdges,
     exactProviderMatch,
-    archiveIdentityKey
+    archiveIdentityKey,
+    sortArchiveRows
   };
 }
