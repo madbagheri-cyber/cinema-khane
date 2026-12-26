@@ -25,8 +25,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('cinema-shell-') && k !== CACHE).map(k => caches.delete(k)));
+    // Preserve prior shell caches; this release must not purge PWA cache data.
     await self.clients.claim();
   })());
 });
