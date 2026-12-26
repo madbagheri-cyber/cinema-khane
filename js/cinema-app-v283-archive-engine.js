@@ -3422,7 +3422,7 @@ function archiveStoredSuggestions(name){
   const add=p=>{if(!p||!(p.title||p.titleFa))return;const title=p.title||p.titleFa, year=String(p.year||"");
     if(isDismissedSuggestion(name,title,year))return;
     if(data.some(m=>isSameLibraryTitle(title,p.titleFa,year,m.title,m.titleFa,m.year)))return;
-    const k=normName(title)+"|"+year; if(!out.has(k)){const cls=archiveClassifyCandidate(name,p);out.set(k,{...p,title,titleFa:p.titleFa||"",year,kind:p.kind||"movie",relationType:p.relationType||cls.relationType,confidence:p.confidence||cls.confidence,evidence:p.evidence||cls.evidence,revivalEligible:cls.relationType!=="similarity-only"});}
+    const k=normName(title)+"|"+year; if(!out.has(k)){const cls=archiveClassifyCandidate(name,p);out.set(k,{...p,title,titleFa:p.titleFa||"",year,kind:p.kind||"movie",relationType:cls.relationType,confidence:cls.confidence,evidence:p.evidence||cls.evidence,revivalEligible:cls.eligible});}
   };
   ((meta.manualCollectionExternal||{})[name]||[]).forEach(add);
   data.filter(m=>collectionHasItem(name,m)).forEach(m=>(m._collectionParts||[]).forEach(add));
@@ -3476,11 +3476,11 @@ function archiveExtrasStore(name, parts){
       title, titleFa: p.titleFa||"", year: String(p.year||""),
       poster, rate: p.rate||"", kind: p.kind||"movie",
       tmdbId: p.tmdbId||p.id||"", id: p.tmdbId||p.id||"", source: p.source||"web",
-      relationType:p.relationType||classification.relationType,
-      confidence:p.confidence||classification.confidence,
-      evidence:p.evidence||classification.evidence, revivalEligible:classification.relationType!=="similarity-only", evidenceKey:archiveEvidenceKey(p),
+      relationType:classification.relationType,
+      confidence:classification.confidence,
+      evidence:p.evidence||classification.evidence, revivalEligible:classification.eligible, evidenceKey:archiveEvidenceKey(p),
       discoveredAt:Date.now()
-    }); genuinelyNew++; if(classification.eligible||p.confidence==="verified"||p.confidence==="probable")eligibleFresh++; }
+    }); genuinelyNew++; if(classification.eligible)eligibleFresh++; }
     else { if (poster && !prev.poster) prev.poster = poster; const classification=archiveClassifyCandidate(name,p); prev.relationType ||= p.relationType||classification.relationType; prev.confidence ||= p.confidence||classification.confidence; prev.evidence ||= p.evidence||classification.evidence; prev.evidenceKey ||= archiveEvidenceKey(p); prev.revivalEligible ||= classification.relationType!=="similarity-only"; }
   });
   const kept = [...map.values()].filter(x => !isDismissedSuggestion(name, x.title, x.year));
@@ -3810,7 +3810,7 @@ async function expandSeriesSpinoffs(m, progress){
   const found = [];
   for (const hint of SERIES_SPINOFF_HINTS){
     if (!hint.re.test(t)) continue;
-    if (hint.archive) putInArchive(m, hint.archive, true);
+    /* نام سریال/اسپین‌آف فقط سرنخ است؛ عضویت خودکار انجام نمی‌شود. */
     for (const title of hint.titles){
       progress?.("اسپین‌آف: " + title);
       let poster = "", year = "", tmdbId = "", rate = "";
@@ -3836,7 +3836,7 @@ async function expandSeriesSpinoffs(m, progress){
       }catch{}
       found.push({ title, titleFa: "", year, poster, rate, kind: "series", tmdbId, id: tmdbId, source: "spinoff-hint" });
       const lib = findInLibrary(title, year);
-      if (lib && hint.archive) putInArchive(lib, hint.archive, true);
+      /* اثر موجود در کتابخانه فقط با شناسه رابطه معتبر گروه‌بندی می‌شود. */
     }
     if (hint.archive) archiveExtrasStore(hint.archive, found);
   }
@@ -3869,7 +3869,7 @@ async function expandSeriesSpinoffs(m, progress){
     if (k && m.tmdbId){
       const kw = await shotsGet(`${TM}/tv/${m.tmdbId}/keywords?api_key=${k}`, 8000);
       const hasSpin = (kw?.results||[]).some(x => /spin.?off|prequel|sequel/i.test(x.name||""));
-      if (hasSpin || true){
+      if (hasSpin){
         const rec = await shotsGet(`${TM}/tv/${m.tmdbId}/recommendations?api_key=${k}&language=en-US`, 10000);
         for (const x of (rec?.results||[]).slice(0, 12)){
           found.push({
@@ -4200,10 +4200,9 @@ async function expandMiddleEarthUniverse(progress){
   archiveExtrasStore("سرزمین میانه",parts);ensureArchiveName("سرزمین میانه");
   for(const p of parts){
     const lib=findInLibrary(p.title,p.year)||findInLibrary(p.titleFa,p.year);
-    if(lib)putInArchive(lib,"سرزمین میانه",true);
     const t=String(p.title||"").toLowerCase();
-    if(/hobbit/i.test(t)){archiveExtrasStore("هابیت",[p]);ensureArchiveName("هابیت");if(lib)putInArchive(lib,"هابیت",true);}
-    if(/lord of the rings/i.test(t)){archiveExtrasStore("ارباب حلقه‌ها",[p]);ensureArchiveName("ارباب حلقه‌ها");if(lib)putInArchive(lib,"ارباب حلقه‌ها",true);}
+    if(/hobbit/i.test(t)){archiveExtrasStore("هابیت",[p]);ensureArchiveName("هابیت");}
+    if(/lord of the rings/i.test(t)){archiveExtrasStore("ارباب حلقه‌ها",[p]);ensureArchiveName("ارباب حلقه‌ها");}
   }
   // Ensure the umbrella LOTR archive contains the main LOTR films, Hobbit, and official Middle-earth adaptations as proposals.
   const umbrella=parts.filter(p=>/lord of the rings|hobbit|rings of power|war of the rohirrim/i.test(String(p.title||"")));
@@ -4380,9 +4379,6 @@ async function expandBigFranchisesOnline(progress){
       if (parts.length){
         ensureArchiveName(job.name);
         /* اعضای داخل آرشیو کاربر */
-        data.forEach(m => {
-          if (ARCHIVE_RULES.find(r => r.name===job.name)?.re.test(itemSearchText(m))) putInArchive(m, job.name);
-        });
         archiveExtrasStore(job.name, parts);
         added += parts.length;
       }
@@ -7065,9 +7061,9 @@ document.addEventListener("click", e => {
 });
 
 SHOTS_WANT = Number(prefs.shotsWant) || 8;
-window.fillOpts = () => { $("op-shots").checked = prefs.autoShots !== false; $("op-coll").checked = prefs.autoCollection !== false; if($("op-sim")) $("op-sim").checked = false; };
+window.fillOpts = () => { $("op-shots").checked = prefs.autoShots !== false; $("op-coll").checked = true; $("op-coll").disabled = true; if($("op-sim")) $("op-sim").checked = false; };
 $("op-shots").onchange = e => { prefs.autoShots = e.target.checked; savePrefs(); };
-$("op-coll").onchange = e => { prefs.autoCollection = e.target.checked; savePrefs(); };
+$("op-coll").onchange = () => { $("op-coll").checked = true; };
 if ($("op-sim")) $("op-sim").onchange = e => { prefs.similar = false; savePrefs(); };
 $("series-refresh-settings").onclick = () => refreshAllSeries($("series-refresh-settings"));
 window.fillOpts();
