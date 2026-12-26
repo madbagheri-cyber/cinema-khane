@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classifyCandidate, groupByVerifiedCollection, wikidataRelationEdges, exactProviderMatch } from '../js/cineva-archive-relations-v283.js';
+import { classifyCandidate, groupByVerifiedCollection, wikidataRelationEdges, exactProviderMatch, sortArchiveRows } from '../js/cineva-archive-relations-v283.js';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -58,6 +58,31 @@ test('Wikidata P155 and P156 directions distinguish prequel from sequel', () => 
   ]);
 });
 
+test('story chronology follows directional Wikidata edges while release order follows release dates', () => {
+  const rows = [
+    { title: 'The Two Towers', year: '2002', releaseDate: '2002-12-18', m: { wikidataQid: 'Q200' } },
+    { title: 'The Fellowship of the Ring', year: '2001', releaseDate: '2001-12-19', m: { wikidataQid: 'Q100' } },
+    { title: 'The Return of the King', year: '2003', releaseDate: '2003-12-17', m: { wikidataQid: 'Q300' } }
+  ];
+  const relations = [
+    { from: 'Q200', to: 'Q100', type: 'prequel', source: 'wikidata-direct', confidence: 'verified' },
+    { from: 'Q200', to: 'Q300', type: 'sequel', source: 'wikidata-direct', confidence: 'verified' }
+  ];
+  const release = sortArchiveRows(rows, relations, 'release');
+  assert.deepEqual(release.rows.map(x => x.m.wikidataQid), ['Q100', 'Q200', 'Q300']);
+  const story = sortArchiveRows(rows, relations, 'story');
+  assert.equal(story.storyAvailable, true);
+  assert.deepEqual(story.rows.map(x => x.m.wikidataQid), ['Q100', 'Q200', 'Q300']);
+});
+
+test('story chronology falls back to release order when no verified sequence exists', () => {
+  const rows = [{ title: 'Later', releaseDate: '2002-01-01' }, { title: 'Earlier', releaseDate: '2001-01-01' }];
+  const result = sortArchiveRows(rows, [], 'story');
+  assert.equal(result.storyAvailable, false);
+  assert.deepEqual(result.rows.map(x => x.title), ['Earlier', 'Later']);
+  assert.match(result.notice, /ترتیب انتشار/);
+});
+
 test('provider identity matching never falls back to title-only fuzzy matching', () => {
   assert.equal(exactProviderMatch({ tmdbId: 12 }, { tmdbId: 12 }), true);
   assert.equal(exactProviderMatch({ tmdbId: 12 }, { tmdbId: 13, title: 'Same title' }), false);
@@ -74,6 +99,10 @@ test('application wiring disables legacy auto-add and keeps archive discovery on
   assert.match(app, /async function discoverForOpenedTitle/);
   assert.match(app, /data-archive-discover-item/);
   assert.match(app, /confidenceLabels/);
+  assert.match(app, /data-archive-order/);
+  assert.match(app, /archiveSortCatalog/);
+  assert.match(app, /registerVerifiedWikidataRelations/);
+  assert.match(app, /registerVerifiedTmdbCollectionMatches/);
   assert.match(app, /sourceLabel/);
   assert.match(app, /عضویت‌های قبلی عمداً حذف یا بازنویسی نمی‌شوند/);
   assert.match(app, /async function archiveDiscoverCached\(item,progress,force=false\)/);
