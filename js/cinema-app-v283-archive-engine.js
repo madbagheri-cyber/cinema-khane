@@ -3550,7 +3550,7 @@ async function fetchCollectionPartsFor(m){
       const q = m.title || m.titleFa || "";
       if (q){
         const sr = await shotsGet(`https://api.themoviedb.org/3/search/movie?api_key=${k}&language=en-US&query=${encodeURIComponent(q)}${m.year?`&year=${encodeURIComponent(m.year)}`:""}`, 10000);
-        const ranked = (sr?.results||[]).map(x => ({x, sc: (typeof titleMatchScore==="function"?titleMatchScore(x.title, m.title||q):0)})).filter(r => r.sc >= 86 && (!m.year || !x.release_date || String(x.release_date).slice(0,4)===String(m.year))).sort((a,b)=>b.sc-a.sc);
+        const ranked = (sr?.results||[]).map(x => ({x, sc: (typeof titleMatchScore==="function"?titleMatchScore(x.title, m.title||q):0)})).filter(r => r.sc >= (m.year?86:95) && (!m.year || String(r.x.release_date||"").slice(0,4)===String(m.year))).sort((a,b)=>b.sc-a.sc);
         if (ranked[0]){ tmdbId = ranked[0].x.id; m.tmdbId = tmdbId; }
       }
     }
@@ -3601,6 +3601,7 @@ async function wikidataSearchTitle(title,kind,year){
       return {hit,typeOk,score};
     }).filter(x=>x.typeOk&&x.score>=88).sort((a,b)=>b.score-a.score);
     if(!ranked.length)return null;
+    if(!year&&(ranked.length!==1||ranked[0].score<95))return null;
     for(const row of ranked.slice(0,4)){
       const qid=row.hit.id;
       const entity=await safeJsonFetch("https://www.wikidata.org/wiki/Special:EntityData/"+qid+".json",10000);
