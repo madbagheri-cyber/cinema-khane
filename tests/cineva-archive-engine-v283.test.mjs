@@ -110,7 +110,8 @@ test('application wiring disables legacy auto-add and keeps archive discovery on
   assert.match(app, /data-archive-discover-item/);
   assert.match(app, /confidenceLabels/);
   assert.match(app, /data-archive-order/);
-  assert.match(app, /archiveSortCatalog/);
+  assert.match(app, /function archiveSortCatalog/);
+  assert.doesNotMatch(app, /async function archiveSortCatalog/);
   assert.match(app, /registerVerifiedWikidataRelations/);
   assert.match(app, /registerVerifiedTmdbCollectionMatches/);
   assert.match(app, /sourceLabel/);
