@@ -32,12 +32,12 @@ test('previous priority queue view remains available',()=>{
  assert.match(app,/class="qh"/);
  assert.match(app,/queue:\(a,b\)=>\(a\.prio\s*\?\?\s*1e9\)-\(b\.prio\s*\?\?\s*1e9\)/);
 });
-test('v280 assets remain loaded and precached in the v282 release',()=>{
- assert.match(html,/cinema-app-v283-archive-engine\.js\?v=281-close-detail-on-navigation/);
+test('v280 assets remain loaded and precached in the v283 release',()=>{
+ assert.match(html,/cinema-app-v283-archive-engine\.js\?v=283-archive-engine/);
  assert.match(html,/cineva-global-header-priority-v280\.css\?v=280-global-header-priority/);
  assert.match(html,/cineva-priority-drag-v280\.js\?v=280-priority-drag/);
  assert.match(sw,/const VERSION = '283'/);
- assert.ok(sw.includes('cinema-app-v283-archive-engine.js?v=281-close-detail-on-navigation'));
+ assert.ok(sw.includes('cinema-app-v283-archive-engine.js?v=283-archive-engine'));
  assert.ok(sw.includes('cineva-global-header-priority-v280.css?v=280-global-header-priority'));
  assert.ok(sw.includes('cineva-priority-drag-v280.js?v=280-priority-drag'));
  assert.equal(update.version,'283');assert.equal(update.name,'سینوا 283');
