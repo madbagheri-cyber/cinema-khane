@@ -42,13 +42,27 @@
     }
   }
   function hideHomeContent(){
-    mainState=[...main.children].filter(node=>node!==host).map(node=>({node,hidden:node.hidden,aria:node.getAttribute('aria-hidden')}));
-    mainState.forEach(({node})=>{node.hidden=true;node.setAttribute('aria-hidden','true');});
+    mainState=[...main.children].filter(node=>node!==host).map(node=>({
+      node,
+      hidden:node.hidden,
+      aria:node.getAttribute('aria-hidden'),
+      display:node.style.getPropertyValue('display'),
+      displayPriority:node.style.getPropertyPriority('display')
+    }));
+    mainState.forEach(({node})=>{
+      node.hidden=true;
+      node.setAttribute('aria-hidden','true');
+      // Author rules such as .grid{display:grid} can override the UA [hidden] rule.
+      // An important inline override guarantees the library is actually absent.
+      node.style.setProperty('display','none','important');
+    });
   }
   function restoreHomeContent(){
-    mainState.forEach(({node,hidden,aria})=>{
+    mainState.forEach(({node,hidden,aria,display,displayPriority})=>{
       node.hidden=hidden;
       if(aria===null)node.removeAttribute('aria-hidden');else node.setAttribute('aria-hidden',aria);
+      if(display)node.style.setProperty('display',display,displayPriority);
+      else node.style.removeProperty('display');
     });
     mainState=[];
   }
@@ -93,9 +107,15 @@
   ids.forEach(id=>{const el=$(id);if(el)observer.observe(el,{attributes:true,attributeFilter:['class']});});
   document.addEventListener('click',event=>{
     const nav=event.target instanceof Element?event.target.closest('#drawer .nav-item'):null;
-    if(!nav||!activeId)return;
+    if(!nav)return;
     const destination=nav.id==='pickBtn'?'pickModal':nav.id==='peopleBtn'?'peopleModal':nav.id==='statsBtn'?'statsModal':nav.id==='collectionsBtn'?'modal':'';
+    // Close the current page before the destination's click handler runs.
     if(destination!==activeId)restore();
+    // Also clear stale open flags left by any earlier/competing page controller.
+    ids.forEach(id=>{
+      if(id===destination)return;
+      records.get(id)?.wrapper?.classList.remove('open');
+    });
   },true);
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!activeId)return;
