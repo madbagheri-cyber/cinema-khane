@@ -33,7 +33,7 @@ test('leaving Archives restores the exact prior visibility and inline display st
   assert.match(app, /function restoreArchiveMainContent\(host\)/);
   const close = bodyOf(app, 'function closeIsolatedArchivesPage(){', '\n// Always dismiss isolated archives');
   assert.match(close, /restoreArchiveMainContent/);
-  assert.match(app, /getPropertyPriority\('display'\)/);
+  assert.match(app, /getPropertyPriority\("display"\)/);
 });
 
 test('the other three inline tool pages retain their existing independent host lifecycle', () => {
