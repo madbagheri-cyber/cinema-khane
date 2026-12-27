@@ -239,7 +239,7 @@ async function discoverByArchiveName(name,options){
    }
    if(results.length&&typeof archiveExtrasStore==="function"){archiveExtrasStore(name,results);saveMeta();persist();}
   }
-  try{localStorage.setItem(archiveDiscoveryCacheKey(name),String(Date.now()));}catch(cacheError){console.warn("archive discovery cache",cacheError);}
+  if(!options.previewOnly){try{localStorage.setItem(archiveDiscoveryCacheKey(name),String(Date.now()));}catch(cacheError){console.warn("archive discovery cache",cacheError);}}
   if(progress)jobDone("coll",results.length+" پیشنهاد با شواهد منبع پیدا شد؛ هیچ عنوانی خودکار به کتابخانه اضافه نشد.",4500);
   if(!options.silent)toast(results.length?results.length+" اثر مرتبط برای بررسی پیدا شد":"با این نام، تطبیق معتبر در TMDB پیدا نشد.");
   if(!options.previewOnly&&typeof openCollectionView==="function"){
