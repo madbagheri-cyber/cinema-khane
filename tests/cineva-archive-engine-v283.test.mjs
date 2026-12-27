@@ -126,7 +126,7 @@ test('application wiring disables legacy auto-add and keeps archive discovery on
   assert.doesNotMatch(app, /data\.splice\(at,0,\.\.\.fresh\)/);
   assert.match(html, /cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
   assert.match(html, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
-  assert.match(sw, /const VERSION = '287'/);
+  assert.match(sw, /const VERSION = '288'/);
   assert.match(sw, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
-  assert.equal(update.version, '287');
+  assert.equal(update.version, '288');
 });
