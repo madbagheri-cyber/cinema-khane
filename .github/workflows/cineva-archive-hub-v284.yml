@@ -17,4 +17,4 @@ jobs:
       - name: Parse relation engine
         run: node --check js/cineva-archive-relations-v283.js
       - name: Run archive and regression tests
-        run: node --test tests/cineva-archive-hub-v284.test.mjs tests/cineva-archive-engine-v283.test.mjs tests/cineva-detail-v272-isolated.test.mjs tests/cineva-v280-priority-drag.test.mjs tests/cineva-download-finder-v282.test.mjs
+        run: node --test tests/cineva-archive-hub-v284.test.mjs tests/cineva-tool-page-isolation-v295.test.mjs

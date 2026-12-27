@@ -5427,9 +5427,40 @@ function ensureIsolatedArchivesHost(){
   return host;
 }
 
+function isolateArchiveMainContent(host){
+  const main=host?.parentElement||document.querySelector("main");
+  if(!main||!host||Array.isArray(host.__cinevaMainVisibilityState))return;
+  host.__cinevaMainVisibilityState=[...main.children].filter(node=>node!==host).map(node=>({
+    node,
+    hidden:node.hidden,
+    ariaHidden:node.getAttribute("aria-hidden"),
+    display:node.style.getPropertyValue("display"),
+    displayPriority:node.style.getPropertyPriority("display")
+  }));
+  host.__cinevaMainVisibilityState.forEach(({node})=>{
+    node.hidden=true;
+    node.setAttribute("aria-hidden","true");
+    node.style.setProperty("display","none","important");
+  });
+}
+function restoreArchiveMainContent(host){
+  const saved=host?.__cinevaMainVisibilityState;
+  if(!Array.isArray(saved))return;
+  saved.forEach(({node,hidden,ariaHidden,display,displayPriority})=>{
+    if(!node)return;
+    node.hidden=hidden;
+    if(ariaHidden===null)node.removeAttribute("aria-hidden");
+    else node.setAttribute("aria-hidden",ariaHidden);
+    if(display)node.style.setProperty("display",display,displayPriority);
+    else node.style.removeProperty("display");
+  });
+  delete host.__cinevaMainVisibilityState;
+}
+
 function closeIsolatedArchivesPage(){
   const host = document.getElementById("cinevaArchivesIsolated");
   if (host) {
+    restoreArchiveMainContent(host);
     host.hidden = true;
     host.style.display = "none";
   }
@@ -5466,12 +5497,37 @@ function openArchivesPage(){
   });
   document.getElementById("modal")?.classList.remove("cineva-archive-hub-mode","archive-view","archive-manage-view");
   window.__collMode="simple-hub";window.__collKey="";detailId=null;
-  const host=ensureIsolatedArchivesHost();
-  // The archive page is intentionally blank. Stored archive data remains untouched.
-  host.replaceChildren();
-  host.hidden=false;
-  host.style.display="";
-  document.body.classList.add("cineva-archives-isolated-active");
+  let host=ensureIsolatedArchivesHost();
+  if(!host.querySelector("#cai-grid")){restoreArchiveMainContent(host);host.remove();host=ensureIsolatedArchivesHost();}
+  const grid=host.querySelector("#cai-grid"),sub=host.querySelector("#cai-sub");
+  let list=[];
+  try{list=collectArchiveSummariesFast();}catch(err){console.error("collectArchiveSummariesFast",err);}
+  const totalTitles=new Set(list.flatMap(r=>[...r.ids])).size;
+  if(sub)sub.textContent=list.length
+    ?`${list.length.toLocaleString("fa-IR")} پوشه · ${totalTitles.toLocaleString("fa-IR")} عنوان یکتا در کتابخانه`
+    :"هنوز آرشیویی ساخته نشده است";
+  const parts=list.map(r=>{
+    const pct=r.count?Math.round(r.watched/r.count*100):0;
+    const posters=(r.posters||[]).slice(0,4);
+    const art=posters.length
+      ?`<div class="cai-art-grid">${posters.map((p,i)=>`<img class="cai-poster cai-poster-${i+1}" src="${esc(imgSrc(p))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`).join("")}</div>`
+      :`<div class="cai-art-empty"><span>✦</span><small>CINÉVA COLLECTION</small></div>`;
+    return `<article class="cai-card" data-cai-card data-cai-search="${esc(normName(r.name).toLowerCase())}">
+      <div class="cai-art">${art}<span class="cai-art-shade"></span><span class="cai-art-index">${String(r.count).padStart(2,"0")}</span></div>
+      <div class="cai-card-body">
+        <div class="cai-card-title-row"><div><span class="cai-card-kicker">PERSONAL COLLECTION</span><h2>${esc(r.name)}</h2></div><span class="cai-progress-number">${pct.toLocaleString("fa-IR")}٪</span></div>
+        <div class="cai-card-meta"><span>${r.count.toLocaleString("fa-IR")} عنوان در کتابخانه</span><span>${r.suggestions.toLocaleString("fa-IR")} پیشنهاد</span></div>
+        <div class="cai-progress"><i style="width:${pct}%"></i></div>
+        <div class="cai-progress-caption"><span>${r.watched.toLocaleString("fa-IR")} تماشا شده</span><span>${Math.max(0,r.count-r.watched).toLocaleString("fa-IR")} باقی‌مانده</span></div>
+        <div class="cai-card-actions"><button type="button" class="cai-open-btn" data-cai-open="${esc(r.name)}">مشاهده پوشه <span aria-hidden="true">←</span></button><button type="button" class="cai-delete-btn" data-cai-delete="${esc(r.name)}" aria-label="حذف آرشیو ${esc(r.name)}" title="حذف پوشه">حذف</button></div>
+      </div>
+    </article>`;
+  });
+  grid.innerHTML=parts.length?parts.join(""):`<section class="cai-empty"><div class="cai-empty-mark">✦</div><h2>هنوز آرشیوی نداری</h2><p>از کتابخانه‌ات یک مجموعه شخصی بساز یا ارتباط‌های معتبر عنوان‌ها را کشف کن.</p><div class="cai-empty-actions"><button type="button" class="cai-btn cai-btn-primary" data-cai="create">＋ ساخت اولین آرشیو</button><button type="button" class="cai-btn cai-btn-secondary" data-cai="discover">✦ کشف آرشیوها</button></div></section>`;
+  const noResults=host.querySelector("#cai-no-results");if(noResults)noResults.hidden=true;
+  const search=host.querySelector("#cai-search");if(search&&search.value)search.dispatchEvent(new Event("input",{bubbles:true}));
+  isolateArchiveMainContent(host);
+  host.hidden=false;host.style.display="";document.body.classList.add("cineva-archives-isolated-active");
 }
 
 $("collectionsBtn").onclick = () => {
@@ -9904,7 +9960,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 294;
+const APP_VERSION = 295;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false, appUpdateReloadTimer = null;
 function updateStatusEl(){ return $("app-update-status"); }
