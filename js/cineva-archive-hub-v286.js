@@ -229,18 +229,20 @@ async function discoverByArchiveName(name,options){
     }
    }catch(wdError){console.warn("Wikidata archive-name discovery",wdError);}
   }
-  var seen=new Set();results=results.filter(function(x){var k=String(x.tmdbId||"")+"|"+x.kind;if(!x.title||seen.has(k))return false;seen.add(k);return true;});
-  if(results.length&&options.createArchive){
-   if(meta.deletedArchives&&meta.deletedArchives[name]&&typeof archiveCanRevive==="function")archiveCanRevive(name,"explicit-discovery");
-   if(typeof ensureArchiveName==="function")ensureArchiveName(name);
-   if(typeof archiveRecord==="function")archiveRecord(name).history.push({action:"created-from-search",at:Date.now(),source:"explicit-name-search",proposalCount:results.length});
-   saveMeta();persist();
+  var seen=new Set();results=results.filter(function(x){var title=String(x.title||x.titleFa||"").trim(),year=String(x.year||""),identity=x.tmdbId||x.id||x.qid||((title+"|"+year).toLowerCase()),k=String(identity)+"|"+x.kind;if(!title||seen.has(k))return false;seen.add(k);return true;});
+  if(!options.previewOnly){
+   if(results.length&&options.createArchive){
+    if(meta.deletedArchives&&meta.deletedArchives[name]&&typeof archiveCanRevive==="function")archiveCanRevive(name,"explicit-discovery");
+    if(typeof ensureArchiveName==="function")ensureArchiveName(name);
+    if(typeof archiveRecord==="function")archiveRecord(name).history.push({action:"created-from-search",at:Date.now(),source:"explicit-name-search",proposalCount:results.length});
+    saveMeta();persist();
+   }
+   if(results.length&&typeof archiveExtrasStore==="function"){archiveExtrasStore(name,results);saveMeta();persist();}
   }
-  if(results.length&&typeof archiveExtrasStore==="function"){archiveExtrasStore(name,results);saveMeta();persist();}
   try{localStorage.setItem(archiveDiscoveryCacheKey(name),String(Date.now()));}catch(cacheError){console.warn("archive discovery cache",cacheError);}
   if(progress)jobDone("coll",results.length+" پیشنهاد با شواهد منبع پیدا شد؛ هیچ عنوانی خودکار به کتابخانه اضافه نشد.",4500);
   if(!options.silent)toast(results.length?results.length+" اثر مرتبط برای بررسی پیدا شد":"با این نام، تطبیق معتبر در TMDB پیدا نشد.");
-  if(typeof openCollectionView==="function"){
+  if(!options.previewOnly&&typeof openCollectionView==="function"){
    var page=document.querySelector(".af6-page"),pageScroll=page?page.scrollTop:0,windowScroll=window.scrollY||0;
    openCollectionView(name);
    requestAnimationFrame(function(){
@@ -252,7 +254,35 @@ async function discoverByArchiveName(name,options){
   return results;
  }catch(err){console.warn("archive name discovery",err);if(progress)jobDone("coll","جستجوی آرشیو کامل نشد",3500);if(!options.silent)toast("جستجوی منابع با خطا روبه‌رو شد.");return null;}
 }
+function commitSelectedProposals(name,selected){
+ name=typeof cleanArchiveName==="function"?cleanArchiveName(name):String(name||"").trim();
+ if(!name||!Array.isArray(selected))throw new Error("نام آرشیو یا فهرست انتخاب‌ها معتبر نیست");
+ var unique=[],seen=new Set();
+ selected.forEach(function(item){
+  if(!item||!String(item.title||item.titleFa||"").trim())return;
+  var title=String(item.title||item.titleFa).trim(),year=String(item.year||""),identity=String(item.tmdbId||item.id||item.qid||title+"|"+year)+"|"+String(item.kind||"movie");
+  if(!seen.has(identity)){seen.add(identity);unique.push(item);}
+ });
+ if(!unique.length)return {archiveName:name,addedMembers:0,addedProposals:0,skipped:0};
+ if(meta.deletedArchives&&meta.deletedArchives[name]&&typeof archiveCanRevive==="function")archiveCanRevive(name,"explicit-discovery");
+ if(typeof ensureArchiveName!=="function"||typeof archiveExtrasStore!=="function")throw new Error("ذخیره‌ساز آرشیو در دسترس نیست");
+ ensureArchiveName(name);
+ var addedMembers=0,external=[];
+ unique.forEach(function(item){
+  var title=String(item.title||item.titleFa||"").trim(),year=String(item.year||"");
+  var existing=Array.isArray(data)?data.find(function(m){return typeof isSameLibraryTitle==="function"&&isSameLibraryTitle(title,item.titleFa||"",year,m.title,m.titleFa,m.year);}):null;
+  if(existing){
+   var already=typeof collectionHasItem==="function"&&collectionHasItem(name,existing);
+   if(!already&&typeof putInArchive==="function"){if(putInArchive(existing,name,true))addedMembers++;else external.push(item);}
+  }else external.push(item);
+ });
+ if(external.length)archiveExtrasStore(name,external);
+ if(typeof archiveRecord==="function")archiveRecord(name).history.push({action:"explicit-selection-committed",at:Date.now(),selected:unique.length,addedMembers:addedMembers,addedProposals:external.length,source:"manual-archive-search"});
+ saveMeta();persist();
+ return {archiveName:name,addedMembers:addedMembers,addedProposals:external.length,skipped:unique.length-addedMembers-external.length};
+}
 window.CinevaArchiveDiscoverByName=discoverByArchiveName;
+window.CinevaArchiveCommitSelectedProposals=commitSelectedProposals;
 window.openArchivesPage=openPage;
 document.addEventListener("click",function(e){
  var back=e.target.closest?.("#smart-back");
