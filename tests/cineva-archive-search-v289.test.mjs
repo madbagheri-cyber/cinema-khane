@@ -56,3 +56,12 @@ test('empty confirmation never creates an archive',async()=>{
   assert.equal(result.ok,false);
   assert.equal(commitCount,0);
 });
+
+test('archive commit reports only retained suggestions and does not write them to the personal library',()=>{
+  const engine=read('js/cineva-archive-hub-v286.js');
+  assert.match(engine,/function commitSelectedProposals\(name,selected\)/);
+  assert.match(engine,/putInArchive\(existing,name,true\)/);
+  assert.match(engine,/archiveExtrasStore\(name,external\)/);
+  assert.match(engine,/addedProposals=external\.filter/);
+  assert.doesNotMatch(engine,/addToLibrary\s*\(/);
+});
