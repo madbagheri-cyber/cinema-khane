@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b13">
+  <meta name="robots" content="noindex,nofollow">
+  <title>به‌روزرسانی سینوا</title>
+  <style>
+    :root{color-scheme:dark;font-family:Tahoma,"Vazirmatn",sans-serif;background:#070b13;color:#edf7f7}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,rgba(45,118,125,.22),transparent 55%),#070b13}
+    main{width:min(100%,460px);padding:24px;border:1px solid rgba(130,220,210,.2);border-radius:22px;background:linear-gradient(145deg,rgba(20,37,48,.96),rgba(9,17,28,.98));box-shadow:0 24px 70px rgba(0,0,0,.4)}
+    h1{margin:0 0 8px;font-size:1.35rem}p{color:#b5c7cc;line-height:2;font-size:.92rem}
+    #status{min-height:3.5em;padding:12px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:.84rem;line-height:1.9;white-space:pre-line}
+    .actions{display:grid;gap:10px;margin-top:18px}
+    button,a{display:flex;justify-content:center;align-items:center;min-height:48px;padding:12px 16px;border:0;border-radius:12px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+    button.primary{background:#72d6c4;color:#06201e}button.secondary,a{background:rgba(255,255,255,.08);color:#e8f4f4;border:1px solid rgba(255,255,255,.12)}
+    button:disabled{opacity:.45;cursor:wait}.note{font-size:.75rem;color:#91a8af;margin-top:16px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>به‌روزرسانی سینوا</h1>
+  <p>این صفحه برای زمانی است که نسخهٔ قدیمی برنامه، گزینهٔ بررسی به‌روزرسانی را نشان نمی‌دهد. اطلاعات آرشیو و تنظیمات شخصی شما پاک نمی‌شود.</p>
+  <div id="status" role="status" aria-live="polite">در حال بررسی نسخهٔ منتشرشده…</div>
+  <div class="actions">
+    <button id="check" class="secondary" type="button">بررسی دوباره</button>
+    <button id="apply" class="primary" type="button" hidden>اعمال نسخهٔ جدید</button>
+    <a id="open-app" href="./" hidden>بازگشت به سینوا</a>
+  </div>
+  <p class="note">برای حفظ اطلاعات، این صفحه هیچ کش، آرشیو، یا دادهٔ ذخیره‌شده‌ای را حذف نمی‌کند. نصب نسخهٔ جدید فقط با تأیید شما انجام می‌شود.</p>
+</main>
+<script>
+(()=>{
+  const statusEl=document.getElementById('status');
+  const checkBtn=document.getElementById('check');
+  const applyBtn=document.getElementById('apply');
+  const openApp=document.getElementById('open-app');
+  let registration=null,targetVersion=0,waitingWorker=null,busy=false;
+  const say=text=>{statusEl.textContent=text;};
+  const workerVersion=worker=>new Promise(resolve=>{
+    if(!worker||typeof MessageChannel==='undefined'){resolve(0);return;}
+    const channel=new MessageChannel();let done=false;
+    const finish=value=>{if(done)return;done=true;clearTimeout(timer);try{channel.port1.close();}catch{}resolve(Number(value)||0);};
+    channel.port1.onmessage=event=>finish(event.data&&event.data.version);
+    const timer=setTimeout(()=>finish(0),1800);
+    try{worker.postMessage({type:'GET_VERSION'},[channel.port2]);}catch{finish(0);}
+  });
+  const waitForInstall=(reg,worker)=>new Promise(resolve=>{
+    if(!worker){resolve(false);return;}
+    if(worker.state==='installed'&&reg.waiting===worker){resolve(true);return;}
+    let settled=false;
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);worker.removeEventListener('statechange',onState);resolve(ok);};
+    const onState=()=>{if(worker.state==='installed'&&reg.waiting===worker)finish(true);else if(worker.state==='redundant')finish(false);};
+    const timer=setTimeout(()=>finish(false),90000);
+    worker.addEventListener('statechange',onState);onState();
+  });
+  async function inspectRegistration(){
+    if(!('serviceWorker' in navigator))throw new Error('این مرورگر از به‌روزرسانی امن پشتیبانی نمی‌کند.');
+    registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+    let foundWorker=null;
+    const onFound=()=>{foundWorker=registration.installing;};
+    registration.addEventListener('updatefound',onFound,{once:true});
+    await registration.update();
+    const installing=registration.installing||foundWorker;
+    if(installing){
+      say('نسخهٔ جدید پیدا شد؛ فایل‌ها در حال دریافت هستند…');
+      await waitForInstall(registration,installing);
+    }
+    waitingWorker=registration.waiting||null;
+  }
+  async function check(){
+    if(busy)return;busy=true;checkBtn.disabled=true;applyBtn.hidden=true;openApp.hidden=true;
+    try{
+      say('در حال دریافت شمارهٔ نسخهٔ منتشرشده…');
+      const response=await fetch('./update.json?bridge='+Date.now(),{cache:'no-store'});
+      if(!response.ok)throw new Error('دریافت اطلاعات نسخه ناموفق بود ('+response.status+').');
+      const info=await response.json();targetVersion=Number(info.version)||0;
+      await inspectRegistration();
+      const waiting=await workerVersion(waitingWorker);
+      const active=await workerVersion(registration.active);
+      if(waitingWorker&&waiting>=targetVersion&&targetVersion>0){
+        say((info.name||('نسخهٔ '+targetVersion))+' دریافت شد و آمادهٔ نصب است. برای اعمال آن دکمهٔ پایین را بزنید.');
+        applyBtn.hidden=false;
+      }else if(active>=targetVersion&&targetVersion>0){
+        say('نسخهٔ '+active+' هم‌اکنون فعال است.');openApp.hidden=false;
+      }else{
+        say('نسخهٔ منتشرشده: '+targetVersion+' · نسخهٔ فعال: '+(active||'نامشخص')+'\nهنوز نسخهٔ جدید آمادهٔ نصب نیست. اتصال را بررسی کنید و دوباره بزنید.');
+      }
+    }catch(error){say('بررسی به‌روزرسانی انجام نشد: '+(error&&error.message?error.message:'خطای ناشناخته')+'\nاتصال اینترنت را بررسی کنید و دوباره تلاش کنید.');}
+    finally{busy=false;checkBtn.disabled=false;}
+  }
+  applyBtn.addEventListener('click',async()=>{
+    if(!waitingWorker||busy)return;busy=true;applyBtn.disabled=true;checkBtn.disabled=true;
+    try{
+      const version=await workerVersion(waitingWorker);
+      if(version<targetVersion)throw new Error('نسخهٔ آماده با نسخهٔ منتشرشده مطابقت ندارد.');
+      say('نسخهٔ جدید در حال فعال‌شدن است…');
+      const changed=new Promise(resolve=>{
+        let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);resolve();};
+        navigator.serviceWorker.addEventListener('controllerchange',finish,{once:true});
+        const timer=setTimeout(finish,8000);
+      });
+      waitingWorker.postMessage({type:'SKIP_WAITING'});
+      await changed;
+      location.replace('./?cineva-release='+version+'&updated='+Date.now());
+    }catch(error){say('اعمال نسخه انجام نشد: '+(error&&error.message?error.message:'خطای ناشناخته'));busy=false;applyBtn.disabled=false;checkBtn.disabled=false;}
+  });
+  checkBtn.addEventListener('click',check);
+  check();
+})();
+</script>
+</body>
+</html>
