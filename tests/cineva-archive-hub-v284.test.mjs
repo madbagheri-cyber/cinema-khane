@@ -17,7 +17,7 @@ test('archive hub is the active page and exposes create, discover, individual de
  assert.match(app,/data-cai="delete-all"/);
  assert.match(app,/data-cai="create"/);
  assert.match(app,/data-cai="discover"/);
- assert.equal(update.version,'291');
+ assert.equal(update.version,'295');
 });
 
 test('deleting a folder removes only archive links and does not mutate movie/series records or personal metadata',()=>{
