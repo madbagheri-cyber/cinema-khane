@@ -11,7 +11,7 @@ const update=JSON.parse(read('update.json'));
 test('archive hub is the active page and exposes create, discover, individual delete and delete-all actions',()=>{
  assert.match(html,/cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
  assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
- assert.match(sw,/const VERSION = '291'/);
+ assert.match(sw,/const VERSION = '295'/);
  assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
  assert.match(app,/data-cai-delete/);
  assert.match(app,/data-cai="delete-all"/);
