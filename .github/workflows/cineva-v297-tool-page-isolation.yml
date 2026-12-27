@@ -1,0 +1,23 @@
+name: CINÉVA v297 exclusive tool pages
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - js/fullscreen-tool-pages.js
+      - js/cinema-app-v284-archive-hub.js
+      - tests/cineva-exclusive-tool-pages-v297.test.mjs
+      - .github/workflows/cineva-v297-tool-page-isolation.yml
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax checks
+        run: |
+          node --check js/fullscreen-tool-pages.js
+          node --check js/cinema-app-v284-archive-hub.js
+      - name: Focused regression tests
+        run: node --test tests/cineva-exclusive-tool-pages-v297.test.mjs
