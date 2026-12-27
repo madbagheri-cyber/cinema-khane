@@ -1,0 +1,10 @@
+/* CINÉVA v288 archive search form */
+#cinevaArchivesIsolated .v288-search-form{display:grid;gap:8px;width:min(100%,540px);margin-top:16px;padding:14px;border:1px solid rgba(112,216,209,.25);border-radius:16px;background:rgba(4,14,22,.58)}
+#cinevaArchivesIsolated .v288-search-form>label{color:#a5eee7;font-size:.86rem;font-weight:900}
+#cinevaArchivesIsolated .v288-search-form p,#cinevaArchivesIsolated .v288-search-form small{margin:0;color:rgba(224,238,243,.7);font-size:.72rem;line-height:1.8}
+#cinevaArchivesIsolated .v288-search-row{display:flex;gap:8px;min-width:0}
+#cinevaArchivesIsolated .v288-search-row input{flex:1;min-width:0;min-height:46px;padding:0 12px;border:1px solid rgba(145,190,197,.22);border-radius:11px;background:rgba(255,255,255,.06);color:#f5fbff;font:inherit;font-size:.8rem}
+#cinevaArchivesIsolated .v288-search-row button{min-height:46px;padding:8px 13px;border:1px solid rgba(111,222,213,.38);border-radius:11px;background:linear-gradient(135deg,#83e0d7,#42b9b5);color:#062126;font:inherit;font-size:.74rem;font-weight:900;cursor:pointer}
+#cinevaArchivesIsolated .v288-search-row button:disabled{opacity:.55;cursor:wait}
+#cinevaArchivesIsolated .v288-search-status{min-height:1.4em;color:#9be4dd;font-size:.73rem}
+@media(max-width:560px){#cinevaArchivesIsolated .v288-search-row{flex-direction:column}#cinevaArchivesIsolated .v288-search-row button{width:100%}}
