@@ -19,3 +19,19 @@
   .cineva-update-card__actions{display:grid;grid-template-columns:1fr}
   .cineva-update-card__actions button{width:100%}
 }
+
+/* CINÉVA v296 — dedicated application update action in the navigation dock. */
+.cineva-app-update-dock{position:relative}
+.cineva-app-update-dock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cineva-app-update-dot{position:absolute;top:7px;inset-inline-end:9px;width:7px;height:7px;border-radius:50%;background:transparent;box-shadow:none}
+.cineva-app-update-dock.is-new .cineva-app-update-dot,.cineva-app-update-dock.is-ready .cineva-app-update-dot{background:#75dfbd;box-shadow:0 0 0 3px rgba(117,223,189,.13),0 0 12px rgba(117,223,189,.65)}
+.cineva-app-update-dock.is-downloading .cineva-app-update-dot{background:#f3c76a;animation:cinevaUpdatePulse 1s ease-in-out infinite}
+.cineva-app-update-dock.is-error .cineva-app-update-dot{background:#ee7777}
+@keyframes cinevaUpdatePulse{50%{opacity:.35;transform:scale(.75)}}
+.cineva-release-notes[hidden]{display:none!important}
+.cineva-release-notes{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;padding:18px;background:rgba(2,7,12,.76);backdrop-filter:blur(10px)}
+.cineva-release-notes__dialog{position:relative;width:min(100%,520px);max-height:min(82dvh,720px);overflow:auto;padding:24px;border:1px solid rgba(112,211,198,.28);border-radius:20px;background:linear-gradient(145deg,#142431,#09121c);color:var(--text,#edf7f7);box-shadow:0 24px 70px rgba(0,0,0,.42)}
+.cineva-release-notes__dialog h2{margin:8px 0 16px;font-size:1.15rem}
+.cineva-release-notes__dialog small{color:var(--muted,#a9bbc0)}
+.cineva-release-notes__dialog ul{margin:0 0 20px;padding-inline-start:22px;display:grid;gap:10px;line-height:1.9;font-size:.88rem}
+.cineva-release-notes__close{position:absolute;inset-inline-end:12px;top:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:inherit;font-size:24px}
