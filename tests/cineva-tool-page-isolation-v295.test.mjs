@@ -14,33 +14,33 @@ function bodyOf(source, startMarker, endMarker) {
 }
 
 test('opening Archives renders the saved archive cards instead of clearing the archive host', () => {
-  const open = bodyOf(app, 'function openArchivesPage(){', '\\n$("collectionsBtn").onclick');
-  assert.doesNotMatch(open, /host\\.replaceChildren\\(\\)/);
-  assert.match(open, /collectArchiveSummariesFast\\(\\)/);
-  assert.match(open, /grid\\.innerHTML/);
+  const open = bodyOf(app, 'function openArchivesPage(){', '\n$("collectionsBtn").onclick');
+  assert.doesNotMatch(open, /host\.replaceChildren\(\)/);
+  assert.match(open, /collectArchiveSummariesFast\(\)/);
+  assert.match(open, /grid\.innerHTML/);
   assert.match(open, /data-cai-open/);
   assert.match(open, /data-cai-delete/);
 });
 
 test('Archives explicitly hides every other main-page sibling while active', () => {
-  assert.match(app, /function isolateArchiveMainContent\\(host\\)/);
-  const open = bodyOf(app, 'function openArchivesPage(){', '\\n$("collectionsBtn").onclick');
-  assert.match(open, /isolateArchiveMainContent\\(host\\)/);
-  assert.match(app, /display',\\s*'none',\\s*'important'/);
+  assert.match(app, /function isolateArchiveMainContent\(host\)/);
+  const open = bodyOf(app, 'function openArchivesPage(){', '\n$("collectionsBtn").onclick');
+  assert.match(open, /isolateArchiveMainContent\(host\)/);
+  assert.match(app, /display',\s*'none',\s*'important'/);
 });
 
 test('leaving Archives restores the exact prior visibility and inline display state', () => {
-  assert.match(app, /function restoreArchiveMainContent\\(host\\)/);
-  const close = bodyOf(app, 'function closeIsolatedArchivesPage(){', '\\n// Always dismiss isolated archives');
+  assert.match(app, /function restoreArchiveMainContent\(host\)/);
+  const close = bodyOf(app, 'function closeIsolatedArchivesPage(){', '\n// Always dismiss isolated archives');
   assert.match(close, /restoreArchiveMainContent/);
-  assert.match(app, /getPropertyPriority\\('display'\\)/);
+  assert.match(app, /getPropertyPriority\('display'\)/);
 });
 
 test('the other three inline tool pages retain their existing independent host lifecycle', () => {
-  assert.match(toolPages, /const ids=\\['pickModal','peopleModal','modal'\\]/);
-  assert.match(toolPages, /body\\.classList\\.add\\('cineva-inline-tool-active'\\)/);
-  assert.match(toolPages, /restoreHomeContent\\(\\)/);
-  assert.match(app, /\\$\\("statsBtn"\\)\\.onclick = \\(\\) => .*showStats\\(\\)/);
-  assert.match(app, /\\$\\("peopleBtn"\\)\\.onclick = \\(\\) => .*showPeople\\(\\)/);
-  assert.match(app, /\\$\\("pickBtn"\\)\\.onclick = \\(\\) =>/);
+  assert.match(toolPages, /const ids=\['pickModal','peopleModal','modal'\]/);
+  assert.match(toolPages, /body\.classList\.add\('cineva-inline-tool-active'\)/);
+  assert.match(toolPages, /restoreHomeContent\(\)/);
+  assert.match(app, /\$\("statsBtn"\)\.onclick = \(\) => .*showStats\(\)/);
+  assert.match(app, /\$\("peopleBtn"\)\.onclick = \(\) => .*showPeople\(\)/);
+  assert.match(app, /\$\("pickBtn"\)\.onclick = \(\) =>/);
 });
