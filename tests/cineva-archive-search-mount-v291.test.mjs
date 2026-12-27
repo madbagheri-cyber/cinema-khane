@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const html=read('index.html');
@@ -34,4 +35,41 @@ test('search remains preview-only until the explicit selection confirmation',()=
   assert.match(search,/createArchive:false/);
   assert.match(search,/data-v289-confirm/);
   assert.match(search,/flow\.confirm\(indices\)/);
+});
+
+test('mount creates one visible form under .cai-heading and remains idempotent',()=>{
+  const children=[];
+  const heading={
+    querySelector(selector){return selector==='[data-v289-search-form]'?children.find(x=>x.dataset?.v289SearchForm):null;},
+    appendChild(node){children.push(node);}
+  };
+  const host={querySelector(selector){return selector==='.cai-heading'?heading:null;}};
+  const status={textContent:''};
+  const results={hidden:true,replaceChildren(){}};
+  const confirm={hidden:true,disabled:true,textContent:'',addEventListener(){}};
+  const form={
+    className:'',dataset:{},innerHTML:'',
+    querySelector(selector){
+      if(selector==='.v289-search-status')return status;
+      if(selector==='[data-v289-results]')return results;
+      if(selector==='[data-v289-confirm]')return confirm;
+      return null;
+    },
+    addEventListener(){}
+  };
+  const document={
+    readyState:'complete',
+    documentElement:{},
+    getElementById(id){return id==='cinevaArchivesIsolated'?host:null;},
+    createElement(tag){assert.equal(tag,'form');return form;},
+    addEventListener(){}
+  };
+  class MutationObserver{constructor(callback){this.callback=callback;}observe(){}}
+  const window={};
+  vm.runInNewContext(search,{window,document,MutationObserver,console,Set,Map,Array,Object,String,Number,Promise});
+  assert.equal(children.length,1);
+  assert.equal(children[0].className,'v289-search-form');
+  assert.equal(children[0].dataset.v289SearchForm,'1');
+  window.CinevaArchiveSearchV291.mount();
+  assert.equal(children.length,1);
 });
