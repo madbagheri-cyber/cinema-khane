@@ -230,6 +230,12 @@ async function discoverByArchiveName(name,options){
    }catch(wdError){console.warn("Wikidata archive-name discovery",wdError);}
   }
   var seen=new Set();results=results.filter(function(x){var k=String(x.tmdbId||"")+"|"+x.kind;if(!x.title||seen.has(k))return false;seen.add(k);return true;});
+  if(results.length&&options.createArchive){
+   if(meta.deletedArchives&&meta.deletedArchives[name]&&typeof archiveCanRevive==="function")archiveCanRevive(name,"explicit-discovery");
+   if(typeof ensureArchiveName==="function")ensureArchiveName(name);
+   if(typeof archiveRecord==="function")archiveRecord(name).history.push({action:"created-from-search",at:Date.now(),source:"explicit-name-search",proposalCount:results.length});
+   saveMeta();persist();
+  }
   if(results.length&&typeof archiveExtrasStore==="function"){archiveExtrasStore(name,results);saveMeta();persist();}
   try{localStorage.setItem(archiveDiscoveryCacheKey(name),String(Date.now()));}catch(cacheError){console.warn("archive discovery cache",cacheError);}
   if(progress)jobDone("coll",results.length+" پیشنهاد با شواهد منبع پیدا شد؛ هیچ عنوانی خودکار به کتابخانه اضافه نشد.",4500);

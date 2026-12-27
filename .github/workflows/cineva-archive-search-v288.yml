@@ -1,0 +1,20 @@
+name: CINÉVA v288 archive search/create tests
+on:
+  push:
+    branches: [feature/cineva-archive-complete-flow-v288]
+  pull_request:
+    branches: [main]
+jobs:
+  archive-v288:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax checks
+        run: |
+          node --check js/cineva-archive-hub-v286.js
+          node --check js/cineva-archive-search-v288.js
+      - name: Archive flow tests
+        run: node --test tests/cineva-archive-search-v288.test.mjs tests/cineva-archive-auto-discovery-v286.test.mjs tests/cineva-archive-relations-v285.test.mjs
