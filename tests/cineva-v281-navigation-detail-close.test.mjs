@@ -27,10 +27,10 @@ test('clicking the already active tab does not invoke the detail close routine',
   assert.match(app, /if \(tab !== targetTab\) closeMovieDetailForNavigation\(\)/);
 });
 
-test('the current application bundle is loaded and precached in v290', () => {
+test('the current application bundle is loaded and precached in v291', () => {
   assert.match(html, /cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
   assert.ok(sw.includes('cinema-app-v284-archive-hub.js?v=284-archive-hub'));
-  assert.match(sw, /const VERSION = '290'/);
-  assert.equal(update.version, '290');
-  assert.equal(update.name, 'سینوا 290');
+  assert.match(sw, /const VERSION = '291'/);
+  assert.equal(update.version, '291');
+  assert.equal(update.name, 'سینوا 291');
 });
