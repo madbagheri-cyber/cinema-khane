@@ -26,6 +26,7 @@ test('Archives explicitly hides every other main-page sibling while active', () 
   assert.match(app, /function isolateArchiveMainContent\(host\)/);
   const open = bodyOf(app, 'function openArchivesPage(){', '\n$("collectionsBtn").onclick');
   assert.match(open, /isolateArchiveMainContent\(host\)/);
+  assert.match(open, /restoreArchiveMainContent\(host\);host\.remove\(\)/);
   assert.match(app, /setProperty\("display","none","important"\)/);
 });
 
