@@ -227,7 +227,7 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 <link rel="stylesheet" href="./css/cineva-watchlist-page-v279.css?v=279-watchlist-page">
 <link rel="stylesheet" href="./css/cineva-global-header-priority-v280.css?v=280-global-header-priority">
 <link rel="stylesheet" href="./css/cineva-archives-hub-v284.css?v=284-archives-hub">
-<link rel="stylesheet" href="./css/cineva-update-control-v290.css?v=290">
+<link rel="stylesheet" href="./css/cineva-update-control-v290.css?v=296">
 </head>
 <body>
 <div id="cinevaStartupSplash" role="group" aria-label="معرفی سینوا">
@@ -299,6 +299,7 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
         </div>
       </div>
       <button class="dock-action" id="addBtn" type="button" aria-label="افزودن به آرشیو" title="افزودن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v3.5a2 2 0 0 0 0 4v3.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V14a2 2 0 0 0 0-4V6.5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg><span>افزودن به آرشیو</span></button>
+      <button class="dock-action cineva-app-update-dock" id="cineva-app-update-btn" type="button" aria-label="بررسی و نصب به‌روزرسانی سینوا" title="به‌روزرسانی برنامه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 9A7.5 7.5 0 0 1 17.5 6L20 12M4 17v-5h5M19.2 15A7.5 7.5 0 0 1 6.5 18L4 12"/></svg><span>آپدیت برنامه</span><i class="cineva-app-update-dot" id="cineva-app-update-dot" aria-hidden="true"></i></button>
       <button class="dock-action" id="settingsBtn" type="button" aria-label="تنظیمات" title="تنظیمات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/><circle cx="8" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></svg><span>تنظیمات</span><i class="set-badge" id="bk-dot">…</i></button>
     </div>
   <input type="file" id="fileIn" class="sr" accept="*/*">
@@ -327,6 +328,10 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 <!-- افراد -->
 <div class="modal" id="peopleModal"><div class="box" style="max-width:980px;width:96%;max-height:92vh;overflow:auto;padding:22px">
   <div id="pp-body"></div>
+  <div class="actions"><button type="button" class="btn btn-ghost" data-close>بستن</button></div>
+</div></div>
+<div class="modal" id="statsModal" aria-label="آمار آرشیو"><div class="box" style="max-width:980px;width:96%;max-height:92vh;overflow:auto;padding:22px">
+  <div id="stats-body"></div>
   <div class="actions"><button type="button" class="btn btn-ghost" data-close>بستن</button></div>
 </div></div>
 <input type="file" id="photoIn" accept="image/*" class="sr">
@@ -881,12 +886,13 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
   </div>
 </div>
 
+<div class="cineva-release-notes" id="cinevaReleaseNotes" hidden><section class="cineva-release-notes__dialog" role="dialog" aria-modal="true" aria-labelledby="cinevaReleaseNotesTitle"><button type="button" class="cineva-release-notes__close" id="cinevaReleaseNotesClose" aria-label="بستن">×</button><small id="cinevaReleaseNotesVersion"></small><h2 id="cinevaReleaseNotesTitle">تغییرات نسخهٔ جدید</h2><ul id="cinevaReleaseNotesList"></ul><button type="button" class="btn btn-primary" id="cinevaReleaseNotesDone">متوجه شدم</button></section></div>
 <div class="toast" id="toast"></div>
 <div class="cineva-action-overlay" id="cinevaActionOverlay" aria-hidden="true"><section class="cineva-action-dialog" role="dialog" aria-modal="true" aria-labelledby="cinevaActionTitle"><button type="button" class="cineva-action-close" aria-label="بستن"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div class="cineva-action-dialog-icon" id="cinevaActionIcon"></div><h3 id="cinevaActionTitle">گزینه موردنظر</h3><p id="cinevaActionMessage">این بخش آماده اتصال است.</p><span class="cineva-action-status">لینک هنوز تنظیم نشده</span></section></div>
 <div id="jobStack" aria-live="polite"></div>
 
 <script type="module" src="./js/sinova-week-nav.js?v=240-recessed-heavy-ball"></script>
-<script src="./js/cinema-app-v284-archive-hub.js?v=295-archive-page-isolation"></script>
+<script src="./js/cinema-app-v284-archive-hub.js?v=296-dock-update-tool-isolation"></script>
 <script type="module" src="./js/cineva-archive-relations-v283.js?v=283-archive-relations"></script>
 <script src="./js/cineva-download-finder-v282.js?v=282-legal-download-finder"></script>
 <script src="./js/cineva-watchlist-page-v279.js?v=279-watchlist-page"></script>
