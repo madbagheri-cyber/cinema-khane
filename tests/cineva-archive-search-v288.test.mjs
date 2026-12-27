@@ -3,34 +3,36 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const hub=read('js/cineva-archive-hub-v286.js');
-const flow=read('js/cineva-archive-search-v288.js');
-const css=read('css/cineva-archive-search-v288.css');
+const flow=read('js/cineva-archive-search-v289.js');
+const css=read('css/cineva-archive-search-v289.css');
 const html=read('index.html');
 const sw=read('sw.js');
 const update=JSON.parse(read('update.json'));
-test('search results create a real archive only after valid results exist',()=>{
- assert.match(hub,/options\.createArchive/);
- assert.match(hub,/ensureArchiveName\(name\)/);
- assert.match(hub,/archiveRecord\(name\)\.history\.push/);
+test('preview mode does not persist suggestions or create an archive before confirmation',()=>{
+ assert.match(hub,/if\(!options\.previewOnly\)\s*\{/);
+ assert.match(hub,/if\(!options\.previewOnly\)\{try\{localStorage\.setItem\(archiveDiscoveryCacheKey/);
+ assert.match(hub,/window\.CinevaArchiveCommitSelectedProposals=commitSelectedProposals/);
+ assert.match(flow,/previewOnly:true,createArchive:false/);
 });
-test('search UI calls the actual exported discovery API and does not access private closure variables',()=>{
- assert.match(flow,/window\.CinevaArchiveDiscoverByName\(name,\{manual:true,silent:true,createArchive:true\}\)/);
- assert.doesNotMatch(flow,/\b(?:meta|ensureArchiveName|saveMeta|persist|cleanArchiveName)\b/);
- assert.match(flow,/Array\.isArray\(results\)/);
- assert.match(flow,/if\(!results\.length\)/);
+test('the proposal review UI requires checkboxes and an explicit confirmation action',()=>{
+ assert.match(flow,/data-v289-index/);
+ assert.match(flow,/data-v289-confirm/);
+ assert.match(flow,/flow\.confirm\(indices\)/);
+ assert.match(css,/\.v289-result-card/);
+ assert.match(css,/\.v289-confirm/);
 });
-test('existing manual archive manager and suggestion-only storage remain intact',()=>{
- assert.match(hub,/function createManual\(/);
- assert.match(hub,/archiveExtrasStore\(name,results\)/);
- assert.match(hub,/هیچ عنوانی خودکار به کتابخانه اضافه نشد/);
+test('selected existing library items become archive members; external items remain proposals',()=>{
+ assert.match(hub,/putInArchive\(existing,name,true\)/);
+ assert.match(hub,/archiveExtrasStore\(name,external\)/);
  assert.doesNotMatch(hub,/addToLibrary\s*\(/);
 });
-test('v288 assets are active and service worker does not clear old caches',()=>{
- assert.match(html,/cineva-archive-search-v288\.js\?v=288/);
- assert.match(html,/cineva-archive-search-v288\.css\?v=288/);
- assert.match(sw,/const VERSION = '288'/);
- assert.match(sw,/cineva-archive-search-v288\.js/);
- assert.match(sw,/cineva-archive-search-v288\.css/);
+test('v289 release assets are loaded and precached without clearing old caches',()=>{
+ assert.match(html,/cineva-archive-search-v289\.js\?v=289/);
+ assert.match(html,/cineva-archive-search-v289\.css\?v=289/);
+ assert.match(sw,/const VERSION = '289'/);
+ assert.match(sw,/cineva-archive-search-v289\.js/);
+ assert.match(sw,/cineva-archive-search-v289\.css/);
  assert.doesNotMatch(sw,/caches\.delete\s*\(/);
- assert.equal(update.version,'288');
+ assert.equal(update.version,'289');
+ assert.equal(update.name,'سینوا 289');
 });

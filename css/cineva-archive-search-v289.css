@@ -1,0 +1,21 @@
+/* CINÉVA v289 — proposal review and explicit archive approval. */
+#cinevaArchivesIsolated .v289-search-form{display:grid;gap:10px;width:min(100%,620px);margin:16px 0 4px;padding:15px;border:1px solid rgba(112,216,209,.28);border-radius:17px;background:rgba(4,14,22,.68);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+#cinevaArchivesIsolated .v289-search-form>label{color:#a5eee7;font-size:.9rem;font-weight:900}
+#cinevaArchivesIsolated .v289-search-form p{margin:0;color:rgba(224,238,243,.72);font-size:.74rem;line-height:1.9}
+#cinevaArchivesIsolated .v289-search-row{display:flex;gap:8px;min-width:0}
+#cinevaArchivesIsolated .v289-search-row input{flex:1;min-width:0;min-height:46px;padding:0 13px;border:1px solid rgba(145,190,197,.25);border-radius:11px;background:rgba(255,255,255,.06);color:#f5fbff;font:inherit;font-size:.82rem}
+#cinevaArchivesIsolated .v289-search-row button,#cinevaArchivesIsolated .v289-confirm{min-height:44px;padding:9px 15px;border:1px solid rgba(111,222,213,.4);border-radius:11px;background:linear-gradient(135deg,#83e0d7,#42b9b5);color:#062126;font:inherit;font-size:.76rem;font-weight:900;cursor:pointer}
+#cinevaArchivesIsolated .v289-search-row button:disabled,#cinevaArchivesIsolated .v289-confirm:disabled{opacity:.55;cursor:wait}
+#cinevaArchivesIsolated .v289-search-status{min-height:1.5em;color:#9be4dd;font-size:.75rem;line-height:1.8}
+#cinevaArchivesIsolated .v289-search-results{display:grid;gap:8px;max-height:min(55vh,560px);overflow:auto;overscroll-behavior:contain;padding:2px}
+#cinevaArchivesIsolated .v289-results-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 3px;color:#b7d6d9;font-size:.75rem}
+#cinevaArchivesIsolated .v289-result-card{display:flex;align-items:center;gap:11px;min-width:0;padding:10px;border:1px solid rgba(145,190,197,.17);border-radius:13px;background:rgba(255,255,255,.035)}
+#cinevaArchivesIsolated .v289-result-card>input,#cinevaArchivesIsolated .v289-results-tools input{width:19px;height:19px;flex:0 0 auto;accent-color:#55c8bf}
+#cinevaArchivesIsolated .v289-result-body{display:grid;gap:4px;flex:1;min-width:0}
+#cinevaArchivesIsolated .v289-result-body strong{color:#f3fbfc;font-size:.82rem;line-height:1.6}
+#cinevaArchivesIsolated .v289-result-body small{color:#a9c5ca;font-size:.68rem;line-height:1.7}
+#cinevaArchivesIsolated .v289-result-body p{color:#d1e0e2;font-size:.72rem;line-height:1.8}
+#cinevaArchivesIsolated .v289-result-body .v289-source{color:#83d8d0}
+#cinevaArchivesIsolated .v289-result-card>img{width:48px;height:70px;flex:0 0 auto;object-fit:cover;border-radius:7px;background:#101b23}
+#cinevaArchivesIsolated .v289-confirm{justify-self:start;margin-top:2px}
+@media(max-width:560px){#cinevaArchivesIsolated .v289-search-row{flex-direction:column}#cinevaArchivesIsolated .v289-search-row button,#cinevaArchivesIsolated .v289-confirm{width:100%}#cinevaArchivesIsolated .v289-result-card>img{width:42px;height:62px}}
