@@ -32,7 +32,7 @@ test('release assets and service worker are versioned without cache deletion', (
   assert.match(html, /cineva-archive-hub-v290\.js\?v=290-archive-hub/);
   assert.match(html, /cineva-archive-hub-v286\.css\?v=286-archive-auto-discovery/);
   assert.match(sw, /const VERSION = '290'/);
-  assert.match(sw, /cineva-archive-hub-v286\.js/);
+  assert.match(sw, /cineva-archive-hub-v290\.js/);
   assert.match(sw, /cineva-archive-hub-v286\.css/);
   assert.doesNotMatch(sw, /caches\.delete\s*\(/);
   assert.equal(update.version, '290');
