@@ -24,7 +24,7 @@ test('release notes are recorded before activation and displayed after reload', 
   assert.match(app, /function showAppliedReleaseNotes\(\)/);
   assert.match(app, /info\.changes/);
   assert.match(html, /id="cinevaReleaseNotes"/);
-  assert.match(update.changes.join(' '), /تغییرات/);
+  assert.match(update.changes.join(' '), /صفحه آمار|نمایش صفحه آمار/);
 });
 
 test('stats uses a dedicated page host and cannot overwrite the people page body', () => {
@@ -38,10 +38,10 @@ test('stats uses a dedicated page host and cannot overwrite the people page body
   assert.match(toolPages, /nav\.id==='statsBtn'\?'statsModal'/);
 });
 
-test('release versions, cache paths, and assets are aligned at v296', () => {
-  assert.match(app, /const APP_VERSION = 296;/);
-  assert.match(sw, /const VERSION = '296';/);
-  assert.equal(update.version, '296');
+test('release versions, cache paths, and assets are aligned at v297', () => {
+  assert.match(app, /const APP_VERSION = 297;/);
+  assert.match(sw, /const VERSION = '297';/);
+  assert.equal(update.version, '297');
   assert.match(html, /cinema-app-v284-archive-hub\.js\?v=296-dock-update-tool-isolation/);
   assert.match(sw, /cinema-app-v284-archive-hub\.js\?v=296-dock-update-tool-isolation/);
   assert.match(sw, /cineva-update-control-v290\.css\?v=296/);
