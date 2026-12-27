@@ -31,9 +31,9 @@ test('discovery remains suggestion-only and never auto-adds to library', () => {
 test('release assets and service worker are versioned without cache deletion', () => {
   assert.match(html, /cineva-archive-hub-v286\.js\?v=286-archive-auto-discovery/);
   assert.match(html, /cineva-archive-hub-v286\.css\?v=286-archive-auto-discovery/);
-  assert.match(sw, /const VERSION = '288'/);
+  assert.match(sw, /const VERSION = '289'/);
   assert.match(sw, /cineva-archive-hub-v286\.js/);
   assert.match(sw, /cineva-archive-hub-v286\.css/);
   assert.doesNotMatch(sw, /caches\.delete\s*\(/);
-  assert.equal(update.version, '288');
+  assert.equal(update.version, '289');
 });
