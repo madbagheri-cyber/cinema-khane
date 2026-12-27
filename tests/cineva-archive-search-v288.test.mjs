@@ -10,6 +10,7 @@ const sw=read('sw.js');
 const update=JSON.parse(read('update.json'));
 test('preview mode does not persist suggestions or create an archive before confirmation',()=>{
  assert.match(hub,/if\(!options\.previewOnly\)\s*\{/);
+ assert.match(hub,/if\(!options\.previewOnly\)\{try\{localStorage\.setItem\(archiveDiscoveryCacheKey/);
  assert.match(hub,/window\.CinevaArchiveCommitSelectedProposals=commitSelectedProposals/);
  assert.match(flow,/previewOnly:true,createArchive:false/);
 });
