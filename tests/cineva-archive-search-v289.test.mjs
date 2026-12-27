@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const source=readFileSync(new URL('../js/cineva-archive-search-v289.js',import.meta.url),'utf8');
+const source=readFileSync(new URL('../js/cineva-archive-search-v291.js',import.meta.url),'utf8');
 function load(){
   const window={};
   const document={readyState:'complete',addEventListener(){},getElementById(){return null;},querySelectorAll(){return [];}};
   class MutationObserver{observe(){} disconnect(){}}
   vm.runInNewContext(source,{window,document,MutationObserver,console,Set,Map,Array,Object,String,Number,Promise});
-  return window.CinevaArchiveSearchV289;
+  return window.CinevaArchiveSearchV291;
 }
 
 test('manual search previews candidates without creating or saving an archive',async()=>{
@@ -58,7 +58,7 @@ test('empty confirmation never creates an archive',async()=>{
 });
 
 test('archive commit reports only retained suggestions and does not write them to the personal library',()=>{
-  const engine=readFileSync(new URL('../js/cineva-archive-hub-v290.js',import.meta.url),'utf8');
+  const engine=readFileSync(new URL('../js/cineva-archive-hub-v291.js',import.meta.url),'utf8');
   assert.match(engine,/function commitSelectedProposals\(name,selected\)/);
   assert.match(engine,/putInArchive\(existing,name,true\)/);
   assert.match(engine,/archiveExtrasStore\(name,external\)/);
