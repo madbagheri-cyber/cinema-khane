@@ -14,8 +14,8 @@ test('archive list isolation remains active and hides dashboard siblings',()=>{
 test('v289 controller replaces v288 while previous PWA caches are preserved',()=>{
  assert.match(html,/cineva-archive-search-v289\.js\?v=289/);
  assert.doesNotMatch(html,/cineva-archive-search-v288\.js\?v=288/);
- assert.match(sw,/const VERSION = '289'/);
+ assert.match(sw,/const VERSION = '290'/);
  assert.match(sw,/cineva-archive-search-v289\.js/);
  assert.doesNotMatch(sw,/caches\.delete\s*\(/);
- assert.equal(update.version,'289');
+ assert.equal(update.version,'290');
 });

@@ -9926,7 +9926,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 272;
+const APP_VERSION = 290;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false, appUpdateReloadTimer = null;
 function updateStatusEl(){ return $("app-update-status"); }

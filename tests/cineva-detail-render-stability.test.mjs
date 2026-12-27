@@ -234,7 +234,8 @@ test('settings panel does not force layout work on every page scroll', () => {
 
 test('application version matches the published update manifest', () => {
   const updateInfo = JSON.parse(readFileSync(new URL('../update.json', import.meta.url), 'utf8'));
-  assert.ok(app.includes(`const APP_VERSION = ${Number(updateInfo.version)};`));
+  const currentApp = readFileSync(new URL('../js/cinema-app-v284-archive-hub.js', import.meta.url), 'utf8');
+  assert.ok(currentApp.includes(`const APP_VERSION = ${Number(updateInfo.version)};`));
 });
 
 test('detail stylesheet uses a new cache-safe path in HTML and the PWA shell', () => {

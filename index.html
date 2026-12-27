@@ -230,6 +230,7 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 <link rel="stylesheet" href="./css/cineva-archive-hub-v286.css?v=286-archive-auto-discovery">
 <link rel="stylesheet" href="./css/cineva-archive-search-isolation-v287.css?v=287">
 <link rel="stylesheet" href="./css/cineva-archive-search-v289.css?v=289">
+<link rel="stylesheet" href="./css/cineva-update-control-v290.css?v=290">
 </head>
 <body>
 <div id="cinevaStartupSplash" role="group" aria-label="معرفی سینوا">
@@ -377,6 +378,20 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 <div class="editor" id="setPanel">
   <div class="box form set-box">
     <div class="set-head"><h2>تنظیمات</h2></div>
+    <section class="cineva-update-card" aria-label="به‌روزرسانی برنامه">
+      <div class="cineva-update-card__head">
+        <strong>به‌روزرسانی سینوا</strong>
+        <small id="app-version-label">نسخه فعلی: در حال بررسی</small>
+      </div>
+      <p>برای دریافت نسخه جدید، ابتدا وضعیت را بررسی کنید. نصب نسخه جدید فقط با انتخاب شما آغاز می‌شود.</p>
+      <div class="cineva-update-card__actions">
+        <button type="button" class="btn btn-ghost btn-mini" id="app-update-check">بررسی نسخه جدید</button>
+        <button type="button" class="btn btn-primary btn-mini" id="header-update-btn" hidden>
+          <span id="header-update-label">به‌روزرسانی</span>
+        </button>
+      </div>
+      <small id="app-update-status" role="status" aria-live="polite">وضعیت نسخه پس از بررسی نمایش داده می‌شود.</small>
+    </section>
 
     <details class="set-sec">
       <summary>
@@ -877,7 +892,7 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 <script src="./js/cinema-app-v284-archive-hub.js?v=284-archive-hub"></script>
 <script type="module" src="./js/cineva-archive-relations-v283.js?v=283-archive-relations"></script>
 <script type="module" src="./js/cineva-archive-relations-v285.js?v=285-archive-relations"></script>
-<script src="./js/cineva-archive-hub-v286.js?v=286-archive-auto-discovery"></script>
+<script src="./js/cineva-archive-hub-v290.js?v=290-archive-hub"></script>
 <script src="./js/cineva-archive-search-v289.js?v=289"></script>
 <script src="./js/cineva-download-finder-v282.js?v=282-legal-download-finder"></script>
 <script src="./js/cineva-watchlist-page-v279.js?v=279-watchlist-page"></script>

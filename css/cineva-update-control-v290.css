@@ -1,0 +1,21 @@
+/* CINÉVA v290 — visible, explicit application update controls inside Settings. */
+.cineva-update-card{
+  display:grid;gap:10px;margin:12px 0 18px;padding:14px;
+  border:1px solid rgba(110,205,199,.24);border-radius:15px;
+  background:linear-gradient(145deg,rgba(49,111,112,.14),rgba(255,255,255,.025));
+}
+.cineva-update-card__head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cineva-update-card__head strong{color:var(--text,#edf7f7);font-size:.9rem;font-weight:900}
+.cineva-update-card__head small{color:var(--muted,#9fb4ba);font-size:.7rem}
+.cineva-update-card>p{margin:0;color:var(--muted,#a9bbc0);font-size:.74rem;line-height:1.9}
+.cineva-update-card__actions{display:flex;gap:8px;flex-wrap:wrap}
+.cineva-update-card__actions button{min-height:40px}
+#header-update-btn[hidden]{display:none!important}
+#header-update-btn.is-downloading{opacity:.72;pointer-events:none}
+#app-update-status{display:block;min-height:1.5em;color:var(--muted,#a9bbc0);font-size:.7rem;line-height:1.8}
+#header-update-btn.is-ready{box-shadow:0 0 0 2px rgba(91,203,170,.18)}
+#header-update-btn.is-error{border-color:rgba(230,112,112,.45)}
+@media(max-width:480px){
+  .cineva-update-card__actions{display:grid;grid-template-columns:1fr}
+  .cineva-update-card__actions button{width:100%}
+}
