@@ -267,7 +267,7 @@ function commitSelectedProposals(name,selected){
  if(meta.deletedArchives&&meta.deletedArchives[name]&&typeof archiveCanRevive==="function")archiveCanRevive(name,"explicit-discovery");
  if(typeof ensureArchiveName!=="function"||typeof archiveExtrasStore!=="function")throw new Error("ذخیره‌ساز آرشیو در دسترس نیست");
  ensureArchiveName(name);
- var addedMembers=0,external=[];
+ var addedMembers=0,external=[],addedProposals=0;
  unique.forEach(function(item){
   var title=String(item.title||item.titleFa||"").trim(),year=String(item.year||"");
   var existing=Array.isArray(data)?data.find(function(m){return typeof isSameLibraryTitle==="function"&&isSameLibraryTitle(title,item.titleFa||"",year,m.title,m.titleFa,m.year);}):null;
@@ -276,10 +276,16 @@ function commitSelectedProposals(name,selected){
    if(!already&&typeof putInArchive==="function"){if(putInArchive(existing,name,true))addedMembers++;else external.push(item);}
   }else external.push(item);
  });
- if(external.length)archiveExtrasStore(name,external);
- if(typeof archiveRecord==="function")archiveRecord(name).history.push({action:"explicit-selection-committed",at:Date.now(),selected:unique.length,addedMembers:addedMembers,addedProposals:external.length,source:"manual-archive-search"});
+ if(external.length){
+  archiveExtrasStore(name,external);
+  if(typeof archiveStoredSuggestions==="function"){
+   var stored=archiveStoredSuggestions(name);
+   addedProposals=external.filter(function(item){var title=String(item.title||item.titleFa||"").trim(),year=String(item.year||"");return stored.some(function(saved){return String(saved.title||saved.titleFa||"").trim()===title&&String(saved.year||"")===year;});}).length;
+  }else addedProposals=external.length;
+ }
+ if(typeof archiveRecord==="function")archiveRecord(name).history.push({action:"explicit-selection-committed",at:Date.now(),selected:unique.length,addedMembers:addedMembers,addedProposals:addedProposals,source:"manual-archive-search"});
  saveMeta();persist();
- return {archiveName:name,addedMembers:addedMembers,addedProposals:external.length,skipped:unique.length-addedMembers-external.length};
+ return {archiveName:name,addedMembers:addedMembers,addedProposals:addedProposals,skipped:unique.length-addedMembers-addedProposals};
 }
 window.CinevaArchiveDiscoverByName=discoverByArchiveName;
 window.CinevaArchiveCommitSelectedProposals=commitSelectedProposals;
