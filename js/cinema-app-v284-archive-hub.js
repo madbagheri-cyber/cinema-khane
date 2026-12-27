@@ -5498,7 +5498,7 @@ function openArchivesPage(){
   document.getElementById("modal")?.classList.remove("cineva-archive-hub-mode","archive-view","archive-manage-view");
   window.__collMode="simple-hub";window.__collKey="";detailId=null;
   let host=ensureIsolatedArchivesHost();
-  if(!host.querySelector("#cai-grid")){host.remove();host=ensureIsolatedArchivesHost();}
+  if(!host.querySelector("#cai-grid")){restoreArchiveMainContent(host);host.remove();host=ensureIsolatedArchivesHost();}
   const grid=host.querySelector("#cai-grid"),sub=host.querySelector("#cai-sub");
   let list=[];
   try{list=collectArchiveSummariesFast();}catch(err){console.error("collectArchiveSummariesFast",err);}
