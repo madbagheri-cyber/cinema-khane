@@ -1,0 +1,21 @@
+name: CINÉVA v290 mobile update and archive cache checks
+on:
+  push:
+    branches: [fix/cineva-mobile-update-v290]
+  pull_request:
+    branches: [main]
+jobs:
+  mobile-update-v290:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax checks
+        run: |
+          node --check js/cinema-app-v284-archive-hub.js
+          node --check js/cineva-archive-hub-v290.js
+          node --check js/cineva-archive-search-v289.js
+      - name: Full regression suite
+        run: node --test tests/*.test.mjs
