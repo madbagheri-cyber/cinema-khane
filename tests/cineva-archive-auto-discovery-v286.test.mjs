@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const hub = readFileSync(new URL('../js/cineva-archive-hub-v290.js', import.meta.url), 'utf8');
+const hub = readFileSync(new URL('../js/cineva-archive-hub-v291.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/cineva-archive-hub-v286.css', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
@@ -29,11 +29,11 @@ test('discovery remains suggestion-only and never auto-adds to library', () => {
 });
 
 test('release assets and service worker are versioned without cache deletion', () => {
-  assert.match(html, /cineva-archive-hub-v290\.js\?v=290-archive-hub/);
+  assert.match(html, /cineva-archive-hub-v291\.js\?v=291-archive-hub/);
   assert.match(html, /cineva-archive-hub-v286\.css\?v=286-archive-auto-discovery/);
-  assert.match(sw, /const VERSION = '290'/);
-  assert.match(sw, /cineva-archive-hub-v290\.js/);
+  assert.match(sw, /const VERSION = '291'/);
+  assert.match(sw, /cineva-archive-hub-v291\.js/);
   assert.match(sw, /cineva-archive-hub-v286\.css/);
   assert.doesNotMatch(sw, /caches\.delete\s*\(/);
-  assert.equal(update.version, '290');
+  assert.equal(update.version, '291');
 });
