@@ -1,0 +1,18 @@
+name: CINÉVA standalone update bridge checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - update.html
+      - tests/cineva-update-bridge-v296.test.mjs
+      - .github/workflows/cineva-update-bridge.yml
+jobs:
+  update-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify standalone update bridge
+        run: node --test tests/cineva-update-bridge-v296.test.mjs
