@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const hub=read('js/cineva-archive-hub-v286.js');
+const hub=read('js/cineva-archive-hub-v290.js');
 const flow=read('js/cineva-archive-search-v289.js');
 const css=read('css/cineva-archive-search-v289.css');
 const html=read('index.html');
@@ -29,10 +29,10 @@ test('selected existing library items become archive members; external items rem
 test('v289 release assets are loaded and precached without clearing old caches',()=>{
  assert.match(html,/cineva-archive-search-v289\.js\?v=289/);
  assert.match(html,/cineva-archive-search-v289\.css\?v=289/);
- assert.match(sw,/const VERSION = '289'/);
+ assert.match(sw,/const VERSION = '290'/);
  assert.match(sw,/cineva-archive-search-v289\.js/);
  assert.match(sw,/cineva-archive-search-v289\.css/);
  assert.doesNotMatch(sw,/caches\.delete\s*\(/);
- assert.equal(update.version,'289');
- assert.equal(update.name,'سینوا 289');
+ assert.equal(update.version,'290');
+ assert.equal(update.name,'سینوا 290');
 });
