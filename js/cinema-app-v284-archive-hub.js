@@ -1391,7 +1391,7 @@ function smartCloseOneStep(){
     return true;
   }
   /* بستن بالاترین پنجرهٔ باز */
-  const order = ["shotMgrModal","pickModal","bulkModal","peopleModal","setPanel","editor","addModal","modal"];
+  const order = ["shotMgrModal","pickModal","bulkModal","statsModal","peopleModal","setPanel","editor","addModal","modal"];
   for (const id of order){
     const el = $(id);
     if (el && el.classList.contains("open")){
@@ -1413,7 +1413,7 @@ function closeAll(){
   if (window.__fromArchiveSuggest){
     /* خروج کامل فقط وقتی صریحاً از آرشیو برگشته‌ایم */
   }
-  ["modal","editor","addModal","peopleModal","bulkModal","setPanel","pickModal","shotMgrModal"].forEach(id => { const el=$(id); if(el) el.classList.remove("open"); });
+  ["modal","editor","addModal","peopleModal","statsModal","bulkModal","setPanel","pickModal","shotMgrModal"].forEach(id => { const el=$(id); if(el) el.classList.remove("open"); });
   $("cine")?.classList.remove("open"); cineStop();
 }
 ["modal","editor","addModal","peopleModal","pickModal","shotMgrModal"].forEach(id=>{const host=$(id),box=host?.querySelector(".box");if(!host||!box||box.querySelector(".modal-close-x"))return;const x=document.createElement("button");x.type="button";x.className="modal-close-x";x.setAttribute("aria-label","بستن پنجره");x.title="بستن پنجره";x.textContent="×";/* closing is delegated once by the capture handler below; duplicate per-button handlers caused double-close */box.prepend(x);});
@@ -9770,7 +9770,7 @@ function showStats(){
       </div>`
     : "";
 
-  $("pp-body").innerHTML = `<div class="st-wrap">
+  $("stats-body").innerHTML = `<div class="st-wrap">
     <div class="st-head">
       <div>
         <h2>آمار آرشیو</h2>
@@ -9814,7 +9814,7 @@ function showStats(){
 
     <div class="st-foot">${hours ? "" : "برای دقت ساعت تماشا، مدت فیلم‌ها را در ویرایش وارد کنید. "}${favs.length ? fa(favs.length)+" عنوان در محبوب‌ها." : ""}</div>
   </div>`;
-  $("peopleModal").classList.add("open");
+  $("statsModal").classList.add("open");
   window.__cinevaInlineToolPages?.sync?.();
 }
 $("statsBtn").onclick = () => { try { closeIsolatedArchivesPage?.(); } catch {} showStats(); };
@@ -9960,7 +9960,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 295;
+const APP_VERSION = 296;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false, appUpdateReloadTimer = null;
 function updateStatusEl(){ return $("app-update-status"); }
@@ -9983,6 +9983,8 @@ function readServiceWorkerVersion(worker){
 function targetUpdateVersion(){return Math.max(APP_VERSION,Number(appUpdateInfo?.version||APP_VERSION));}
 function setHeaderUpdateState(state,label){
   const btn=$("header-update-btn"),txt=$("header-update-label");
+  const dock=$("cineva-app-update-btn");
+  if(dock){dock.classList.remove("is-current","is-new","is-downloading","is-ready","is-error","is-checking");dock.classList.add("is-"+(state==="hidden"?"current":state));dock.setAttribute("aria-label",state==="new"||state==="ready"?"نسخه جدید سینوا آماده دریافت است":"بررسی و نصب به‌روزرسانی سینوا");}
   if(!btn)return;
   btn.classList.remove("is-current","is-new","is-downloading","is-ready","is-error","is-checking");
   if(state==="hidden"){
@@ -10113,6 +10115,7 @@ async function activateDownloadedUpdate(reg){
   setHeaderUpdateState("ready");
   const st=updateStatusEl();
   if(st)st.textContent="دانلود نسخه "+version+" کامل شد؛ در حال فعال‌سازی…";
+  try{localStorage.setItem("cineva:pending-release-version",String(version));}catch{}
   await new Promise(resolve=>setTimeout(resolve,450));
   appUpdateApproved=true;
   try{
@@ -10167,6 +10170,15 @@ async function installAppUpdate(){
   }catch(e){console.warn("installAppUpdate",e);setHeaderUpdateState("error");toast("نسخه آماده نصب با نسخه برنامه مطابقت ندارد");}
 }
 function bindAppUpdateUI(){
+  const dock=$("cineva-app-update-btn");
+  if(dock&&!dock.dataset.bound){dock.dataset.bound="1";dock.onclick=async()=>{
+    if(appUpdateBusy)return;
+    const info=await checkAppUpdate(true);
+    const remote=Number(info?.version||0);
+    const active=await readServiceWorkerVersion(appUpdateReg?.active);
+    const waiting=await readServiceWorkerVersion(appUpdateReg?.waiting);
+    if(remote>APP_VERSION||waiting>active)await startUpdateDownload();
+  };}
   const btn=$("app-update-check");
   if(btn&&!btn.dataset.bound){btn.dataset.bound="1";btn.onclick=()=>checkAppUpdate(true);}
   const headerBtn=$("header-update-btn");
@@ -10179,6 +10191,33 @@ function bindAppUpdateUI(){
   const ver=$("app-version-label");if(ver)ver.textContent="نسخه فعلی: "+APP_VERSION;
 }
 bindAppUpdateUI();
+
+function showAppliedReleaseNotes(){
+  let pending=0;try{pending=Number(localStorage.getItem("cineva:pending-release-version")||0);}catch{}
+  if(!pending||pending>APP_VERSION)return;
+  const root=$("cinevaReleaseNotes"),list=$("cinevaReleaseNotesList");
+  if(!root||!list)return;
+  fetch("./update.json?release="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(info=>{
+    if(!info||Number(info.version)<pending)return;
+    const changes=Array.isArray(info.changes)?info.changes:[];
+    list.replaceChildren();
+    changes.forEach(item=>{const li=document.createElement("li");li.textContent=String(item);list.appendChild(li);});
+    if(!changes.length){const li=document.createElement("li");li.textContent=String(info.name||("نسخه "+pending))+" نصب شد.";list.appendChild(li);}
+    $("cinevaReleaseNotesVersion").textContent=info.name||("نسخه "+pending);
+    root.hidden=false;
+    try{localStorage.removeItem("cineva:pending-release-version");}catch{}
+  }).catch(()=>{});
+}
+function bindReleaseNotesClose(){
+  const root=$("cinevaReleaseNotes");
+  const close=()=>{if(root)root.hidden=true;};
+  $("cinevaReleaseNotesClose")?.addEventListener("click",close);
+  $("cinevaReleaseNotesDone")?.addEventListener("click",close);
+  root?.addEventListener("click",e=>{if(e.target===root)close();});
+}
+bindReleaseNotesClose();
+setTimeout(showAppliedReleaseNotes,1100);
+
 const _fillSettingsOld=typeof fillSettings==="function"?fillSettings:null;
 if(_fillSettingsOld){window.fillSettings=async function(){await _fillSettingsOld.apply(this,arguments);try{bindAppUpdateUI();}catch{}};}
 setTimeout(async()=>{

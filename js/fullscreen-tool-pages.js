@@ -13,7 +13,7 @@
   host.setAttribute('data-cineva-inline-host','true');
   main.insertBefore(host,main.firstChild);
 
-  const ids=['pickModal','peopleModal','modal'];
+  const ids=['pickModal','peopleModal','statsModal','modal'];
   const records=new Map();
   ids.forEach(id=>{
     const wrapper=$(id);if(!wrapper||!wrapper.parentNode)return;
@@ -37,7 +37,7 @@
       alignItems:'initial',justifyContent:'initial'
     });
     if(rec.box){
-      const max=id==='pickModal'?'720px':id==='peopleModal'?'980px':'100%';
+      const max=id==='pickModal'?'720px':(id==='peopleModal'||id==='statsModal')?'980px':'100%';
       important(rec.box,{position:'relative',inset:'auto',width:'100%',maxWidth:max,minWidth:'0',height:'auto',minHeight:'0',maxHeight:'none',margin:'0 auto',overflow:'visible',transform:'none',opacity:'1',visibility:'visible'});
     }
   }
@@ -84,19 +84,17 @@
     if(id==='modal')rec.wrapper.classList.add('cineva-archive-hub-mode');
   }
   function sync(){
-    if(activeId){
-      if(!isEligible(activeId))restore();
-      else if(activeId==='modal')records.get('modal')?.wrapper?.classList.add('cineva-archive-hub-mode');
-      return;
-    }
-    const next=ids.find(isEligible);if(next)activate(next);
+    const next=ids.find(isEligible)||'';
+    if(activeId&&activeId!==next)restore();
+    if(!activeId&&next)activate(next);
+    else if(activeId==='modal')records.get('modal')?.wrapper?.classList.add('cineva-archive-hub-mode');
   }
   const observer=new MutationObserver(sync);
   ids.forEach(id=>{const el=$(id);if(el)observer.observe(el,{attributes:true,attributeFilter:['class']});});
   document.addEventListener('click',event=>{
     const nav=event.target instanceof Element?event.target.closest('#drawer .nav-item'):null;
     if(!nav||!activeId)return;
-    const destination=nav.id==='pickBtn'?'pickModal':(nav.id==='peopleBtn'||nav.id==='statsBtn')?'peopleModal':nav.id==='collectionsBtn'?'modal':'';
+    const destination=nav.id==='pickBtn'?'pickModal':nav.id==='peopleBtn'?'peopleModal':nav.id==='statsBtn'?'statsModal':nav.id==='collectionsBtn'?'modal':'';
     if(destination!==activeId)restore();
   },true);
   document.addEventListener('keydown',event=>{

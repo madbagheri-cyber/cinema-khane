@@ -1,0 +1,30 @@
+name: CINÉVA v296 updater and tool isolation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - index.html
+      - sw.js
+      - update.json
+      - js/cinema-app-v284-archive-hub.js
+      - js/fullscreen-tool-pages.js
+      - css/cineva-update-control-v290.css
+      - tests/cineva-dock-update-tool-isolation-v296.test.mjs
+      - tests/cineva-tool-page-isolation-v295.test.mjs
+      - .github/workflows/cineva-v296-update-isolation.yml
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax checks
+        run: |
+          node --check js/cinema-app-v284-archive-hub.js
+          node --check js/fullscreen-tool-pages.js
+      - name: Focused regression tests
+        run: |
+          node --test tests/cineva-dock-update-tool-isolation-v296.test.mjs
+          node --test tests/cineva-tool-page-isolation-v295.test.mjs

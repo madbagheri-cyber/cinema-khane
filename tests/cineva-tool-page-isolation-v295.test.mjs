@@ -37,11 +37,14 @@ test('leaving Archives restores the exact prior visibility and inline display st
   assert.match(app, /getPropertyPriority\("display"\)/);
 });
 
-test('the other three inline tool pages retain their existing independent host lifecycle', () => {
-  assert.match(toolPages, /const ids=\['pickModal','peopleModal','modal'\]/);
+test('stats, people, and recommendation pages retain independent host lifecycles', () => {
+  assert.match(toolPages, /const ids=\['pickModal','peopleModal','statsModal','modal'\]/);
   assert.match(toolPages, /body\.classList\.add\('cineva-inline-tool-active'\)/);
   assert.match(toolPages, /restoreHomeContent\(\)/);
   assert.match(app, /\$\("statsBtn"\)\.onclick = \(\) => .*showStats\(\)/);
+  assert.match(app, /\$\("stats-body"\)\.innerHTML =/);
+  assert.match(app, /\$\("statsModal"\)\.classList\.add\("open"\)/);
+  assert.match(toolPages, /nav.id==='statsBtn'\?'statsModal'/);
   assert.match(app, /\$\("peopleBtn"\)\.onclick = \(\) => .*showPeople\(\)/);
   assert.match(app, /\$\("pickBtn"\)\.onclick = \(\) =>/);
 });
