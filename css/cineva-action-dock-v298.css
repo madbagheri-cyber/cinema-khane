@@ -33,7 +33,7 @@
   background:linear-gradient(145deg,#222c3d,#151d2b);
   color:#edf4ff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 8px 18px rgba(0,0,0,.19);
-  font:800 .9rem/1.35 inherit;
+  font-size:.9rem;font-weight:800;line-height:1.35;
   font-family:inherit;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
@@ -193,7 +193,7 @@
   border-radius:13px;
   background:linear-gradient(145deg,#202b3c,#151e2c);
   color:#dce9f8;
-  font:750 .78rem/1.35 inherit;
+  font-size:.78rem;font-weight:750;line-height:1.35;
   font-family:inherit;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
