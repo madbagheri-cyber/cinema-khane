@@ -1,0 +1,25 @@
+name: CINÉVA v298 premium action dock
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - index.html
+      - sw.js
+      - update.json
+      - js/cinema-app-v284-archive-hub.js
+      - css/cineva-action-dock-v298.css
+      - tests/cineva-action-dock-v298.test.mjs
+      - .github/workflows/cineva-v298-action-dock.yml
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax checks
+        run: |
+          node --check js/cinema-app-v284-archive-hub.js
+      - name: Focused action dock regression tests
+        run: node --test tests/cineva-action-dock-v298.test.mjs
