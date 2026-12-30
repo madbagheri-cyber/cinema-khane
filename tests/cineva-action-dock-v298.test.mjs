@@ -47,5 +47,5 @@ test('touch feedback uses lightweight motion and honors reduced-motion preferenc
 test('destructive action stays visually distinct and existing delete confirmation remains intact', () => {
   assert.match(css, /\.dock-delete/);
   assert.match(css, /--danger|#ff[0-9a-f]{4,6}|rgba\(.*239,\s*65,\s*79/i);
-  assert.match(app, /function openCinevaDeleteConfirm/);
+  assert.match(app, /cineva-delete-confirm/);\n  assert.match(app, /function removeLibraryTitle/);
 });
