@@ -31,7 +31,7 @@ test('secondary controls and shot management remain available and aligned', () =
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(app, /data-shot-mgr=/);
-  assert.match(css, /#modal \.dock-tools/);
+  assert.match(css, /\.detail-dock \.dock-tools/);
   assert.match(css, /\.cineva-stack-tools/);
   assert.match(css, /\.cineva-shot-manage/);
 });
