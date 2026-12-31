@@ -9,6 +9,7 @@ on:
       - js/cinema-app-v284-archive-hub.js
       - js/cineva-action-dock-v300.js
       - css/cineva-action-dock-v300.css
+      - css/cineva-action-dock-v301.css
       - tests/cineva-action-dock-v298.test.mjs
       - .github/workflows/cineva-v298-action-dock.yml
   pull_request:
