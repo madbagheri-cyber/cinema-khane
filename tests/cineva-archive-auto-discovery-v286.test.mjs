@@ -18,7 +18,7 @@ test('external discovery results are retained as suggestions and are not silentl
  assert.doesNotMatch(app,/addToLibrary\s*\(/);
 });
 test('current app and archive stylesheet are loaded and cached without deleting prior caches',()=>{
- assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
  assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
  assert.match(sw,/const VERSION = '302'/);
  assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
