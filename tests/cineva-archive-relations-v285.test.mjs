@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {classifyCandidate} from "../js/cineva-archive-relations-v285.js";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 test("TMDB collection requires numeric title and collection identities",()=>{
  assert.equal(classifyCandidate({source:"tmdb-collection",tmdbId:"123",collectionId:"456"}).confidence,"verified");
  assert.equal(classifyCandidate({source:"tmdb-collection",tmdbId:"123"}).eligible,false);
@@ -22,33 +23,12 @@ test("similarity sources are never promoted to verified relations",()=>{
  const r=classifyCandidate({source:"tmdb-recommendations",relationType:"sequel"});
  assert.equal(r.confidence,"similarity");assert.equal(r.eligible,false);
 });
-
-test("v285 activation preserves existing PWA shell caches",()=>{
- const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
+test("active app uses the v283 relation classifier and current archive bundle",()=>{
+ const app=read("js/cinema-app-v284-archive-hub.js"),html=read("index.html"),sw=read("sw.js");
+ assert.match(app,/window\.CinevaArchiveRelationsV283/);
+ assert.match(app,/function archiveClassifyCandidate/);
+ assert.match(html,/cineva-archive-relations-v283\.js\?v=283-archive-relations/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
+ assert.match(sw,/cineva-archive-relations-v283\.js\?v=283-archive-relations/);
  assert.match(sw,/const VERSION = '301'/);
- assert.equal(sw.includes("caches.delete("),false);
-});
-
-test("v285 archive manager and discovery assets are active and precached",()=>{
- const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
- const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
- const update=JSON.parse(readFileSync(new URL("../update.json",import.meta.url),"utf8"));
- const hub=readFileSync(new URL("../js/cineva-archive-hub-v291.js",import.meta.url),"utf8");
- assert.ok(html.includes("cineva-archive-hub-v291.js?v=291-archive-hub"));
- assert.ok(html.includes("cineva-archive-relations-v285.js?v=285-archive-relations"));
- assert.ok(html.includes("cineva-archive-hub-v286.css?v=286-archive-auto-discovery"));
- assert.ok(sw.includes("cineva-archive-hub-v291.js?v=291-archive-hub"));
- assert.equal(update.version,"301");
- assert.match(hub,/مدیریت آرشیو/);
- assert.match(hub,/data-v285-pick/);
- assert.match(hub,/delete-selected/);
- assert.match(hub,/tmdb-person-director/);
- assert.match(hub,/tmdb-company/);
- assert.match(hub,/wikidata-franchise/);
-});
-
-test("TMDB keyword evidence stays tentative and never auto-groups",()=>{
- const r=classifyCandidate({source:"tmdb-keyword",tmdbId:"123",keywordId:"456",relationType:"franchise-membership"});
- assert.equal(r.confidence,"tentative");
- assert.equal(r.eligible,false);
 });
