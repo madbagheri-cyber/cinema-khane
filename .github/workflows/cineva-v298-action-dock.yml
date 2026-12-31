@@ -1,4 +1,4 @@
-name: CINÉVA v299 detail dock design system
+name: CINÉVA v300 horizontal detail toolbar
 on:
   push:
     branches: [main]
@@ -7,8 +7,8 @@ on:
       - sw.js
       - update.json
       - js/cinema-app-v284-archive-hub.js
-      - css/cineva-action-dock-v298.css
-      - css/cineva-action-dock-v299.css
+      - js/cineva-action-dock-v300.js
+      - css/cineva-action-dock-v300.css
       - tests/cineva-action-dock-v298.test.mjs
       - .github/workflows/cineva-v298-action-dock.yml
   pull_request:
@@ -18,8 +18,8 @@ on:
       - sw.js
       - update.json
       - js/cinema-app-v284-archive-hub.js
-      - css/cineva-action-dock-v298.css
-      - css/cineva-action-dock-v299.css
+      - js/cineva-action-dock-v300.js
+      - css/cineva-action-dock-v300.css
       - tests/cineva-action-dock-v298.test.mjs
       - .github/workflows/cineva-v298-action-dock.yml
 jobs:
@@ -30,8 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Syntax checks
+      - name: JavaScript syntax checks
         run: |
           node --check js/cinema-app-v284-archive-hub.js
-      - name: Focused action dock regression tests
+          node --check js/cineva-action-dock-v300.js
+      - name: Horizontal toolbar regression tests
         run: node --test tests/cineva-action-dock-v298.test.mjs

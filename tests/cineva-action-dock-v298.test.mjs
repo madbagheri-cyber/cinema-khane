@@ -4,53 +4,66 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const html = read('index.html');
-const css = read('css/cineva-action-dock-v299.css');
+const css = read('css/cineva-action-dock-v300.css');
+const behavior = read('js/cineva-action-dock-v300.js');
 const legacyCss = read('css/cineva-action-dock-v298.css');
-const sw = read('sw.js');
 const app = read('js/cinema-app-v284-archive-hub.js');
+const sw = read('sw.js');
 const update = JSON.parse(read('update.json'));
 
-test('v299 assets are versioned, loaded, and included in the service-worker shell', () => {
-  assert.match(html, /cineva-action-dock-v299\.css\?v=299-design-system/);
-  assert.match(sw, /cineva-action-dock-v299\.css\?v=299-design-system/);
-  assert.match(sw, /const VERSION = '299';/);
-  assert.equal(update.version, '299');
-  assert.match(app, /const APP_VERSION = 299;/);
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=299-grid-design-system/);
+test('v300 assets, app version, update manifest, and service-worker shell are aligned', () => {
+  assert.match(html, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
+  assert.match(html, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=300-horizontal-toolbar/);
+  assert.match(sw, /const VERSION = '300';/);
+  assert.match(sw, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
+  assert.match(sw, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
+  assert.equal(update.version, '300');
+  assert.match(app, /const APP_VERSION = 300;/);
 });
 
-test('the 4px spacing scale and responsive column grid are explicit', () => {
-  for (const token of ['--dock-space-1:4px','--dock-space-2:8px','--dock-space-3:12px','--dock-space-4:16px','--dock-space-5:24px','--dock-space-6:32px']) assert.ok(css.includes(token));
-  assert.match(css, /\.dock-main[\s\S]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media\(min-width:700px\)/);
-  assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+test('all available actions share one horizontal, non-scrolling toolbar', () => {
+  assert.match(css, /position:fixed!important/);
+  assert.match(css, /grid-template-columns:repeat\(auto-fit,minmax\(44px,1fr\)\)/);
+  assert.match(css, /\.dock-main,[\s\S]*\.dock-tools\{\s*display:contents!important/);
+  assert.doesNotMatch(css, /overflow-x\s*:\s*auto/);
+  assert.match(css, /\.dock-main \.dock-btn svg\{width:23px/);
+  assert.match(css, /\.dock-tools \.dock-btn svg/);
 });
 
-test('typography, contrast, alignment, and layered depth are standardized within the detail surface', () => {
-  assert.match(css, /font-size:14px/);
-  assert.match(css, /font-size:12px/);
-  assert.match(css, /--dock-text:#f0f5fc/);
-  assert.match(css, /--dock-muted:#c6d2e2/);
-  assert.match(css, /align-items:center/);
-  assert.match(css, /box-shadow:inset 0 1px 0/);
-  assert.match(css, /border-radius:14px/);
+test('individual actions have no card backgrounds while hierarchy and labels remain visible', () => {
+  assert.match(css, /background:transparent!important/);
+  assert.match(css, /#d-edit\{color:/);
+  assert.match(css, /#d-refresh\{color:/);
+  assert.match(css, /dock-delete-label/);
+  assert.match(css, /text-wrap:balance/);
 });
 
-test('all existing action identifiers and the delete-confirmation path remain intact', () => {
-  for (const id of ['d-edit','d-refresh','d-del','d-next','d-cine','d-fav','d-close','d-media-actions']) assert.match(html, new RegExp('id="' + id + '"'));
+test('all existing action identifiers, delete confirmation, and media actions are preserved', () => {
+  for (const id of ['d-edit','d-refresh','d-del','d-next','d-cine','d-fav','d-close','d-media-actions']) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
   assert.match(app, /showCinevaDeleteConfirm\(m\)/);
   assert.match(app, /function refreshOneTitle\(/);
   assert.match(legacyCss, /\.dock-delete/);
-});
-
-test('movie media actions have visible labels without changing delegated action keys', () => {
   assert.match(app, /data-cineva-action="online"[\s\S]*?<span>پخش آنلاین<\/span>/);
   assert.match(app, /data-cineva-action="download"[\s\S]*?<span>دانلود<\/span>/);
 });
 
-test('touch targets, keyboard focus, active feedback, and reduced motion are covered', () => {
-  assert.match(css, /min-height:44px/);
+test('scroll-idle behavior reveals after 260ms and clears when the modal closes', () => {
+  assert.match(behavior, /modal\.addEventListener\("scroll"/);
+  assert.match(behavior, /document\.body\.appendChild\(dock\)/);
+  assert.match(behavior, /is-modal-closed/);
+  assert.match(behavior, /setAttribute\("role","toolbar"\)/);
+  assert.match(behavior, /setTimeout\([\s\S]*?260\)/);
+  assert.match(behavior, /classList\.add\("is-scrolling"\)/);
+  assert.match(behavior, /classList\.remove\("is-scrolling"\)/);
+  assert.match(behavior, /MutationObserver/);
+});
+
+test('touch sizing, keyboard focus, and reduced motion are covered', () => {
+  assert.match(css, /min-width:44px!important/);
+  assert.match(css, /min-height:54px!important/);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /:active/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
