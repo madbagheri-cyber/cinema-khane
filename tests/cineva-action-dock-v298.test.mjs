@@ -35,7 +35,8 @@ test('the approved horizontal toolbar adapts to six movie or seven series action
 
 test('v302 improves mobile label size, touch geometry, hierarchy, and depth', () => {
   assert.match(refinement, /grid-template-columns:repeat\(auto-fit,minmax\(44px,1fr\)\)/);
-  assert.match(refinement, /width:min\(100vw,880px\)!important/);\n  assert.match(refinement, /font-size:11\.5px!important/);
+  assert.match(refinement, /width:min\(100vw,880px\)!important/);
+  assert.match(refinement, /font-size:11\.5px!important/);
   assert.match(refinement, /min-height:60px!important/);
   assert.match(refinement, /box-shadow:0 -10px 28px/);
   assert.match(refinement, /border-inline-start:1px solid/);
