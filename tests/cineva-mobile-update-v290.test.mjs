@@ -13,15 +13,15 @@ test('Settings exposes the updater controls required by the existing update cont
   for(const id of ['app-update-check','app-update-status','app-version-label','header-update-btn','header-update-label']){
     assert.match(html,new RegExp('id="'+id+'"'),id+' must exist in the page');
   }
-  assert.match(core,/const APP_VERSION = 291;/);
+  assert.match(core,/const APP_VERSION = 301;/);
   assert.match(core,/function bindAppUpdateUI\(\)/);
   assert.match(html,/cineva-update-control-v290\.css\?v=290/);
 });
 
 test('v291 service worker and release metadata agree',()=>{
-  assert.match(sw,/const VERSION = '291'/);
-  assert.equal(update.version,'291');
-  assert.equal(update.name,'سینوا 291');
+  assert.match(sw,/const VERSION = '301'/);
+  assert.equal(update.version,'301');
+  assert.equal(update.name,'سینوا 301');
   assert.match(sw,/cineva-update-control-v290\.css/);
 });
 
