@@ -43,11 +43,11 @@
 .cineva-media-link{display:inline-flex;align-items:center;min-height:40px;padding:8px 2px;color:#b9dfff;text-decoration:underline;text-decoration-color:rgba(185,223,255,.45);text-underline-offset:4px;font-size:.82rem;font-weight:800;line-height:1.35}
 .cineva-media-link.download{color:#b9f1e8;text-decoration-color:rgba(185,241,232,.4)}
 .cineva-media-links-empty{color:var(--muted);font-size:.76rem;line-height:1.7}
-.cineva-media-link-edit{min-height:36px;padding:6px 10px;border:1px solid rgba(117,92,255,.25);border-radius:9px;background:rgba(117,92,255,.08);color:#d5ceff;font:inherit;font-size:.72rem;font-weight:800}
+.cineva-media-link-edit{min-height:36px;padding:6px 10px;border:1px solid rgba(117,92,255,.25);border-radius:9px;background:rgba(117,92,255,.08);color:#d5ceff;font:inherit;font-size:.72rem;font-weight:800;cursor:pointer}
 .episode-action-play svg,.episode-action-download svg{display:none!important}
 .episode-action-play::after{content:"پخش آنلاین"}
 .episode-action-download::after{content:"دانلود"}
-.episode-float-actions .episode-action-play,.episode-float-actions .episode-action-download{width:auto;min-width:0;padding:8px 11px;border:1px solid rgba(146,169,214,.2);border-radius:9px;background:rgba(14,20,34,.92);color:var(--text);font:inherit;font-size:.72rem;font-weight:800}
+.episode-float-actions .episode-action-play,.episode-float-actions .episode-action-download{width:auto;height:auto;min-width:0;min-height:36px;padding:8px 11px;border:1px solid rgba(146,169,214,.2);border-radius:9px;background:rgba(14,20,34,.92);color:var(--text);font:inherit;font-size:.72rem;font-weight:800;box-shadow:none;animation:none}
 .cineva-media-link:focus-visible,.cineva-media-link-edit:focus-visible,.shot-mgr-toolbar button:focus-visible,.cineva-shot-manage:focus-visible,.shot-add-menu button:focus-visible,.shot-url-form button:focus-visible{outline:2px solid #b9dfff;outline-offset:2px}
 @media(max-width:480px){#shotMgrModal .shot-manager-dialog{width:calc(100vw - 16px);max-height:90vh;padding:13px;border-radius:16px}.shot-manager-head h2{font-size:1rem}.shot-mgr-toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.shot-mgr-toolbar button{min-height:42px;padding:7px 8px;font-size:.72rem}#shot-mgr-grid.shot-mgr-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px;max-height:58vh}.cineva-stack-tools{gap:6px}.cineva-stack-tools .shot-add{min-width:100px;height:64px}}
 @media(prefers-reduced-motion:reduce){.shot-mgr-toolbar button,#shot-mgr-grid .shot-mgr-item{transition:none!important}}
