@@ -8,17 +8,13 @@ const app = read('js/cinema-app-v284-archive-hub.js');
 const sw = read('sw.js');
 const update = JSON.parse(read('update.json'));
 const cssPath = new URL('../css/cineva-shots-links-v303.css', import.meta.url);
-const jsPath = new URL('../js/cineva-shots-links-v303.js', import.meta.url);
 
-test('v303 shot/link assets and release metadata are aligned', () => {
+test('v303 shot/link stylesheet and release metadata are aligned', () => {
   assert.ok(existsSync(cssPath), 'shot/link stylesheet must exist');
-  assert.ok(existsSync(jsPath), 'shot/link behavior module must exist');
   assert.match(html, /cineva-shots-links-v303\.css\?v=303/);
-  assert.match(html, /cineva-shots-links-v303\.js\?v=303/);
   assert.match(html, /cinema-app-v284-archive-hub\.js\?v=303/);
   assert.match(sw, /const VERSION = '303';/);
   assert.match(sw, /cineva-shots-links-v303\.css\?v=303/);
-  assert.match(sw, /cineva-shots-links-v303\.js\?v=303/);
   assert.equal(update.version, '303');
   assert.match(app, /const APP_VERSION = 303;/);
 });
@@ -51,5 +47,8 @@ test('media actions are safe text links backed by editable per-title URLs', () =
   assert.match(app, /m\.downloadUrl/);
   assert.match(app, /target="_blank" rel="noopener noreferrer"/);
   assert.match(app, /class="cineva-media-link/);
-  assert.doesNotMatch(app, /cinevaActionMessage/);
+  const start = app.indexOf('function mediaActionOptionsHTML(m)');
+  const end = app.indexOf('\n}', start) + 2;
+  const mediaRenderer = app.slice(start, end);
+  assert.doesNotMatch(mediaRenderer, /data-cineva-action|<svg/);
 });

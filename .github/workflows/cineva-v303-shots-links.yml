@@ -7,7 +7,6 @@ on:
       - sw.js
       - update.json
       - js/cinema-app-v284-archive-hub.js
-      - js/cineva-shots-links-v303.js
       - css/cineva-shots-links-v303.css
       - tests/cineva-shots-links-v303.test.mjs
       - .github/workflows/cineva-v303-shots-links.yml
@@ -18,7 +17,6 @@ on:
       - sw.js
       - update.json
       - js/cinema-app-v284-archive-hub.js
-      - js/cineva-shots-links-v303.js
       - css/cineva-shots-links-v303.css
       - tests/cineva-shots-links-v303.test.mjs
       - .github/workflows/cineva-v303-shots-links.yml
@@ -30,9 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: JavaScript syntax checks
-        run: |
-          node --check js/cinema-app-v284-archive-hub.js
-          node --check js/cineva-shots-links-v303.js
+      - name: JavaScript syntax check
+        run: node --check js/cinema-app-v284-archive-hub.js
       - name: Shot manager and media link regression tests
         run: node --test tests/cineva-shots-links-v303.test.mjs
