@@ -9,7 +9,7 @@ const css=read('css/cineva-archives-hub-v284.css');
 const update=JSON.parse(read('update.json'));
 
 test('archive hub is the active page and exposes create, discover, individual delete and delete-all actions',()=>{
- assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
  assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
  assert.match(sw,/const VERSION = '302'/);
  assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
