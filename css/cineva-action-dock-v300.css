@@ -3,9 +3,9 @@
 #modal .detail-body{
   padding-bottom:calc(86px + env(safe-area-inset-bottom))!important;
 }
-#modal .detail-dock{
+body > .detail-dock{
   position:fixed!important;
-  z-index:2147482400!important;
+  z-index:120!important;
   left:50%!important;
   right:auto!important;
   bottom:0!important;
@@ -27,13 +27,13 @@
   color:#f1f5fb!important;
   transition:opacity .18s ease,transform .18s ease,visibility 0s linear 0s!important;
 }
-#modal .detail-dock .dock-main,
-#modal .detail-dock .dock-tools{
+body > .detail-dock .dock-main,
+body > .detail-dock .dock-tools{
   display:contents!important;
 }
-#modal .detail-dock .dock-main .dock-btn,
-#modal .detail-dock .dock-tools .dock-btn,
-#modal .detail-dock .dock-delete{
+body > .detail-dock .dock-main .dock-btn,
+body > .detail-dock .dock-tools .dock-btn,
+body > .detail-dock .dock-delete{
   position:relative!important;
   isolation:auto!important;
   box-sizing:border-box!important;
@@ -66,9 +66,9 @@
   touch-action:manipulation;
   transition:color .16s ease,opacity .16s ease,transform .16s ease!important;
 }
-#modal .detail-dock .dock-main .dock-btn span,
-#modal .detail-dock .dock-tools .dock-btn span,
-#modal .detail-dock .dock-delete .dock-delete-label{
+body > .detail-dock .dock-main .dock-btn span,
+body > .detail-dock .dock-tools .dock-btn span,
+body > .detail-dock .dock-delete .dock-delete-label{
   display:block!important;
   min-width:0!important;
   max-width:100%!important;
@@ -82,9 +82,9 @@
   overflow-wrap:anywhere!important;
   text-wrap:balance;
 }
-#modal .detail-dock .dock-main .dock-btn svg,
-#modal .detail-dock .dock-tools .dock-btn svg,
-#modal .detail-dock .dock-delete .dock-delete-icon svg{
+body > .detail-dock .dock-main .dock-btn svg,
+body > .detail-dock .dock-tools .dock-btn svg,
+body > .detail-dock .dock-delete .dock-delete-icon svg{
   display:block!important;
   width:20px!important;
   height:20px!important;
@@ -97,38 +97,38 @@
   filter:none!important;
   transition:transform .16s ease!important;
 }
-#modal .detail-dock .dock-main .dock-btn,
-#modal .detail-dock .dock-main .dock-btn span{color:#f0f5fc!important;font-weight:760!important;font-size:10px!important}
-#modal .detail-dock .dock-main .dock-btn svg{width:23px!important;height:23px!important;flex-basis:23px!important}
-#modal .detail-dock #d-edit,
-#modal .detail-dock #d-refresh,
-#modal .detail-dock #d-next,
-#modal .detail-dock #d-cine,
-#modal .detail-dock #d-close,
-#modal .detail-dock #d-fav{
+body > .detail-dock .dock-main .dock-btn,
+body > .detail-dock .dock-main .dock-btn span{color:#f0f5fc!important;font-weight:760!important;font-size:10px!important}
+body > .detail-dock .dock-main .dock-btn svg{width:23px!important;height:23px!important;flex-basis:23px!important}
+body > .detail-dock #d-edit,
+body > .detail-dock #d-refresh,
+body > .detail-dock #d-next,
+body > .detail-dock #d-cine,
+body > .detail-dock #d-close,
+body > .detail-dock #d-fav{
   border:0!important;
   background:transparent!important;
   box-shadow:none!important;
 }
-#modal .detail-dock #d-edit{color:#bfe4ff!important}
-#modal .detail-dock #d-refresh{color:#d2c8ff!important}
-#modal .detail-dock #d-next{color:#a9f0e9!important}
-#modal .detail-dock #d-cine{color:#b9e8f7!important}
-#modal .detail-dock #d-close{color:#c8d3e2!important}
-#modal .detail-dock #d-fav.is-favorite{
+body > .detail-dock #d-edit{color:#bfe4ff!important}
+body > .detail-dock #d-refresh{color:#d2c8ff!important}
+body > .detail-dock #d-next{color:#a9f0e9!important}
+body > .detail-dock #d-cine{color:#b9e8f7!important}
+body > .detail-dock #d-close{color:#c8d3e2!important}
+body > .detail-dock #d-fav.is-favorite{
   color:#ff91b3!important;
   border:0!important;
   background:transparent!important;
   box-shadow:none!important;
 }
-#modal .detail-dock #d-fav.is-favorite svg{fill:rgba(255,118,161,.16)!important;stroke:#ff91b3!important}
-#modal .detail-dock .dock-delete{
+body > .detail-dock #d-fav.is-favorite svg{fill:rgba(255,118,161,.16)!important;stroke:#ff91b3!important}
+body > .detail-dock .dock-delete{
   color:#ff9ba8!important;
   border:0!important;
   background:transparent!important;
   box-shadow:none!important;
 }
-#modal .detail-dock .dock-delete .dock-delete-icon{
+body > .detail-dock .dock-delete .dock-delete-icon{
   width:20px!important;
   height:20px!important;
   flex:0 0 20px!important;
@@ -140,30 +140,30 @@
   color:#ff9ba8!important;
   box-shadow:none!important;
 }
-#modal .detail-dock .dock-delete .dock-delete-icon svg{
+body > .detail-dock .dock-delete .dock-delete-icon svg{
   width:20px!important;height:20px!important;flex-basis:20px!important;
 }
-#modal .detail-dock .dock-btn:hover,
-#modal .detail-dock .dock-delete:hover,
-#modal .detail-dock .dock-btn:active,
-#modal .detail-dock .dock-delete:active{
+body > .detail-dock .dock-btn:hover,
+body > .detail-dock .dock-delete:hover,
+body > .detail-dock .dock-btn:active,
+body > .detail-dock .dock-delete:active{
   border:0!important;
   background:transparent!important;
   box-shadow:none!important;
 }
-#modal .detail-dock .dock-btn:active,
-#modal .detail-dock .dock-delete:active{transform:scale(.94)!important}
-#modal .detail-dock .dock-btn:focus-visible,
-#modal .detail-dock .dock-delete:focus-visible{
+body > .detail-dock .dock-btn:active,
+body > .detail-dock .dock-delete:active{transform:scale(.94)!important}
+body > .detail-dock .dock-btn:focus-visible,
+body > .detail-dock .dock-delete:focus-visible{
   outline:2px solid #a9ddff!important;
   outline-offset:1px!important;
   border-radius:8px!important;
 }
-#modal .detail-dock #d-next[style*="display:none"],
-#modal .detail-dock #d-next[style*="display: none"],
-#modal .detail-dock #d-cine[style*="display:none"],
-#modal .detail-dock #d-cine[style*="display: none"]{display:none!important}
-#modal .detail-dock.is-scrolling{
+body > .detail-dock #d-next[style*="display:none"],
+body > .detail-dock #d-next[style*="display: none"],
+body > .detail-dock #d-cine[style*="display:none"],
+body > .detail-dock #d-cine[style*="display: none"]{display:none!important}
+body > .detail-dock.is-scrolling{
   opacity:0!important;
   visibility:hidden!important;
   pointer-events:none!important;
@@ -172,15 +172,21 @@
 }
 @media(min-width:700px){
   #modal .detail-body{padding-bottom:96px!important}
-  #modal .detail-dock{padding:9px 16px calc(9px + env(safe-area-inset-bottom))!important}
-  #modal .detail-dock .dock-main .dock-btn,
-  #modal .detail-dock .dock-tools .dock-btn,
-  #modal .detail-dock .dock-delete{min-height:58px!important;font-size:11px!important}
-  #modal .detail-dock .dock-tools .dock-btn svg{width:21px!important;height:21px!important;flex-basis:21px!important}
+  body > .detail-dock{padding:9px 16px calc(9px + env(safe-area-inset-bottom))!important}
+  body > .detail-dock .dock-main .dock-btn,
+  body > .detail-dock .dock-tools .dock-btn,
+  body > .detail-dock .dock-delete{min-height:58px!important;font-size:11px!important}
+  body > .detail-dock .dock-tools .dock-btn svg{width:21px!important;height:21px!important;flex-basis:21px!important}
 }
 @media(prefers-reduced-motion:reduce){
-  #modal .detail-dock,
-  #modal .detail-dock .dock-btn,
-  #modal .detail-dock .dock-delete,
-  #modal .detail-dock .dock-btn svg{transition:none!important;animation:none!important}
+  body > .detail-dock,
+  body > .detail-dock .dock-btn,
+  body > .detail-dock .dock-delete,
+  body > .detail-dock .dock-btn svg{transition:none!important;animation:none!important}
+}
+
+body > .detail-dock.is-modal-closed{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
 }
