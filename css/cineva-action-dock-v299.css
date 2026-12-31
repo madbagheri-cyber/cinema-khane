@@ -1,6 +1,6 @@
 /* CINÉVA v299 — detail action dock design system.
    Scoped to the movie/series detail surface; no global component or page rules. */
-#modal .detail-dock{
+#modal{
   --dock-space-1:4px;
   --dock-space-2:8px;
   --dock-space-3:12px;
@@ -13,7 +13,8 @@
   --dock-muted:#c6d2e2;
   --dock-border:rgba(185,205,231,.18);
   --dock-ease:cubic-bezier(.16,1,.3,1);
-  display:grid!important;
+}
+#modal .detail-dock{  display:grid!important;
   grid-template-columns:minmax(0,1fr);
   gap:var(--dock-space-3);
   margin:var(--dock-space-5) 0 var(--dock-space-1);
