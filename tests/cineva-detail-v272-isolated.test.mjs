@@ -32,15 +32,15 @@ test('poster loading remains viewport-aware and request-deduplicated', () => {
 });
 
 test('HTML loads the active application bundle, watchlist assets, and v283 archive engine and v282 download finder', () => {
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
   assert.match(html, /cineva-watchlist-page-v279\.css\?v=279-watchlist-page/);
   assert.match(html, /cineva-watchlist-page-v279\.js\?v=279-watchlist-page/);
   assert.doesNotMatch(html, /cinema-app-v271\.js/);
 });
 
 test('service worker uses the current release and precaches active assets', () => {
-  assert.match(sw, /const VERSION = '301'/);
-  assert.match(sw, /cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
+  assert.match(sw, /const VERSION = '302'/);
+  assert.match(sw, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
   assert.ok(html.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-watchlist-page-v279.css?v=279-watchlist-page'));
@@ -49,8 +49,8 @@ test('service worker uses the current release and precaches active assets', () =
 });
 
 test('release metadata preserves previous features and identifies v283 archive engine and v282 download finder', () => {
-  assert.equal(update.version, '301');
-  assert.equal(update.name, 'سینوا 301');
+  assert.equal(update.version, '302');
+  assert.equal(update.name, 'سینوا 302');
   assert.ok(update.notes.includes('قرار است تماشا کنم'));
   assert.ok(update.notes.includes('اطلاعات و سایر قابلیت‌ها حفظ شده‌اند'));
   assert.ok(update.notes.includes('جست‌وجوی عنوان دقیق'));

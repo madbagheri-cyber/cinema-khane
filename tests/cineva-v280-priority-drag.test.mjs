@@ -33,14 +33,14 @@ test('previous priority queue view remains available',()=>{
  assert.match(app,/queue:\(a,b\)=>\(a\.prio\s*\?\?\s*1e9\)-\(b\.prio\s*\?\?\s*1e9\)/);
 });
 test('v280 assets remain loaded and precached in the v283 release',()=>{
- assert.match(html,/cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
  assert.match(html,/cineva-global-header-priority-v280\.css\?v=280-global-header-priority/);
  assert.match(html,/cineva-priority-drag-v280\.js\?v=280-priority-drag/);
- assert.match(sw,/const VERSION = '301'/);
- assert.ok(sw.includes('cinema-app-v284-archive-hub.js?v=301-readable-toolbar'));
+ assert.match(sw,/const VERSION = '302'/);
+ assert.ok(sw.includes('cinema-app-v284-archive-hub.js?v=302-seven-slot-fit'));
  assert.ok(sw.includes('cineva-global-header-priority-v280.css?v=280-global-header-priority'));
  assert.ok(sw.includes('cineva-priority-drag-v280.js?v=280-priority-drag'));
- assert.equal(update.version,'301');assert.equal(update.name,'سینوا 301');
+ assert.equal(update.version,'302');assert.equal(update.name,'سینوا 302');
  assert.ok(sw.includes('cineva-download-finder-v282.js?v=282-legal-download-finder'));
  assert.ok(sw.includes('cineva-download-finder-v282.css?v=282-legal-download-finder'));
 });

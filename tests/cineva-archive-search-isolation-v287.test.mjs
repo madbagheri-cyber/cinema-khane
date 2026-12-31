@@ -17,5 +17,5 @@ test('archive search filters rendered cards in place and the obsolete detached s
  assert.doesNotMatch(sw,/cineva-archive-search-v291\.js/);
  assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
  assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
- assert.equal(update.version,'301');
+ assert.equal(update.version,'302');
 });

@@ -38,12 +38,12 @@ test('stats uses a dedicated page host and cannot overwrite the people page body
   assert.match(toolPages, /nav\.id==='statsBtn'\?'statsModal'/);
 });
 
-test('release versions, cache paths, and assets are aligned at v301', () => {
-  assert.match(app, /const APP_VERSION = 301;/);
-  assert.match(sw, /const VERSION = '301';/);
-  assert.equal(update.version, '301');
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
-  assert.match(sw, /cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
+test('release versions, cache paths, and assets are aligned at v302', () => {
+  assert.match(app, /const APP_VERSION = 302;/);
+  assert.match(sw, /const VERSION = '302';/);
+  assert.equal(update.version, '302');
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
+  assert.match(sw, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
   assert.match(sw, /cineva-update-control-v290\.css\?v=296/);
   assert.match(sw, /'\.\/update\.html'/);
   assert.match(css, /cineva-release-notes__dialog/);
