@@ -11,15 +11,15 @@ const app = read('js/cinema-app-v284-archive-hub.js');
 const sw = read('sw.js');
 const update = JSON.parse(read('update.json'));
 
-test('v300 assets, app version, update manifest, and service-worker shell are aligned', () => {
+test('v301 release assets, app version, update manifest, and service-worker shell are aligned', () => {
   assert.match(html, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
   assert.match(html, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
   assert.match(html, /cinema-app-v284-archive-hub\.js\?v=300-horizontal-toolbar/);
-  assert.match(sw, /const VERSION = '300';/);
+  assert.match(sw, /const VERSION = '301';/);
   assert.match(sw, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
   assert.match(sw, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
-  assert.equal(update.version, '300');
-  assert.match(app, /const APP_VERSION = 300;/);
+  assert.equal(update.version, '301');
+  assert.match(app, /const APP_VERSION = 301;/);
 });
 
 test('all available actions share one horizontal, non-scrolling toolbar', () => {
