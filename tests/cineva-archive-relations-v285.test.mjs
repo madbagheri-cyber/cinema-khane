@@ -28,7 +28,7 @@ test("active app uses the v283 relation classifier and current archive bundle",(
  assert.match(app,/window\.CinevaArchiveRelationsV283/);
  assert.match(app,/function archiveClassifyCandidate/);
  assert.match(html,/cineva-archive-relations-v283\.js\?v=283-archive-relations/);
- assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
  assert.match(sw,/cineva-archive-relations-v283\.js\?v=283-archive-relations/);
  assert.match(sw,/const VERSION = '302'/);
 });
