@@ -14,12 +14,12 @@ const update = JSON.parse(read('update.json'));
 
 test('v302 release assets, app version, update manifest, and service-worker shell are aligned', () => {
   assert.match(html, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
-  assert.match(html, /cineva-action-dock-v302\.css\?v=302-readable-toolbar/);
+  assert.match(html, /cineva-action-dock-v302\.css\?v=302-seven-slot-fit/);
   assert.match(html, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
   assert.match(sw, /const VERSION = '302';/);
   assert.match(sw, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
-  assert.match(sw, /cineva-action-dock-v302\.css\?v=302-readable-toolbar/);
+  assert.match(sw, /cineva-action-dock-v302\.css\?v=302-seven-slot-fit/);
   assert.match(sw, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
   assert.equal(update.version, '302');
   assert.match(app, /const APP_VERSION = 302;/);
