@@ -52,6 +52,9 @@ test('all existing action identifiers, delete confirmation, and media actions ar
 
 test('scroll-idle behavior reveals after 260ms and clears when the modal closes', () => {
   assert.match(behavior, /modal\.addEventListener\("scroll"/);
+  assert.match(behavior, /document\.body\.appendChild\(dock\)/);
+  assert.match(behavior, /is-modal-closed/);
+  assert.match(behavior, /setAttribute\("role","toolbar"\)/);
   assert.match(behavior, /setTimeout\([\s\S]*?260\)/);
   assert.match(behavior, /classList\.add\("is-scrolling"\)/);
   assert.match(behavior, /classList\.remove\("is-scrolling"\)/);
