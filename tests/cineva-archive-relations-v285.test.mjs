@@ -25,7 +25,7 @@ test("similarity sources are never promoted to verified relations",()=>{
 
 test("v285 activation preserves existing PWA shell caches",()=>{
  const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(sw,/const VERSION = '291'/);
+ assert.match(sw,/const VERSION = '301'/);
  assert.equal(sw.includes("caches.delete("),false);
 });
 
@@ -38,7 +38,7 @@ test("v285 archive manager and discovery assets are active and precached",()=>{
  assert.ok(html.includes("cineva-archive-relations-v285.js?v=285-archive-relations"));
  assert.ok(html.includes("cineva-archive-hub-v286.css?v=286-archive-auto-discovery"));
  assert.ok(sw.includes("cineva-archive-hub-v291.js?v=291-archive-hub"));
- assert.equal(update.version,"291");
+ assert.equal(update.version,"301");
  assert.match(hub,/مدیریت آرشیو/);
  assert.match(hub,/data-v285-pick/);
  assert.match(hub,/delete-selected/);
