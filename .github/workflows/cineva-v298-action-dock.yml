@@ -1,4 +1,4 @@
-name: CINÉVA v300 horizontal detail toolbar
+name: CINÉVA v301 readable horizontal detail toolbar
 on:
   push:
     branches: [main]
