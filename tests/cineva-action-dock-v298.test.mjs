@@ -25,7 +25,7 @@ test('v302 release assets, app version, update manifest, and service-worker shel
   assert.match(app, /const APP_VERSION = 302;/);
 });
 
-test('the approved horizontal toolbar retains six equal slots and no horizontal scrolling', () => {
+test('the approved horizontal toolbar adapts to six movie or seven series actions without horizontal scrolling', () => {
   assert.match(css, /position:fixed!important/);
   assert.match(css, /grid-template-columns:repeat\(auto-fit,minmax\(44px,1fr\)\)/);
   assert.match(css, /\.dock-main,[\s\S]*\.dock-tools\{\s*display:contents!important/);
