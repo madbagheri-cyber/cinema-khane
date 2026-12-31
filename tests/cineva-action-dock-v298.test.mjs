@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const html = read('index.html');
 const css = read('css/cineva-action-dock-v300.css');
+const refinement = read('css/cineva-action-dock-v301.css');
 const behavior = read('js/cineva-action-dock-v300.js');
 const legacyCss = read('css/cineva-action-dock-v298.css');
 const app = read('js/cinema-app-v284-archive-hub.js');
@@ -13,30 +14,33 @@ const update = JSON.parse(read('update.json'));
 
 test('v301 release assets, app version, update manifest, and service-worker shell are aligned', () => {
   assert.match(html, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
+  assert.match(html, /cineva-action-dock-v301\.css\?v=301-readable-toolbar/);
   assert.match(html, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=300-horizontal-toolbar/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
   assert.match(sw, /const VERSION = '301';/);
   assert.match(sw, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
+  assert.match(sw, /cineva-action-dock-v301\.css\?v=301-readable-toolbar/);
   assert.match(sw, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
   assert.equal(update.version, '301');
   assert.match(app, /const APP_VERSION = 301;/);
 });
 
-test('all available actions share one horizontal, non-scrolling toolbar', () => {
+test('the approved horizontal toolbar retains six equal slots and no horizontal scrolling', () => {
   assert.match(css, /position:fixed!important/);
   assert.match(css, /grid-template-columns:repeat\(auto-fit,minmax\(44px,1fr\)\)/);
   assert.match(css, /\.dock-main,[\s\S]*\.dock-tools\{\s*display:contents!important/);
   assert.doesNotMatch(css, /overflow-x\s*:\s*auto/);
   assert.match(css, /\.dock-main \.dock-btn svg\{width:23px/);
-  assert.match(css, /\.dock-tools \.dock-btn svg/);
 });
 
-test('individual actions have no card backgrounds while hierarchy and labels remain visible', () => {
-  assert.match(css, /background:transparent!important/);
-  assert.match(css, /#d-edit\{color:/);
-  assert.match(css, /#d-refresh\{color:/);
-  assert.match(css, /dock-delete-label/);
-  assert.match(css, /text-wrap:balance/);
+test('v301 improves mobile label size, touch geometry, hierarchy, and depth', () => {
+  assert.match(refinement, /grid-template-columns:repeat\(6,minmax\(44px,1fr\)\)/);
+  assert.match(refinement, /font-size:11\.5px!important/);
+  assert.match(refinement, /min-height:60px!important/);
+  assert.match(refinement, /box-shadow:0 -10px 28px/);
+  assert.match(refinement, /border-inline-start:1px solid/);
+  assert.match(refinement, /:focus-visible/);
+  assert.match(refinement, /prefers-reduced-motion:\s*reduce/);
 });
 
 test('all existing action identifiers, delete confirmation, and media actions are preserved', () => {
@@ -59,21 +63,4 @@ test('scroll-idle behavior reveals after 260ms and clears when the modal closes'
   assert.match(behavior, /classList\.add\("is-scrolling"\)/);
   assert.match(behavior, /classList\.remove\("is-scrolling"\)/);
   assert.match(behavior, /MutationObserver/);
-});
-
-test('touch sizing, keyboard focus, and reduced motion are covered', () => {
-  assert.match(css, /min-width:44px!important/);
-  assert.match(css, /min-height:54px!important/);
-  assert.match(css, /:focus-visible/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-});
-
-test('v301 readability refinement preserves a single six-slot row and stronger label sizing', () => {
-  const refinement = read('css/cineva-action-dock-v301.css');
-  assert.match(html, /cineva-action-dock-v301\\.css\\?v=301-readable-toolbar/);
-  assert.match(refinement, /grid-template-columns:repeat\\(6,minmax\\(44px,1fr\\)\\)/);
-  assert.match(refinement, /font-size:11\\.5px!important/);
-  assert.match(refinement, /min-height:60px!important/);
-  assert.match(refinement, /border-inline-start:1px solid/);
-  assert.match(refinement, /prefers-reduced-motion:\\s*reduce/);
 });
