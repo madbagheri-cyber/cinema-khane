@@ -124,7 +124,7 @@ test('application wiring disables legacy auto-add and keeps archive discovery on
   assert.match(app, /عضویت‌های قبلی عمداً حذف یا بازنویسی نمی‌شوند/);
   assert.match(app, /async function archiveDiscoverCached\(item,progress,force=false\)/);
   assert.doesNotMatch(app, /data\.splice\(at,0,\.\.\.fresh\)/);
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
   assert.match(html, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
   assert.match(sw, /const VERSION = '302'/);
   assert.match(sw, /cineva-archive-relations-v283\.js\?v=283-archive-relations/);
