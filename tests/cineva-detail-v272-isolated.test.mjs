@@ -32,7 +32,7 @@ test('poster loading remains viewport-aware and request-deduplicated', () => {
 });
 
 test('HTML loads the active application bundle, watchlist assets, and v283 archive engine and v282 download finder', () => {
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
   assert.match(html, /cineva-watchlist-page-v279\.css\?v=279-watchlist-page/);
   assert.match(html, /cineva-watchlist-page-v279\.js\?v=279-watchlist-page/);
   assert.doesNotMatch(html, /cinema-app-v271\.js/);
@@ -40,7 +40,7 @@ test('HTML loads the active application bundle, watchlist assets, and v283 archi
 
 test('service worker uses the current release and precaches active assets', () => {
   assert.match(sw, /const VERSION = '302'/);
-  assert.match(sw, /cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+  assert.match(sw, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
   assert.ok(html.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-detail-v272-performance.css?v=272-bounded-pile'));
   assert.ok(sw.includes('cineva-watchlist-page-v279.css?v=279-watchlist-page'));
