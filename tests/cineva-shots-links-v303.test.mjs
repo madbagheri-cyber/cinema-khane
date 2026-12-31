@@ -28,6 +28,7 @@ test('shot manager has a compact toolbar, responsive gallery, and clear selectio
   assert.match(css, /grid-template-columns:repeat\(auto-fill,minmax\(/);
   assert.match(css, /\.shot-mgr-item\.on/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /\.episode-action-play svg,.episode-action-download svg\{display:none!important\}/);
 });
 
 test('adding a shot uses a compact text-only URL/file chooser instead of a browser prompt or device emoji', () => {
