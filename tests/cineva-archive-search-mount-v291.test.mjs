@@ -19,7 +19,7 @@ test('archive isolation stylesheet is active and cached by the current shell',()
  assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
  assert.match(css,/body\.cineva-archives-isolated-active main>:not\(#cinevaArchivesIsolated\)/);
  assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
- assert.match(html,/cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
- assert.match(sw,/cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+ assert.match(sw,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
  assert.doesNotMatch(html,/cineva-archive-search-v291\.js/);
 });
