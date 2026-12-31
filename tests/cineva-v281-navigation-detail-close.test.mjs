@@ -28,9 +28,9 @@ test('clicking the already active tab does not invoke the detail close routine',
 });
 
 test('the current application bundle is loaded and precached in v291', () => {
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=284-archive-hub/);
-  assert.ok(sw.includes('cinema-app-v284-archive-hub.js?v=284-archive-hub'));
-  assert.match(sw, /const VERSION = '291'/);
-  assert.equal(update.version, '291');
-  assert.equal(update.name, 'سینوا 291');
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
+  assert.ok(sw.includes('cinema-app-v284-archive-hub.js?v=301-readable-toolbar'));
+  assert.match(sw, /const VERSION = '301'/);
+  assert.equal(update.version, '301');
+  assert.equal(update.name, 'سینوا 301');
 });

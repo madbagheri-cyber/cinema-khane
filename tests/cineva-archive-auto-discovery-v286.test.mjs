@@ -1,39 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-
-const hub = readFileSync(new URL('../js/cineva-archive-hub-v291.js', import.meta.url), 'utf8');
-const css = readFileSync(new URL('../css/cineva-archive-hub-v286.css', import.meta.url), 'utf8');
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-const update = JSON.parse(readFileSync(new URL('../update.json', import.meta.url), 'utf8'));
-
-test('archive detail isolates dashboard and restores archive list state', () => {
-  assert.match(hub, /cineva-archive-detail-active/);
-  assert.match(css, /body\.cineva-archive-detail-active main\s*\{\s*display:none!important/);
-  assert.match(hub, /function backToList\(\)[\s\S]*?classList\.remove\("cineva-archive-detail-active"\)/);
-  assert.match(hub, /state\.scrollY/);
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const app=read('js/cinema-app-v284-archive-hub.js'),css=read('css/cineva-archives-hub-v284.css'),html=read('index.html'),sw=read('sw.js'),update=JSON.parse(read('update.json'));
+test('active archive page is isolated and offers explicit discovery actions',()=>{
+ assert.match(app,/function ensureIsolatedArchivesHost\(/);
+ assert.match(app,/data-cai="discover"/);
+ assert.match(app,/data-cai="refresh"/);
+ assert.match(app,/id="cai-search"/);
+ assert.match(css,/body\.cineva-archives-isolated-active main>:not\(#cinevaArchivesIsolated\)/);
 });
-
-test('opening an archive starts cached automatic discovery', () => {
-  assert.match(hub, /autoDiscoverOnOpen\(name\)/);
-  assert.match(hub, /24\*60\*60\*1000/);
-  assert.match(hub, /cineva:archive-discovery:v286:/);
-  assert.match(hub, /discoverByArchiveName\(name,\{automatic:true,silent:true\}\)/);
+test('external discovery results are retained as suggestions and are not silently inserted into the library',()=>{
+ assert.match(app,/function archiveExtrasStore\(name, parts\)/);
+ assert.match(app,/function discoverForOpenedTitle\(id\)/);
+ assert.match(app,/archiveExtrasStore\(archiveName,parts\)/);
+ assert.match(app,/if \(data\.some\(m => isSameLibraryTitle/);
+ assert.doesNotMatch(app,/addToLibrary\s*\(/);
 });
-
-test('discovery remains suggestion-only and never auto-adds to library', () => {
-  assert.match(hub, /archiveExtrasStore\(name,results\)/);
-  assert.match(hub, /هیچ عنوانی خودکار به کتابخانه اضافه نشد/);
-  assert.doesNotMatch(hub, /addToLibrary\s*\(/);
-});
-
-test('release assets and service worker are versioned without cache deletion', () => {
-  assert.match(html, /cineva-archive-hub-v291\.js\?v=291-archive-hub/);
-  assert.match(html, /cineva-archive-hub-v286\.css\?v=286-archive-auto-discovery/);
-  assert.match(sw, /const VERSION = '291'/);
-  assert.match(sw, /cineva-archive-hub-v291\.js/);
-  assert.match(sw, /cineva-archive-hub-v286\.css/);
-  assert.doesNotMatch(sw, /caches\.delete\s*\(/);
-  assert.equal(update.version, '291');
+test('current app and archive stylesheet are loaded and cached without deleting prior caches',()=>{
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
+ assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
+ assert.match(sw,/const VERSION = '301'/);
+ assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
+ assert.doesNotMatch(sw,/caches\.delete\s*\(/);
+ assert.equal(update.version,'301');
 });
