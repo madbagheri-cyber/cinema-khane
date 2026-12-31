@@ -67,3 +67,13 @@ test('touch sizing, keyboard focus, and reduced motion are covered', () => {
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('v301 readability refinement preserves a single six-slot row and stronger label sizing', () => {
+  const refinement = read('css/cineva-action-dock-v301.css');
+  assert.match(html, /cineva-action-dock-v301\\.css\\?v=301-readable-toolbar/);
+  assert.match(refinement, /grid-template-columns:repeat\\(6,minmax\\(44px,1fr\\)\\)/);
+  assert.match(refinement, /font-size:11\\.5px!important/);
+  assert.match(refinement, /min-height:60px!important/);
+  assert.match(refinement, /border-inline-start:1px solid/);
+  assert.match(refinement, /prefers-reduced-motion:\\s*reduce/);
+});
