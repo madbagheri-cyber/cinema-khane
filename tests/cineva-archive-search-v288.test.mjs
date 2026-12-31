@@ -29,10 +29,10 @@ test('selected existing library items become archive members; external items rem
 test('v289 release assets are loaded and precached without clearing old caches',()=>{
  assert.match(html,/cineva-archive-search-v291\.js\?v=291-archive-search-mount/);
  assert.match(html,/cineva-archive-search-v289\.css\?v=289/);
- assert.match(sw,/const VERSION = '291'/);
+ assert.match(sw,/const VERSION = '301'/);
  assert.match(sw,/cineva-archive-search-v291\.js/);
  assert.match(sw,/cineva-archive-search-v289\.css/);
  assert.doesNotMatch(sw,/caches\.delete\s*\(/);
- assert.equal(update.version,'291');
- assert.equal(update.name,'سینوا 291');
+ assert.equal(update.version,'301');
+ assert.equal(update.name,'سینوا 301');
 });
