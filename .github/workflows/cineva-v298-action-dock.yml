@@ -19,6 +19,7 @@ on:
       - update.json
       - js/cinema-app-v284-archive-hub.js
       - css/cineva-action-dock-v298.css
+      - css/cineva-action-dock-v299.css
       - tests/cineva-action-dock-v298.test.mjs
       - .github/workflows/cineva-v298-action-dock.yml
 jobs:
