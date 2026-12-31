@@ -15,8 +15,8 @@ test('v302 service worker and release metadata agree',()=>{
  assert.match(sw,/cineva-update-control-v290\.css\?v=296/);
 });
 test('active archive engine is the app bundle and retains suggestion-only discovery',()=>{
- assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
- assert.match(sw,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
+ assert.match(sw,/cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
  assert.match(archiveApp,/async function discoverForOpenedTitle\(id\)/);
  assert.match(archiveApp,/archiveExtrasStore\(archiveName,parts\)/);
  assert.doesNotMatch(archiveApp,/addToLibrary\s*\(/);
