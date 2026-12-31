@@ -18,10 +18,10 @@ test('external discovery is explicitly requested and suggestions remain separate
 });
 test('current archive release assets are active and precached without clearing prior caches',()=>{
  assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
- assert.match(html,/cinema-app-v284-archive-hub\.js\?v=301-readable-toolbar/);
- assert.match(sw,/const VERSION = '301'/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+ assert.match(sw,/const VERSION = '302'/);
  assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
  assert.doesNotMatch(sw,/caches\.delete\s*\(/);
- assert.equal(update.version,'301');
- assert.equal(update.name,'سینوا 301');
+ assert.equal(update.version,'302');
+ assert.equal(update.name,'سینوا 302');
 });
