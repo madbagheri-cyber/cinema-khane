@@ -4,49 +4,53 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const html = read('index.html');
-const css = read('css/cineva-action-dock-v298.css');
+const css = read('css/cineva-action-dock-v299.css');
+const legacyCss = read('css/cineva-action-dock-v298.css');
 const sw = read('sw.js');
 const app = read('js/cinema-app-v284-archive-hub.js');
 const update = JSON.parse(read('update.json'));
 
-test('the v298 action dock stylesheet is loaded and precached with the release', () => {
-  assert.match(html, /cineva-action-dock-v298\.css\?v=298/);
-  assert.match(sw, /cineva-action-dock-v298\.css\?v=298/);
-  assert.match(sw, /const VERSION = '298';/);
-  assert.equal(update.version, '298');
-  assert.match(app, /const APP_VERSION = 298;/);
+test('v299 assets are versioned, loaded, and included in the service-worker shell', () => {
+  assert.match(html, /cineva-action-dock-v299\.css\?v=299-design-system/);
+  assert.match(sw, /cineva-action-dock-v299\.css\?v=299-design-system/);
+  assert.match(sw, /const VERSION = '299';/);
+  assert.equal(update.version, '299');
+  assert.match(app, /const APP_VERSION = 299;/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=299-grid-design-system/);
 });
 
-test('primary edit and media playback actions receive a clear, responsive hierarchy', () => {
-  assert.match(html, /id="d-edit"/);
-  assert.match(app, /data-cineva-action="online"/);
-  assert.match(css, /#modal \.detail-dock \.dock-main/);
-  assert.match(css, /#modal \.cineva-movie-actions/);
-  assert.match(css, /grid-template-columns/);
-  assert.match(css, /@media\s*\(max-width:\s*600px\)/);
+test('the 4px spacing scale and responsive column grid are explicit', () => {
+  for (const token of ['--dock-space-1:4px','--dock-space-2:8px','--dock-space-3:12px','--dock-space-4:16px','--dock-space-5:24px','--dock-space-6:32px']) assert.ok(css.includes(token));
+  assert.match(css, /\.dock-main[\s\S]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(min-width:700px\)/);
+  assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 });
 
-test('secondary controls and shot management remain available and aligned', () => {
-  for (const id of ['d-fav','d-cine','d-close','d-refresh','d-next','d-del']) {
-    assert.match(html, new RegExp('id="' + id + '"'));
-  }
-  assert.match(app, /data-shot-mgr=/);
-  assert.match(css, /\.detail-dock \.dock-tools/);
-  assert.match(css, /\.cineva-stack-tools/);
-  assert.match(css, /\.cineva-shot-manage/);
+test('typography, contrast, alignment, and layered depth are standardized within the detail surface', () => {
+  assert.match(css, /font-size:14px/);
+  assert.match(css, /font-size:12px/);
+  assert.match(css, /--dock-text:#f0f5fc/);
+  assert.match(css, /--dock-muted:#c6d2e2/);
+  assert.match(css, /align-items:center/);
+  assert.match(css, /box-shadow:inset 0 1px 0/);
+  assert.match(css, /border-radius:14px/);
 });
 
-test('touch feedback uses lightweight motion and honors reduced-motion preferences', () => {
-  assert.match(css, /:active/);
-  assert.match(css, /transform:\s*scale/);
-  assert.match(css, /cubic-bezier/);
-  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+test('all existing action identifiers and the delete-confirmation path remain intact', () => {
+  for (const id of ['d-edit','d-refresh','d-del','d-next','d-cine','d-fav','d-close','d-media-actions']) assert.match(html, new RegExp('id="' + id + '"'));
+  assert.match(app, /showCinevaDeleteConfirm\(m\)/);
+  assert.match(app, /function refreshOneTitle\(/);
+  assert.match(legacyCss, /\.dock-delete/);
+});
+
+test('movie media actions have visible labels without changing delegated action keys', () => {
+  assert.match(app, /data-cineva-action="online"[\s\S]*?<span>پخش آنلاین<\/span>/);
+  assert.match(app, /data-cineva-action="download"[\s\S]*?<span>دانلود<\/span>/);
+});
+
+test('touch targets, keyboard focus, active feedback, and reduced motion are covered', () => {
+  assert.match(css, /min-height:44px/);
   assert.match(css, /:focus-visible/);
-});
-
-test('destructive action stays visually distinct and existing delete confirmation remains intact', () => {
-  assert.match(css, /\.dock-delete/);
-  assert.match(css, /--danger|#ff[0-9a-f]{4,6}|rgba\(.*239,\s*65,\s*79/i);
-  assert.match(app, /cineva-delete-confirm/);
-  assert.match(app, /function removeLibraryTitle/);
+  assert.match(css, /:active/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });

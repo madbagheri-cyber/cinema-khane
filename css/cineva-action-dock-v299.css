@@ -1,0 +1,273 @@
+/* CINÉVA v299 — detail action dock design system.
+   Scoped to the movie/series detail surface; no global component or page rules. */
+#modal{
+  --dock-space-1:4px;
+  --dock-space-2:8px;
+  --dock-space-3:12px;
+  --dock-space-4:16px;
+  --dock-space-5:24px;
+  --dock-space-6:32px;
+  --dock-surface:#141d2b;
+  --dock-surface-raised:#1b2738;
+  --dock-text:#f0f5fc;
+  --dock-muted:#c6d2e2;
+  --dock-border:rgba(185,205,231,.18);
+  --dock-ease:cubic-bezier(.16,1,.3,1);
+}
+#modal .detail-dock{  display:grid!important;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--dock-space-3);
+  margin:var(--dock-space-5) 0 var(--dock-space-1);
+  padding:var(--dock-space-4);
+  border:1px solid var(--dock-border);
+  border-radius:20px;
+  background:linear-gradient(155deg,#192536 0%,#101824 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 28px rgba(0,0,0,.22);
+  color:var(--dock-text);
+}
+#modal .detail-dock .dock-main{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:var(--dock-space-2);
+  min-width:0;
+}
+#modal .detail-dock .dock-btn{
+  position:relative;
+  isolation:isolate;
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:var(--dock-space-2);
+  min-width:0;
+  min-height:52px;
+  padding:var(--dock-space-3);
+  overflow:hidden;
+  border:1px solid var(--dock-border);
+  border-radius:14px;
+  background:linear-gradient(145deg,#263449,#1a2636);
+  color:var(--dock-text);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 4px 12px rgba(0,0,0,.17);
+  font-family:inherit;
+  font-size:14px;
+  font-weight:750;
+  line-height:1.45;
+  letter-spacing:0;
+  text-align:center;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:transform .16s var(--dock-ease),background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;
+}
+#modal .detail-dock .dock-btn svg{
+  width:22px;
+  height:22px;
+  flex:0 0 22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .16s var(--dock-ease),opacity .16s ease;
+}
+#modal .detail-dock .dock-btn span{
+  min-width:0;
+  white-space:nowrap;
+  line-height:1.4;
+}
+#modal .detail-dock #d-edit{
+  border-color:rgba(160,198,245,.30);
+  background:linear-gradient(135deg,#304b6a,#263950);
+  color:#f4f8ff;
+}
+#modal .detail-dock #d-refresh{
+  border-color:rgba(183,169,255,.28);
+  background:linear-gradient(135deg,#3b345c,#292a43);
+  color:#e7e2ff;
+}
+#modal .detail-dock #d-next{
+  border-color:rgba(113,222,220,.30);
+  background:linear-gradient(135deg,#1d5158,#203c4d);
+  color:#d5fffb;
+}
+#modal .detail-dock #d-refresh.refreshing svg{animation:cineva299Spin .9s linear infinite}
+#modal .detail-dock .dock-tools{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(84px,1fr))!important;
+  gap:var(--dock-space-2);
+  min-width:0;
+}
+#modal .detail-dock .dock-tools .dock-btn{
+  min-height:68px;
+  flex-direction:column;
+  justify-content:center;
+  gap:var(--dock-space-1);
+  padding:var(--dock-space-2) var(--dock-space-1);
+  border-radius:13px;
+  background:linear-gradient(155deg,#202d3f,#172231);
+  color:var(--dock-muted);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.4;
+}
+#modal .detail-dock .dock-tools .dock-btn span{
+  white-space:normal;
+  text-wrap:balance;
+}
+#modal .detail-dock .dock-tools .dock-btn svg{width:22px;height:22px;flex-basis:22px}
+#modal .detail-dock #d-fav.is-favorite{
+  border-color:rgba(255,139,174,.38);
+  background:linear-gradient(145deg,#542b43,#342538);
+  color:#ffc0d1;
+}
+#modal .detail-dock #d-fav.is-favorite svg{fill:rgba(255,118,161,.18);stroke:#ff9fbd}
+#modal .detail-dock #d-cine{color:#c9f4ff}
+#modal .detail-dock #d-close{color:#d5deeb}
+#modal .detail-dock .dock-delete{
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--dock-space-2);
+  margin:0;
+  padding:var(--dock-space-2) var(--dock-space-3);
+  border:1px solid rgba(255,143,160,.28);
+  border-radius:12px;
+  background:#3a202c;
+  color:#ffc0ca;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:750;
+  line-height:1.4;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:transform .16s var(--dock-ease),background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+#modal .detail-dock .dock-delete .dock-delete-icon{
+  width:24px;height:24px;flex:0 0 24px;
+  display:grid;place-items:center;
+  border-radius:8px;
+  background:rgba(255,143,160,.13);
+  color:#ffc0ca;
+}
+#modal .detail-dock .dock-delete .dock-delete-icon svg{
+  width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+#modal .cineva-movie-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--dock-space-3,12px);
+  margin:var(--dock-space-4,16px) 0;
+}
+#modal .cineva-movie-actions .cineva-movie-action{
+  min-width:0;
+  min-height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--dock-space-2,8px);
+  padding:var(--dock-space-3,12px);
+  border:1px solid rgba(151,192,226,.24);
+  border-radius:14px;
+  background:linear-gradient(135deg,#1c5360,#203d50);
+  color:#e1ffff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.16);
+  font-family:inherit;
+  font-size:13px;
+  font-weight:750;
+  line-height:1.4;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:transform .16s var(--dock-ease),border-color .16s ease,box-shadow .16s ease;
+}
+#modal .cineva-movie-actions .cineva-movie-action.download{
+  background:linear-gradient(135deg,#373255,#292b43);
+  border-color:rgba(183,169,255,.27);
+  color:#e8e4ff;
+}
+#modal .cineva-movie-actions .cineva-movie-action svg{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#modal .cineva-movie-actions .cineva-movie-action.play svg{fill:currentColor;stroke:none}
+#modal .cineva-movie-actions .cineva-movie-action span{white-space:nowrap}
+#modal .cineva-stack-tools{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(128px,1fr));
+  align-items:center;
+  gap:var(--dock-space-2);
+  margin:var(--dock-space-3) 0 var(--dock-space-1);
+}
+#modal .cineva-stack-tools .shot-add,
+#modal .cineva-stack-tools button{
+  min-width:0;
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--dock-space-2);
+  padding:var(--dock-space-2) var(--dock-space-3);
+  border:1px solid var(--dock-border);
+  border-radius:12px;
+  background:linear-gradient(145deg,#243348,#192536);
+  color:#dce8f6;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.4;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:transform .16s var(--dock-ease),border-color .16s ease,background-color .16s ease,box-shadow .16s ease;
+}
+#modal .cineva-stack-tools .shot-add{
+  width:44px;
+  min-width:44px;
+  justify-self:start;
+  padding:0;
+  font-size:22px;
+  color:#c9f5ff;
+}
+#modal .cineva-stack-tools .cineva-shot-manage{background:#26314a;border-color:rgba(171,184,255,.28);color:#e2e6ff}
+#modal .cineva-stack-tools .shots-get{background:#1d4144;border-color:rgba(124,220,203,.27);color:#d8fff2}
+#modal .detail-dock .dock-btn:focus-visible,
+#modal .detail-dock .dock-delete:focus-visible,
+#modal .cineva-movie-actions .cineva-movie-action:focus-visible,
+#modal .cineva-stack-tools button:focus-visible,
+#modal .cineva-stack-tools .shot-add:focus-visible{
+  outline:2px solid #a9ddff;
+  outline-offset:3px;
+}
+@media(hover:hover) and (pointer:fine){
+  #modal .detail-dock .dock-btn:hover,
+  #modal .cineva-movie-actions .cineva-movie-action:hover,
+  #modal .cineva-stack-tools button:hover{
+    border-color:rgba(176,211,247,.38);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 7px 16px rgba(0,0,0,.20);
+  }
+  #modal .detail-dock .dock-delete:hover{background:#4b2533;border-color:rgba(255,159,174,.42)}
+}
+#modal .detail-dock .dock-btn:active,
+#modal .cineva-movie-actions .cineva-movie-action:active,
+#modal .cineva-stack-tools button:active,
+#modal .cineva-stack-tools .shot-add:active{transform:translateY(1px) scale(.98)}
+#modal .detail-dock .dock-delete:active{transform:scale(.985)}
+@media(min-width:700px){
+  #modal .detail-dock{max-width:760px;margin-left:auto;margin-right:auto;padding:20px}
+  #modal .detail-dock .dock-main{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+  #modal .detail-dock{padding:12px;gap:8px}
+  #modal .detail-dock .dock-btn{font-size:13px;padding:10px 6px}
+  #modal .detail-dock .dock-tools .dock-btn{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  #modal .detail-dock .dock-btn,
+  #modal .detail-dock .dock-delete,
+  #modal .detail-dock .dock-btn svg,
+  #modal .cineva-movie-actions .cineva-movie-action,
+  #modal .cineva-stack-tools button,
+  #modal .cineva-stack-tools .shot-add{transition-duration:.01ms!important}
+  #modal .detail-dock #d-refresh.refreshing svg{animation:none!important}
+}
+@keyframes cineva299Spin{to{transform:rotate(360deg)}}

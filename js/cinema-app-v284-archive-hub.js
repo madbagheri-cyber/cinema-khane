@@ -1816,7 +1816,7 @@ function archiveMembershipHTML(m){
 }
 function mediaActionOptionsHTML(m){
   if(isSeries(m))return "";
-  return `<section class="cineva-movie-actions" aria-label="پخش و دانلود"><button type="button" class="cineva-movie-action play" data-cineva-action="online" aria-label="پخش آنلاین" title="پخش آنلاین"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg></button><button type="button" class="cineva-movie-action download" data-cineva-action="download" aria-label="دانلود" title="دانلود"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></button></section>`;
+  return `<section class="cineva-movie-actions" aria-label="پخش و دانلود"><button type="button" class="cineva-movie-action play" data-cineva-action="online" aria-label="پخش آنلاین" title="پخش آنلاین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg><span>پخش آنلاین</span></button><button type="button" class="cineva-movie-action download" data-cineva-action="download" aria-label="دانلود" title="دانلود"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>دانلود</span></button></section>`;
 }
 function openEpisodePage(mediaId,season,episode){
   const m=data.find(x=>x.id===Number(mediaId)); if(!m||!isSeries(m))return;
@@ -9960,7 +9960,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 298;
+const APP_VERSION = 299;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false, appUpdateReloadTimer = null;
 function updateStatusEl(){ return $("app-update-status"); }
