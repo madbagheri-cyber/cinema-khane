@@ -18,7 +18,7 @@ test('external discovery is explicitly requested and suggestions remain separate
 });
 test('current archive release assets are active and precached without clearing prior caches',()=>{
  assert.match(html,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
- assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-readable-toolbar/);
+ assert.match(html,/cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
  assert.match(sw,/const VERSION = '302'/);
  assert.match(sw,/cineva-archives-hub-v284\.css\?v=284-archives-hub/);
  assert.doesNotMatch(sw,/caches\.delete\s*\(/);
