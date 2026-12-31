@@ -1738,6 +1738,7 @@ function episodeTrackerHTML(m){
  </div>`;
 }
 /* ================= جزئیات ================= */
+document.addEventListener("click",e=>{if(e.target.closest("[data-edit-media-links]")){if(detailId!=null)openEdit(detailId);}});
 let detailId = null;
 
 function personChipsHTML(m){
@@ -1814,9 +1815,17 @@ function archiveMembershipHTML(m){
   if (!list.length) return "";
   return `<div class="note archive-membership-note" style="margin-top:10px"><b>🗂 آرشیوهای این عنوان</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${list.map(name=>`<button type="button" class="chip archive-name-link" data-open-archive-name="${esc(name)}" style="cursor:pointer">${esc(name)} ↗</button>`).join("")}</div></div>`;
 }
+function normalizeCinevaMediaUrl(value){
+  const raw=String(value||"").trim(); if(!raw)return "";
+  try{const url=new URL(raw);return ["http:","https:"].includes(url.protocol)&&url.hostname?url.href:"";}catch{return "";}
+}
 function mediaActionOptionsHTML(m){
-  if(isSeries(m))return "";
-  return `<section class="cineva-movie-actions" aria-label="پخش و دانلود"><button type="button" class="cineva-movie-action play" data-cineva-action="online" aria-label="پخش آنلاین" title="پخش آنلاین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg><span>پخش آنلاین</span></button><button type="button" class="cineva-movie-action download" data-cineva-action="download" aria-label="دانلود" title="دانلود"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>دانلود</span></button></section>`;
+  const online=normalizeCinevaMediaUrl(m.onlineUrl), download=normalizeCinevaMediaUrl(m.downloadUrl);
+  const links=[];
+  if(online)links.push(`<a class="cineva-media-link play" href="${esc(online)}" target="_blank" rel="noopener noreferrer">پخش آنلاین</a>`);
+  if(download)links.push(`<a class="cineva-media-link download" href="${esc(download)}" target="_blank" rel="noopener noreferrer">دانلود</a>`);
+  if(!links.length)return `<section class="cineva-movie-actions cineva-media-links" aria-label="پیوندهای پخش و دانلود"><span class="cineva-media-links-empty">برای این اثر هنوز پیوندی ثبت نشده است.</span><button type="button" class="cineva-media-link-edit" data-edit-media-links>ثبت پیوند</button></section>`;
+  return `<nav class="cineva-movie-actions cineva-media-links" aria-label="پیوندهای پخش و دانلود">${links.join("")}</nav>`;
 }
 function openEpisodePage(mediaId,season,episode){
   const m=data.find(x=>x.id===Number(mediaId)); if(!m||!isSeries(m))return;
@@ -1826,7 +1835,7 @@ function openEpisodePage(mediaId,season,episode){
   const poster=m.poster?`background-image:url("${esc(imgSrc(m.poster))}")`:"";
   const watched=episodeDone(m,sn,ep);
   const episodeTitle=(m.episodeTitles&&((m.episodeTitles[`${sn}x${ep}`])||(m.episodeTitles[sn]&&m.episodeTitles[sn][ep])))||`قسمت ${ep}`;
-  page.innerHTML=`<div class="cineva-episode-page-backdrop" style="${poster}"></div><div class="cineva-episode-page-shell"><header class="cineva-episode-page-head"><button type="button" data-episode-back>← بازگشت به سریال</button><span>CINÉVA · EPISODE</span></header><section class="cineva-episode-player-placeholder"><div class="cineva-player-orbit"><span>▶</span></div><small>پخش‌کننده CINÉVA</small><b>منبع پخش هنوز تنظیم نشده</b><p>این بخش آماده اتصال به لینک پخش آنلاین است.</p></section><div class="cineva-episode-page-info"><span class="cineva-detail-kicker">${esc(m.titleFa||m.title||"")}</span><h2>${esc(episodeTitle)}</h2><p>فصل ${sn.toLocaleString("fa-IR")} · قسمت ${ep.toLocaleString("fa-IR")}</p><div class="cineva-episode-page-actions"><button type="button" data-cineva-action="online"><b>▶</b> پخش آنلاین <small>گزینه‌ها</small></button><button type="button" data-cineva-action="download"><b>↓</b> دانلود <small>گزینه‌ها</small></button></div><button type="button" class="cineva-mark-episode ${watched?"done":""}" data-page-episode-seen="${m.id}" data-season="${sn}" data-episode="${ep}">${watched?"✓ این قسمت تماشا شده":"ثبت به‌عنوان تماشا شده"}</button></div></div>`;
+  page.innerHTML=`<div class="cineva-episode-page-backdrop" style="${poster}"></div><div class="cineva-episode-page-shell"><header class="cineva-episode-page-head"><button type="button" data-episode-back>← بازگشت به سریال</button><span>CINÉVA · EPISODE</span></header><section class="cineva-episode-player-placeholder"><div class="cineva-player-orbit"><span>▶</span></div><small>پخش‌کننده CINÉVA</small><b>منبع پخش هنوز تنظیم نشده</b><p>این بخش آماده اتصال به لینک پخش آنلاین است.</p></section><div class="cineva-episode-page-info"><span class="cineva-detail-kicker">${esc(m.titleFa||m.title||"")}</span><h2>${esc(episodeTitle)}</h2><p>فصل ${sn.toLocaleString("fa-IR")} · قسمت ${ep.toLocaleString("fa-IR")}</p><div class="cineva-episode-page-actions"><button type="button" data-cineva-action="online">پخش آنلاین</button><button type="button" data-cineva-action="download">دانلود</button></div><button type="button" class="cineva-mark-episode ${watched?"done":""}" data-page-episode-seen="${m.id}" data-season="${sn}" data-episode="${ep}">${watched?"✓ این قسمت تماشا شده":"ثبت به‌عنوان تماشا شده"}</button></div></div>`;
   page.classList.add("is-open"); document.body.classList.add("cineva-episode-page-open"); page.querySelector("[data-episode-back]")?.focus({preventScroll:true});
 }
 function closeEpisodePage(){const page=document.getElementById("cinevaEpisodePage241");if(page){page.classList.remove("is-open");document.body.classList.remove("cineva-episode-page-open");}}
@@ -2164,7 +2173,7 @@ document.addEventListener("click",e=>{
  }
  if(!e.target.closest("[data-episode-card]"))closeEpisodeActionCards();
  const action=e.target.closest("[data-cineva-action]");
- if(action){e.preventDefault();const kind=action.dataset.cinevaAction,overlay=document.getElementById("cinevaActionOverlay");if(!overlay)return;const online=kind==="online";document.getElementById("cinevaActionTitle").textContent=online?"پخش آنلاین":"دانلود";document.getElementById("cinevaActionMessage").textContent=online?"گزینه‌های پخش آنلاین این اثر پس از تعیین منبع نمایش داده می‌شوند.":"گزینه‌های دانلود این اثر پس از تعیین منبع نمایش داده می‌شوند.";document.getElementById("cinevaActionIcon").innerHTML=online?'<svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>';overlay.classList.add("is-open");overlay.setAttribute("aria-hidden","false");return;}
+ if(action){e.preventDefault();const kind=action.dataset.cinevaAction,mediaId=Number(action.dataset.episodePlay||action.dataset.episodeDownload||detailId),season=Number(action.dataset.season||1),episode=Number(action.dataset.episode||1),m=data.find(x=>x.id===mediaId),episodeLinks=m?.episodeLinks?.[season+"x"+episode]||{},raw=episodeLinks[kind]||(kind==="online"?m?.onlineUrl:m?.downloadUrl),url=normalizeCinevaMediaUrl(raw);if(url){window.open(url,"_blank","noopener,noreferrer");}else{toast(kind==="online"?"لینک پخش آنلاین برای این قسمت ثبت نشده است":"لینک دانلود برای این قسمت ثبت نشده است");}return;}
  if(e.target.closest(".cineva-action-close")||e.target.id==="cinevaActionOverlay"){const o=document.getElementById("cinevaActionOverlay");o?.classList.remove("is-open");o?.setAttribute("aria-hidden","true");return;}
  const pileCard=e.target.closest('.cineva-pile-card.is-top');if(pileCard){const pile=pileCard.closest('.cineva-shot-stack'),owner=data.find(x=>x.id===Number(pile?.dataset.stackOwner)),state=pile?cinevaPileStates.get(pile):null;if(owner&&!state?.busy&&!pileCard.classList.contains('is-leaving')){const list=state?.items||dedupeShotList(owner.shots||[]);if(list.length)openShot(list,Number(pileCard.dataset.pileIndex)||0,owner.id);}return;}
 });
@@ -2238,7 +2247,7 @@ function cinevaDetailRenderNow(m, st, token){
     },
     () => {
       $("d-resume").innerHTML = resumeHTML(m);
-      if($("d-media-actions")) { $("d-media-actions").innerHTML = mediaActionOptionsHTML(m); $("d-media-actions").style.display=isSeries(m)?"none":""; }
+      if($("d-media-actions")) { $("d-media-actions").innerHTML = mediaActionOptionsHTML(m); $("d-media-actions").style.display=""; }
       similarInit(m);
     },
     () => {
@@ -2578,7 +2587,7 @@ function openEdit(id){
   fill("e-myrate", m.myRate || ""); fill("e-season", m.season || 1); fill("e-episode", m.episode || 1);
   fill("e-seasons", m.totalSeasons || ""); fill("e-episodes", m.totalEpisodes || "");
   fill("e-airday", m.airDay ?? ""); eNext.set(m.nextAir || "");
-  fill("e-progress", m.progress || 0); fill("e-poster", m.poster); fill("e-desc", m.desc);
+  fill("e-progress", m.progress || 0); fill("e-poster", m.poster); fill("e-online-url", m.onlineUrl||""); fill("e-download-url", m.downloadUrl||""); fill("e-desc", m.desc);
   eDirector.set(m.director); eActors.set(m.actors); $("e-status").value = m.status;
   fill("e-collection", m.collection); fill("e-related", Array.isArray(m.related) ? m.related.join("، ") : (m.related || "")); fill("e-date", m.date); fill("e-with", m.withWhom);
   fill("e-quote", m.quote); fill("e-note", m.note); fill("e-tags", (m.tags||[]).join("، "));
@@ -2599,6 +2608,12 @@ $("edit-form").onsubmit = e => {
   e.preventDefault();
   const m = data.find(x => x.id === Number($("e-id").value));
   if (!m) return;
+  const onlineRaw=$("e-online-url").value.trim(), downloadRaw=$("e-download-url").value.trim();
+  const onlineUrl=normalizeCinevaMediaUrl(onlineRaw), downloadUrl=normalizeCinevaMediaUrl(downloadRaw);
+  if(onlineRaw&&!onlineUrl){toast("لینک پخش آنلاین باید با http یا https شروع شود");$("e-online-url").focus();return;}
+  if(downloadRaw&&!downloadUrl){toast("لینک دانلود باید با http یا https شروع شود");$("e-download-url").focus();return;}
+  if(onlineUrl)m.onlineUrl=onlineUrl;else delete m.onlineUrl;
+  if(downloadUrl)m.downloadUrl=downloadUrl;else delete m.downloadUrl;
   m.title = $("e-title").value.trim(); m.titleFa = $("e-titlefa").value.trim(); m.runtime = Number($("e-runtime").value) || 0; m.kind = $("e-kind").value;
   m.year = $("e-year").value.trim(); m.country = $("e-country").value;
   m.rate = $("e-rate").value.trim(); m.myRate = Number($("e-myrate").value) || 0;
@@ -6428,11 +6443,11 @@ async function imdbShotsFor(m){
 }
 function shotsHTML(m){
  const sh=dedupeShotList(Array.isArray(m.shots)?m.shots:[]);
- const add='<div class="shot-add" data-shot-add="'+m.id+'" title="افزودن شات"><span>＋</span></div>';
- const mgr='<button type="button" class="chip click cineva-shot-manage" data-shot-mgr="'+m.id+'">مدیریت شات‌ها</button>';
- if(!sh.length)return '<div class="shots-box cineva-shot-stack"><div class="cineva-stack-empty">هنوز تصویری برای نمایش ثبت نشده است</div><div class="cineva-stack-tools">'+add+'<button class="shots-get" data-get-shots="'+m.id+'">دریافت خودکار شات‌ها</button></div></div>';
+ const add='<div class="shot-add" data-shot-add="'+m.id+'" role="group" aria-label="افزودن شات" title="افزودن شات"><span class="shot-add-plus">＋</span><span class="shot-add-label">افزودن شات</span></div>';
+ const mgr='<button type="button" class="cineva-shot-manage" data-shot-mgr="'+m.id+'">مدیریت شات‌ها</button>';
+ if(!sh.length)return '<section class="shots-box cineva-shot-stack cineva-shot-empty-state"><header class="cineva-stack-heading"><b>شات‌های اثر</b><span data-stack-count>۰ عکس</span></header><div class="cineva-stack-empty">هنوز تصویری برای نمایش ثبت نشده است</div><div class="cineva-stack-tools">'+add+mgr+'<button class="shots-get" data-get-shots="'+m.id+'">دریافت خودکار شات‌ها</button></div></section>';
  const safeData=JSON.stringify(sh).replace(/</g,String.fromCharCode(92)+'u003c');
- return '<section class="shots-box cineva-shot-stack" data-stack-owner="'+m.id+'" data-stack-title="'+esc(m.titleFa||m.title||'CINÉVA')+'"><header class="cineva-stack-heading"><b>'+esc(m.titleFa||m.title||'CINÉVA')+'</b><span data-stack-count>'+sh.length.toLocaleString('fa-IR')+' عکس</span></header><div class="cineva-photo-pile" role="group" aria-label="عکس رویی را به چپ یا راست بکشید"><div class="cineva-pile-cards" data-pile-cards></div></div><div class="cineva-stack-tools">'+add+mgr+'</div><script type="application/json" class="cineva-stack-data">'+safeData+'</script></section>';
+ return '<section class="shots-box cineva-shot-stack" data-stack-owner="'+m.id+'" data-stack-title="'+esc(m.titleFa||m.title||'CINÉVA')+'"><header class="cineva-stack-heading"><b>شات‌های '+esc(m.titleFa||m.title||'CINÉVA')+'</b><span data-stack-count>'+sh.length.toLocaleString('fa-IR')+' عکس</span></header><div class="cineva-photo-pile" role="group" aria-label="عکس رویی را به چپ یا راست بکشید"><div class="cineva-pile-cards" data-pile-cards></div></div><div class="cineva-stack-tools">'+add+mgr+'</div><script type="application/json" class="cineva-stack-data">'+safeData+'</script></section>';
 }
 let shotMgrId = null;
 function openShotManager(id){
@@ -6529,7 +6544,7 @@ function openShot(list,i,owner){
 document.addEventListener("keydown", e => { const v = $("shotView"); if (!v || !v.classList.contains("open")) return; if (e.key === "Escape") v.classList.remove("open"); if (e.key === "ArrowLeft") showShot(shotIdx+1); if (e.key === "ArrowRight") showShot(shotIdx-1); });
 function paintEShots(){
   const box = $("e-shots"); if (!box) return;
-  box.innerHTML = eShots.map((u,i) => `<div class="se-item"><img src="${esc(imgSrc(u))}" alt=""><button type="button" class="se-x" data-se-del="${i}" aria-label="حذف">✕</button></div>`).join("") + `<div class="shot-add" data-shot-add="edit" title="افزودن شات"><span>＋</span></div>`;
+  box.innerHTML = eShots.map((u,i) => `<div class="se-item"><img src="${esc(imgSrc(u))}" alt=""><button type="button" class="se-x" data-se-del="${i}" aria-label="حذف">✕</button></div>`).join("") + `<div class="shot-add" data-shot-add="edit" role="group" aria-label="افزودن شات" title="افزودن شات"><span class="shot-add-plus">＋</span><span class="shot-add-label">افزودن</span></div>`;
 }
 function pushShot(ctx, u){
   if (!ctx) return;
@@ -6546,10 +6561,19 @@ document.addEventListener("click", async e => {
   if (del){ const [u] = eShots.splice(Number(del.dataset.seDel),1); if (u) eShotsRemoved.push(u); paintEShots(); return; }
   const ad = e.target.closest("[data-shot-add]");
   if (ad){
-    if (e.target.closest("[data-shot-url]")){ const u = (prompt("آدرس عکس شات (https://...)") || "").trim(); if (!u) return; if (!/^https?:\/\//i.test(u)) return toast("آدرس معتبر نیست"); pushShot(shotCtx, u); return; }
+    if (e.target.closest("[data-shot-url]")){
+      ad.innerHTML = `<form class="shot-url-form" novalidate><label for="shot-url-input">پیوند تصویر</label><input id="shot-url-input" type="url" inputmode="url" dir="ltr" placeholder="https://..." autocomplete="url"><div class="shot-url-form-actions"><button type="button" data-shot-url-save>افزودن</button><button type="button" data-shot-cancel>انصراف</button></div></form>`;
+      ad.querySelector("#shot-url-input")?.focus(); return;
+    }
+    if (e.target.closest("[data-shot-url-save]")){
+      const raw=ad.querySelector("#shot-url-input")?.value.trim()||"", u=normalizeCinevaMediaUrl(raw);
+      if(!u)return toast("پیوند تصویر معتبر نیست؛ نشانی باید با http یا https شروع شود");
+      pushShot(shotCtx,u); return;
+    }
+    if (e.target.closest("[data-shot-cancel]")){ad.innerHTML='<span class="shot-add-plus">＋</span><span class="shot-add-label">افزودن شات</span>';shotCtx=null;return;}
     if (e.target.closest("[data-shot-file]")){ $("shotIn").click(); return; }
     shotCtx = ad.dataset.shotAdd === "edit" ? { mode:"edit" } : { mode:"detail", id:Number(ad.dataset.shotAdd) };
-    ad.innerHTML = `<button type="button" data-shot-url title="از لینک">🔗</button><button type="button" data-shot-file title="از گوشی">📷</button>`; return;
+    ad.innerHTML = `<div class="shot-add-menu"><button type="button" data-shot-url>پیوند تصویر</button><button type="button" data-shot-file>انتخاب فایل</button></div>`; return;
   }
   const im = e.target.closest("[data-shot]");
   if (im){ const mm = data.find(x => x.id === Number(im.dataset.shotOf)); if (mm) openShot(mm.shots, Number(im.dataset.shot), mm.id); return; }
@@ -9960,7 +9984,7 @@ setTimeout(() => checkBackupAlert(false), 4000);
 setInterval(() => checkBackupAlert(false), 60*60*1000);
 
 /* ---------- سیستم به‌روزرسانی دستی دو مرحله‌ای سینماخانه ---------- */
-const APP_VERSION = 302;
+const APP_VERSION = 303;
 let appUpdateReg = null, appUpdateInfo = null, appUpdateApproved = false;
 let appUpdateBusy = false, appUpdateReloadTimer = null;
 function updateStatusEl(){ return $("app-update-status"); }

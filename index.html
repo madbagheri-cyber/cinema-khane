@@ -233,6 +233,7 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 <link rel="stylesheet" href="./css/cineva-action-dock-v299.css?v=299-design-system">
 <link rel="stylesheet" href="./css/cineva-action-dock-v300.css?v=300-horizontal-toolbar">
 <link rel="stylesheet" href="./css/cineva-action-dock-v302.css?v=302-seven-slot-fit">
+<link rel="stylesheet" href="./css/cineva-shots-links-v303.css?v=303-shot-manager-media-links">
 </head>
 <body>
 <div id="cinevaStartupSplash" role="group" aria-label="معرفی سینوا">
@@ -596,19 +597,19 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 
 <!-- مدیریت شات‌ها -->
 <div class="editor" id="shotMgrModal">
-  <div class="box form" style="max-width:920px">
-    <h2>مدیریت شات‌ها</h2>
-    <p class="hint" id="shot-mgr-title" style="line-height:1.85;margin-bottom:8px"></p>
-    <div class="actions" style="margin-bottom:10px;flex-wrap:wrap">
-      <button type="button" class="btn btn-ghost btn-mini" id="shot-mgr-dup">✓ انتخاب تکراری‌های پیشنهادی</button>
-      <button type="button" class="btn btn-ghost btn-mini" id="shot-mgr-all">انتخاب همه</button>
-      <button type="button" class="btn btn-ghost btn-mini" id="shot-mgr-none">لغو انتخاب</button>
-      <button type="button" class="btn btn-primary btn-mini" id="shot-mgr-del">حذف موارد تیک‌خورده</button>
-    </div>
-    <small class="hint" style="display:block;margin-bottom:8px;line-height:1.8">تکراری‌های هم‌منبع با برچسب مشخص شده‌اند؛ خودت انتخاب کن چه چیزی پاک شود. چیزی خودکار حذف نمی‌شود.</small>
+  <section class="box form shot-manager-dialog" role="dialog" aria-modal="true" aria-labelledby="shot-manager-heading">
+    <header class="shot-manager-head">
+      <div><h2 id="shot-manager-heading">مدیریت شات‌ها</h2><p class="hint" id="shot-mgr-title"></p></div>
+    </header>
+    <nav class="shot-mgr-toolbar" aria-label="ابزارهای مدیریت شات">
+      <button type="button" id="shot-mgr-dup">انتخاب تکراری‌ها</button>
+      <button type="button" id="shot-mgr-all">انتخاب همه</button>
+      <button type="button" id="shot-mgr-none">لغو انتخاب</button>
+      <button type="button" id="shot-mgr-del">حذف انتخاب‌شده‌ها</button>
+    </nav>
+    <p class="shot-manager-hint">موارد تکراری فقط پیشنهاد می‌شوند؛ حذف نهایی با انتخاب و تأیید تو انجام می‌شود.</p>
     <div id="shot-mgr-grid" class="shot-mgr-grid"></div>
-    <div class="actions" style="margin-top:12px"><button type="button" class="btn btn-ghost" data-close>بستن</button></div>
-  </div>
+  </section>
 </div>
 
 <!-- انتخاب وضعیت پس از افزودن گروهی -->
@@ -854,7 +855,15 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
       <input type="hidden" id="e-resume">
     </div>
     <div class="field"><label>آدرس عکس</label><input id="e-poster" placeholder="https://..."><button type="button" class="btn btn-ghost btn-mini" data-poster-up="e-poster" style="margin-top:6px">📷 عکس از گوشی (ذخیره داخل برنامه)</button></div>
-    <div class="field"><label>شات‌ها <small class="hint" style="display:inline">✕ حذف · ＋ افزودن</small></label><div class="shots-edit" id="e-shots"></div></div>
+    <section class="field cineva-media-link-fields" aria-label="پیوندهای پخش و دانلود">
+      <label>پیوندهای پخش و دانلود</label>
+      <div class="grid2">
+        <div><label for="e-online-url">پخش آنلاین</label><input id="e-online-url" type="url" inputmode="url" dir="ltr" autocomplete="url" placeholder="https://..."></div>
+        <div><label for="e-download-url">دانلود</label><input id="e-download-url" type="url" inputmode="url" dir="ltr" autocomplete="url" placeholder="https://..."></div>
+      </div>
+      <small class="hint">فقط نشانی‌های معتبر HTTP یا HTTPS پذیرفته می‌شوند.</small>
+    </section>
+    <div class="field"><label>شات‌ها <small class="hint" style="display:inline">حذف · افزودن</small></label><div class="shots-edit" id="e-shots"></div></div>
     <div class="field"><label>توضیحات</label><textarea id="e-desc"></textarea></div>
     <div class="field"><label>کارگردان / سازنده</label><div id="e-director-list"></div></div>
     <div class="field"><label>بازیگران</label><div id="e-actors-list"></div></div>
@@ -897,7 +906,7 @@ body.cineva-modal-v60-lock{position:static!important;top:auto!important;left:aut
 <div id="jobStack" aria-live="polite"></div>
 
 <script type="module" src="./js/sinova-week-nav.js?v=240-recessed-heavy-ball"></script>
-<script src="./js/cinema-app-v284-archive-hub.js?v=302-seven-slot-fit"></script>
+<script src="./js/cinema-app-v284-archive-hub.js?v=303-shot-manager-media-links"></script>
 <script src="./js/cineva-action-dock-v300.js?v=300-scroll-idle"></script>
 <script type="module" src="./js/cineva-archive-relations-v283.js?v=283-archive-relations"></script>
 <script src="./js/cineva-download-finder-v282.js?v=282-legal-download-finder"></script>

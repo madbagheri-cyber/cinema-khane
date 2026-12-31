@@ -1,0 +1,34 @@
+name: CINÉVA v303 shot manager and media links
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - sw.js
+      - update.json
+      - js/cinema-app-v284-archive-hub.js
+      - css/cineva-shots-links-v303.css
+      - tests/cineva-shots-links-v303.test.mjs
+      - .github/workflows/cineva-v303-shots-links.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - index.html
+      - sw.js
+      - update.json
+      - js/cinema-app-v284-archive-hub.js
+      - css/cineva-shots-links-v303.css
+      - tests/cineva-shots-links-v303.test.mjs
+      - .github/workflows/cineva-v303-shots-links.yml
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: JavaScript syntax check
+        run: node --check js/cinema-app-v284-archive-hub.js
+      - name: Shot manager and media link regression tests
+        run: node --test tests/cineva-shots-links-v303.test.mjs

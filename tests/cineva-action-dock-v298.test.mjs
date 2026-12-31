@@ -12,17 +12,19 @@ const app = read('js/cinema-app-v284-archive-hub.js');
 const sw = read('sw.js');
 const update = JSON.parse(read('update.json'));
 
-test('v302 release assets, app version, update manifest, and service-worker shell are aligned', () => {
+test('v303 release assets, app version, update manifest, and service-worker shell are aligned', () => {
   assert.match(html, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
   assert.match(html, /cineva-action-dock-v302\.css\?v=302-seven-slot-fit/);
+  assert.match(html, /cineva-shots-links-v303\.css\?v=303-shot-manager-media-links/);
   assert.match(html, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
-  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=302-seven-slot-fit/);
-  assert.match(sw, /const VERSION = '302';/);
+  assert.match(html, /cinema-app-v284-archive-hub\.js\?v=303-shot-manager-media-links/);
+  assert.match(sw, /const VERSION = '303';/);
   assert.match(sw, /cineva-action-dock-v300\.css\?v=300-horizontal-toolbar/);
   assert.match(sw, /cineva-action-dock-v302\.css\?v=302-seven-slot-fit/);
+  assert.match(sw, /cineva-shots-links-v303\.css\?v=303-shot-manager-media-links/);
   assert.match(sw, /cineva-action-dock-v300\.js\?v=300-scroll-idle/);
-  assert.equal(update.version, '302');
-  assert.match(app, /const APP_VERSION = 302;/);
+  assert.equal(update.version, '303');
+  assert.match(app, /const APP_VERSION = 303;/);
 });
 
 test('the approved horizontal toolbar adapts to six movie or seven series actions without horizontal scrolling', () => {
@@ -44,15 +46,23 @@ test('v302 improves mobile label size, touch geometry, hierarchy, and depth', ()
   assert.match(refinement, /prefers-reduced-motion:\s*reduce/);
 });
 
-test('all existing action identifiers, delete confirmation, and media actions are preserved', () => {
+test('existing action identifiers, delete confirmation, and safe text media links are preserved', () => {
   for (const id of ['d-edit','d-refresh','d-del','d-next','d-cine','d-fav','d-close','d-media-actions']) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(app, /showCinevaDeleteConfirm\(m\)/);
   assert.match(app, /function refreshOneTitle\(/);
   assert.match(legacyCss, /\.dock-delete/);
-  assert.match(app, /data-cineva-action="online"[\s\S]*?<span>پخش آنلاین<\/span>/);
-  assert.match(app, /data-cineva-action="download"[\s\S]*?<span>دانلود<\/span>/);
+  assert.match(html, /id="e-online-url"/);
+  assert.match(html, /id="e-download-url"/);
+  assert.match(app, /normalizeCinevaMediaUrl/);
+  const start = app.indexOf('function mediaActionOptionsHTML(m)');
+  const end = app.indexOf('\n}', start) + 2;
+  const renderer = app.slice(start, end);
+  assert.match(renderer, /class="cineva-media-link play"/);
+  assert.match(renderer, /class="cineva-media-link download"/);
+  assert.match(renderer, /target="_blank" rel="noopener noreferrer"/);
+  assert.doesNotMatch(renderer, /data-cineva-action|<svg/);
 });
 
 test('scroll-idle behavior reveals after 260ms and clears when the modal closes', () => {
