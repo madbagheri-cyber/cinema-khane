@@ -1,4 +1,4 @@
-name: CINÉVA v301 readable horizontal detail toolbar
+name: CINÉVA v302 adaptive seven-slot detail toolbar
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ on:
       - js/cineva-action-dock-v300.js
       - css/cineva-action-dock-v300.css
       - css/cineva-action-dock-v301.css
-      - css/cineva-action-dock-v301.css
+      - css/cineva-action-dock-v302.css
       - tests/cineva-action-dock-v298.test.mjs
       - .github/workflows/cineva-v298-action-dock.yml
   pull_request:
